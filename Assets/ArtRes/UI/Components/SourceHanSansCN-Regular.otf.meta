@@ -1,0 +1,19 @@
+fileFormatVersion: 2
+guid: efc44cecfb7ac7e328f5b88c2f2a09c0
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 40
+  forceTextureCase: -2
+  includeFontData: 1
+  fontNames:
+    - Source Han Sans CN
+  fallbackFontReferences: []
+  customCharacters: ''
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData: ''
+  assetBundleName: ''
+  assetBundleVariant: ''

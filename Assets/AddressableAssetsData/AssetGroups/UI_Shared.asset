@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: UI_Shared
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: UI_Shared
+  m_GUID: ca858868dcab7564caf6ce09ea50b6d0
+  m_SerializeEntries:
+  - m_GUID: 01114064d0f6e0ac715bbe166d6652a7
+    m_Address: Separator
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 03a63b5b9956dd9652c8100da3fc666e
+    m_Address: PanelFrame
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1da69215ce1b2ffa97d11f60f244d46d
+    m_Address: Primary_Disabled
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 32978663c3cc6ae469e4bde58dcbf39a
+    m_Address: TipPopup
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3e86265fb437fbe28bda48ada8c4b41b
+    m_Address: Primary_Pressed
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b7f739c2874d035c11e307f79b2eb532
+    m_Address: Icon_Chevron
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bc6116de24e77f69c060bfbd1d098810
+    m_Address: Primary_Normal
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: efc44cecfb7ac7e328f5b88c2f2a09c0
+    m_Address: SourceHanSansCN-Regular
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f730438514aa655eb03b022606c7c77b
+    m_Address: Primary_Highlighted
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: a038ee329f1fd2a45a4d672f434de0fb, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: df43882129b11194abfae7e5086a7acc, type: 2}
+    - {fileID: 11400000, guid: 00f04c06bab13534aaf2a0f5727b9a86, type: 2}
