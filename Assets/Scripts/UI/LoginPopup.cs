@@ -9,6 +9,11 @@ public class LoginPopup : BasePanel
         {
             case "LoginButton":
                 UIMgr.Instance.HidePanel<LoginPopup>();
+                SceneMgr.Instance.LoadSceneAsync("MainScene", () =>
+                {
+                    UIMgr.Instance.HidePanel<LoginPanel>();
+                    UIMgr.Instance.ShowPanel<MainPanel>(E_UILayer.Bottom);
+                });
                 break;
             
             case "RegisterButton":

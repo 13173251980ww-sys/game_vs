@@ -25,6 +25,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0e04c0548078c6d08bd26aded2a6d3b5
+    m_Address: Icon_Settings
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1da69215ce1b2ffa97d11f60f244d46d
     m_Address: Primary_Disabled
     m_ReadOnly: 0
@@ -35,8 +40,28 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 38c9142689e2cb5ce8a1d034a2af4e88
+    m_Address: Utility_Pressed
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3e86265fb437fbe28bda48ada8c4b41b
     m_Address: Primary_Pressed
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 66ef9d3f6284a3b991436f83a8441447
+    m_Address: Utility_Normal
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 898900bb2c4a84f55bad2229846383b3
+    m_Address: BottomFade
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 89d67d13715f0c6a56a1ee2547bf8b65
+    m_Address: Utility_Highlighted
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -47,6 +72,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bc6116de24e77f69c060bfbd1d098810
     m_Address: Primary_Normal
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c52132dad79cb3dfbbcedbc4495f8fd9
+    m_Address: Utility_Disabled
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
