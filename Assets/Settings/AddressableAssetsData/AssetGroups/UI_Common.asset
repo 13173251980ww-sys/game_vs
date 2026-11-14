@@ -10,14 +10,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
-  m_Name: UI_Scene_
+  m_Name: UI_Common
   m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
-  m_GroupName: UI_Scene_
-  m_GUID: 2e03871050b88be43843e318d2b3aed7
-  m_SerializeEntries: []
+  m_GroupName: UI_Common
+  m_GUID: 2da9b37ba74c78f478ba627898b0bdc6
+  m_SerializeEntries:
+  - m_GUID: 32978663c3cc6ae469e4bde58dcbf39a
+    m_Address: TipPopup
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: a038ee329f1fd2a45a4d672f434de0fb, type: 2}
   m_SchemaSet:
     m_Schemas:
-    - {fileID: 11400000, guid: 45019f9895e012f48b54f14e2ca73f90, type: 2}
-    - {fileID: 11400000, guid: a2940554c67c2d6408293c9867c84a4e, type: 2}
+    - {fileID: 11400000, guid: 94685cef6b2597e4daec39546b6f7383, type: 2}
+    - {fileID: 11400000, guid: ed81df7f67ad7094ab08eb7212075c5d, type: 2}

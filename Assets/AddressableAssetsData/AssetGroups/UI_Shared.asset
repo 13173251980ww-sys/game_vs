@@ -35,11 +35,6 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 32978663c3cc6ae469e4bde58dcbf39a
-    m_Address: TipPopup
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 38c9142689e2cb5ce8a1d034a2af4e88
     m_Address: Utility_Pressed
     m_ReadOnly: 0

@@ -15,7 +15,7 @@ MonoBehaviour:
   m_DefaultGroup: ca858868dcab7564caf6ce09ea50b6d0
   m_currentHash:
     serializedVersion: 2
-    Hash: 00000000000000000000000000000000
+    Hash: 690ce2d758c40786c8c0884f9849b373
   m_ExtractTypeTreeData: 0
   m_DisableWriteTypeTree: 0
   m_OptimizeCatalogSize: 0
@@ -63,7 +63,7 @@ MonoBehaviour:
   m_BuildAddressablesWithPlayerBuild: 0
   m_overridePlayerVersion: '[UnityEditor.PlayerSettings.bundleVersion]'
   m_GroupAssets:
-  - {fileID: 11400000, guid: 8e809941447e30b49aa6d058184f24b0, type: 2}
+  - {fileID: 11400000, guid: 505f81b6cc0a1a64c9827823ffde1463, type: 2}
   - {fileID: 11400000, guid: 3488c56accc380b46be8cdfe2ed237b5, type: 2}
   - {fileID: 11400000, guid: c5dbdff06970d4247ba2ad59fe1aa23c, type: 2}
   - {fileID: 11400000, guid: a16e0a2d59139a246ba5cec99da478eb, type: 2}

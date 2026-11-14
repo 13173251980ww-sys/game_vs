@@ -153,6 +153,14 @@ public class BasePanel: MonoBehaviour
     
     protected virtual void InputFieldValueChanged(string controlName,string value){}
 
+    public T GetControl<T>(string controlName) where T : UIBehaviour
+    {
+        if (_controlDic.TryGetValue(controlName, out var control))
+            return control as T;
+
+        return null;
+    }
+    
     public void PrintControls()
     {
         foreach(KeyValuePair<string, UIBehaviour> control in _controlDic)
