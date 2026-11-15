@@ -16,7 +16,7 @@ public class MainPanel : BasePanel
                 UIMgr.Instance.ShowPanel<RoomPanel>(E_UILayer.Middle);
                 break;
             case "GachaButton":
-                
+                UIMgr.Instance.ShowPanel<GachaPanel>(E_UILayer.Middle);
                 break;
             case "GoldAddButton":
                 AddCoins();
@@ -43,7 +43,7 @@ public class MainPanel : BasePanel
         RefreshWallet();
     }
     
-    private void RefreshWallet()
+    public void RefreshWallet()
     {
         NetWorkMgr._httpAPI.Get<WalletResponse>("/api/wallet", UpdateCoinText);
     }
