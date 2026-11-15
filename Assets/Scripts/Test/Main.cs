@@ -4,10 +4,7 @@ public class Main : MonoBehaviour
 {
     void Start()
     {
-        UIMgr.Instance.ShowPanel<LoginPanel>(E_UILayer.Bottom, (panel) =>
-        {
-            panel.PrintControls();
-        });
+        UIMgr.Instance.ShowPanel<LoginPanel>(E_UILayer.Bottom);
     }
 
     public void HidePanel()

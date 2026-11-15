@@ -397,6 +397,7 @@ GameObject:
   - component: {fileID: 123444692071521220}
   - component: {fileID: 6499354492578010393}
   - component: {fileID: 7093859306629520965}
+  - component: {fileID: 87038822852149468}
   m_Layer: 5
   m_Name: RoomListItem
   m_TagString: Untagged
@@ -490,6 +491,19 @@ MonoBehaviour:
   m_LayoutPriority: 1
   m_MaxWidth: -1
   m_MaxHeight: -1
+--- !u!114 &87038822852149468
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3187821476885138653}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb4fb54b77624b0b99f31a26a186f2b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoomListItem
+  alaphSpeed: 8
 --- !u!1 &5415712806738135676
 GameObject:
   m_ObjectHideFlags: 0

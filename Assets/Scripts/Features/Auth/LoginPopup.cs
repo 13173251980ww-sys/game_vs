@@ -50,7 +50,10 @@ public class LoginPopup : BasePanel
 
         SceneMgr.Instance.LoadSceneAsync("MainScene", () =>
         {
-            UIMgr.Instance.ShowPanel<MainPanel>(E_UILayer.Bottom);
+            UIMgr.Instance.ShowPanel<MainPanel>(E_UILayer.Bottom, (panel) =>
+            {
+                panel.SetContent(response.username);
+            });
         });
     }
 }

@@ -57,6 +57,13 @@ public class HTTPMgr : BaseMgr<HTTPMgr>
                     request.SetRequestHeader("Content-Type", "application/json");
                 }
                 
+                string accessToken = AuthSession.AccessToken;
+
+                if (!string.IsNullOrWhiteSpace(accessToken))
+                {
+                    request.SetRequestHeader("Authorization", $"Bearer {accessToken}");
+                }
+                
                 yield return request.SendWebRequest();
                 
                 if (request.result != UnityWebRequest.Result.Success)

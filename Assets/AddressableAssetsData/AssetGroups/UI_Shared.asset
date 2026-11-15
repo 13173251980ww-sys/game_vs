@@ -35,6 +35,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1f38f0b93ae78a543c2d16ee0b72a629
+    m_Address: Assets/ArtRes/UI/Components/Input_Normal.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 38c9142689e2cb5ce8a1d034a2af4e88
     m_Address: Utility_Pressed
     m_ReadOnly: 0
@@ -42,6 +47,21 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3e86265fb437fbe28bda48ada8c4b41b
     m_Address: Primary_Pressed
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4d3ba3d0a43d64b292210b9b225ea4b8
+    m_Address: Assets/ArtRes/UI/Components/Secondary_Disabled.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4f424846928cd007cad0eb5fd5211396
+    m_Address: Assets/ArtRes/UI/Components/Secondary_Normal.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5d972c6b37b2ce7183cb7a7aa7df7b68
+    m_Address: Assets/ArtRes/UI/Components/Input_Focused.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -60,6 +80,16 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9892a6f485eef79ddc0059c64b4ecc6a
+    m_Address: Assets/ArtRes/UI/Components/Icon_Exit.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9e5339844ddb4235f5cfd642296eccfb
+    m_Address: Assets/ArtRes/UI/Components/Secondary_Pressed.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b7f739c2874d035c11e307f79b2eb532
     m_Address: Icon_Chevron
     m_ReadOnly: 0
@@ -75,6 +105,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ddb261b2f50b43c46c3bc60bb7ecb0a4
+    m_Address: Assets/ArtRes/UI/Components/Input_Disabled.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: efc44cecfb7ac7e328f5b88c2f2a09c0
     m_Address: SourceHanSansCN-Regular
     m_ReadOnly: 0
@@ -82,6 +117,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f730438514aa655eb03b022606c7c77b
     m_Address: Primary_Highlighted
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f9397f50958a7c93f43206b6f40f99fd
+    m_Address: Assets/ArtRes/UI/Components/Secondary_Highlighted.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
