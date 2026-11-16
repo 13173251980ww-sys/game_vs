@@ -23,36 +23,40 @@ public class MainPanel : BasePanel
                 break;
         }
     }
-
-    public void SetContent(string content)
+    
+    public void SetAccountName(string content)
     {
         var name = GetControl<Text>("AccountName");
         if(name != null)
             name.text =content;
     }
     
-    private void AddCoins()
-    {
-        NetWorkMgr._httpAPI.Post<WalletResponse>(
-            "/api/wallet", null, UpdateCoinText);
-    }
-
-    public override void ShowMe(bool isFade = false)
-    {
-        base.ShowMe(isFade);
-        RefreshWallet();
-    }
-    
-    public void RefreshWallet()
-    {
-        NetWorkMgr._httpAPI.Get<WalletResponse>("/api/wallet", UpdateCoinText);
-    }
-    
-    private void UpdateCoinText(WalletResponse response)
+    private void SetCoin(WalletResponse response)
     {
         if (this == null || response == null)
             return;
         
         GetControl<Text>("GoldAmount").text = response.coins.ToString();
+    }
+    
+    private void AddCoins()
+    {
+        NetWorkMgr._httpAPI.Post<WalletResponse>(
+            "/api/wallet", null, SetCoin);
+    }
+    
+    public override void ShowMe(bool isFade = false)
+    {
+        base.ShowMe(isFade);
+        Refresh();
+    }
+    
+    public void Refresh()
+    {
+        var accountName = GetControl<Text>("AccountName");
+        if (accountName != null)
+            accountName.text = AuthSession.Username;
+
+        NetWorkMgr._httpAPI.Get<WalletResponse>("/api/wallet", SetCoin);
     }
 }

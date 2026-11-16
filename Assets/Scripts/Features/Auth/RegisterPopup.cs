@@ -67,7 +67,7 @@ public class RegisterPopup : BasePanel
         {
             UIMgr.Instance.ShowPanel<MainPanel>(E_UILayer.Bottom,(panel) =>
             {
-                panel.SetContent(response.username);
+                panel.SetAccountName(response.username);
             });
         });
     }

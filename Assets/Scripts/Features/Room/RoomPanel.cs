@@ -19,6 +19,46 @@ public class RoomPanel : BasePanel
         }
     }
     
+    private void SetRoomInfo(RoomListResponse response)
+    {
+        if (this == null || response?.rooms == null)
+            return;
+
+        var content = GetControl<ScrollRect>("RoomList").content;
+        
+        foreach (Transform child in content)
+        {
+            child.gameObject.SetActive(false);
+            Destroy(child.gameObject);
+        }
+
+        foreach (var room in response.rooms)
+        {
+            var item = Instantiate(_roomListItemPrefab, content, false);
+            item.SetRoomId(room.roomId);
+            item.SetRoomName(room.roomName);
+            item.SetPlayerCount(room.playerCount, room.maxPlayers);
+            item.ShowMe();
+        }
+
+        var roomCount = GetControl<Text>("RoomCount");
+        if (roomCount != null)
+            roomCount.text = $"{response.rooms.Length} 个房间";
+    }
+    
+    public override void ShowMe(bool isFade = false)
+    {
+        base.ShowMe(isFade);
+        Refresh();
+    }
+
+    public void Refresh()
+    {
+        NetWorkMgr._httpAPI.Get<RoomListResponse>(
+            "/api/rooms",
+            SetRoomInfo);
+    }
+    
     private void CreateRoom()
     {
         var request = new CreateRoomRequest();
@@ -50,43 +90,5 @@ public class RoomPanel : BasePanel
             panel.SetRoomInfo(response);
             UIMgr.Instance.HidePanel<RoomPanel>();
         });
-    }
-
-    public override void ShowMe(bool isFade = false)
-    {
-        base.ShowMe(isFade);
-        RefreshRooms();
-    }
-    
-    private void RefreshRooms()
-    {
-        NetWorkMgr._httpAPI.Get<RoomListResponse>("/api/rooms", RenderRooms);
-    }
-
-    private void RenderRooms(RoomListResponse response)
-    {
-        if (this == null || response?.rooms == null)
-            return;
-
-        var content = GetControl<ScrollRect>("RoomList").content;
-        
-        foreach (Transform child in content)
-        {
-            child.gameObject.SetActive(false);
-            Destroy(child.gameObject);
-        }
-
-        foreach (var room in response.rooms)
-        {
-            var item = Instantiate(_roomListItemPrefab, content, false);
-            item.SetRoomId(room.roomId);
-            item.SetRoomName(room.roomName);
-            item.SetPlayerCount(room.playerCount, room.maxPlayers);
-            item.ShowMe();
-        }
-
-        var roomCount = GetControl<Text>("RoomCount");
-        if (roomCount != null)
-            roomCount.text = $"{response.rooms.Length} 个房间";
     }
 }

@@ -4,14 +4,14 @@ using UnityEngine.UI;
 public class GachaPanel : BasePanel
 {
     [SerializeField] private CharacterCatalog _characterCatalog;
-
+    
     protected override void ClickButton(string controlName)
     {
         switch (controlName)
         {
             case "ExitButton":
                 UIMgr.Instance.HidePanel<GachaPanel>();
-                UIMgr.Instance.GetPanel<MainPanel>().RefreshWallet();
+                UIMgr.Instance.GetPanel<MainPanel>().Refresh();
                 break;
             case "DrawButton":
                 DrawOnce();
@@ -19,10 +19,21 @@ public class GachaPanel : BasePanel
         }
     }
     
+    private void SetGold(int coins)
+    {
+        var goldAmount = GetControl<Text>("GoldAmount");
+        if (goldAmount != null)
+            goldAmount.text = coins.ToString();
+    }
+    
     public override void ShowMe(bool isFade = false)
     {
         base.ShowMe(isFade);
+        Refresh();
+    }
 
+    public void Refresh()
+    {
         NetWorkMgr._httpAPI.Get<WalletResponse>(
             "/api/wallet",
             response =>
@@ -30,11 +41,6 @@ public class GachaPanel : BasePanel
                 if (this != null && response != null)
                     SetGold(response.coins);
             });
-    }
-
-    public void SetGold(int gold)
-    {
-        GetControl<Text>("GoldAmount").text = $"{gold}";
     }
     
     private void DrawOnce()
@@ -47,12 +53,6 @@ public class GachaPanel : BasePanel
     
     private void OnDrawSucceeded(GachaDrawResponse response)
     {
-        if (this == null)
-        {
-            Debug.LogError($"角色目录中找不到 ID {response.characterId}");
-            return;
-        }
-        
         var character = _characterCatalog.FindById(response.characterId);
         
         SetGold(response.coins);
