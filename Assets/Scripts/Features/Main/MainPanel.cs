@@ -6,8 +6,8 @@ public class MainPanel : BasePanel
     {
         switch (controlName)
         {
-            case "RoleButton":
-                
+            case "CharacterButton":
+                UIMgr.Instance.ShowPanel<CharacterPanel>(E_UILayer.Middle);
                 break;
             case "FriendButton":
                 

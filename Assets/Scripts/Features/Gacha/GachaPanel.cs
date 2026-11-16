@@ -56,5 +56,10 @@ public class GachaPanel : BasePanel
         var character = _characterCatalog.FindById(response.characterId);
         
         SetGold(response.coins);
+        
+        UIMgr.Instance.ShowPanel<TipPopup>(E_UILayer.System, tipPopup =>
+        {
+            tipPopup.SetMessage($"你抽到了{character.displayName}");
+        } );
     }
 }

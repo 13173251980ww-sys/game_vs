@@ -140,6 +140,13 @@ public class BasePanel: MonoBehaviour
                             InputFieldValueChanged(controlName,value);
                         });
                     }
+                    else if (controls[i] is Dropdown)
+                    {
+                        (controls[i] as Dropdown).onValueChanged.AddListener((value) =>
+                        {
+                            DropdownValueChanged(controlName,value);
+                        });
+                    }
                 }
             }
         }
@@ -147,11 +154,15 @@ public class BasePanel: MonoBehaviour
 
     protected virtual void ClickButton(string controlName) {}
     
+    protected virtual void DropdownValueChanged(string controlName,int value) {}
+    
     protected virtual void SliderValueChanged(string controlName,float value){}
     
     protected virtual void ToggleValueChanged(string controlName,bool value){}
     
     protected virtual void InputFieldValueChanged(string controlName,string value){}
+    
+    
 
     public T GetControl<T>(string controlName) where T : UIBehaviour
     {

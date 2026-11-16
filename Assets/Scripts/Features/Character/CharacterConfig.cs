@@ -1,4 +1,4 @@
-﻿
+
 using UnityEngine;
 
 [CreateAssetMenu(
@@ -11,4 +11,8 @@ public class CharacterConfig : ScriptableObject
     public string displayName;
     
     public GameObject modelPrefab;
+
+    public bool canBattle;
+
+    public Sprite portrait;
 }

@@ -428,9 +428,9 @@ MonoBehaviour:
     m_Options:
     - m_Text: "\u5168\u90E8\u89D2\u8272"
       m_Image: {fileID: 0}
-    - m_Text: "\u5DF2\u62E5\u6709"
+    - m_Text: "\u5176\u4ED6\u89D2\u8272"
       m_Image: {fileID: 0}
-    - m_Text: "\u672A\u62E5\u6709"
+    - m_Text: "\u68CD\u6728"
       m_Image: {fileID: 0}
   m_OnValueChanged:
     m_PersistentCalls:

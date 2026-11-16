@@ -15,3 +15,5 @@ MonoBehaviour:
   characterId: 1001
   displayName: Rubin
   modelPrefab: {fileID: 919132149155446097, guid: 2679855bb0f39717e72bbe3fe1716aac, type: 3}
+  canBattle: 1
+  portrait: {fileID: 21300000, guid: 0f89fcd8f9786f696aee30b164262b98, type: 3}
