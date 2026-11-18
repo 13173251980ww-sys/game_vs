@@ -15,18 +15,23 @@ MonoBehaviour:
   m_GroupName: UI_Scene_Main
   m_GUID: 996910ccb2529fe45ac9ef27719c3656
   m_SerializeEntries:
+  - m_GUID: da250edb68d840139f23881ec8e42e0a
+    m_Address: FriendRequestPopup
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 038106c75f3a3c144b0f715d7fdffba9
+    m_Address: AddFriendPopup
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 138686564fb4fe249ad626e05b50a32b
     m_Address: MainPanel
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 1a074342d1c2c6844a8656597a57e215
-    m_Address: RoomListItem
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 1d2dba82c369c904eada920ed9263ec7
-    m_Address: CharacterCard
+  - m_GUID: 3c950d5dbe2f1bd4692118a3845cb337
+    m_Address: FriendPanel
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

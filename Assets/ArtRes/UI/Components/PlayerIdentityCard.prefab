@@ -788,6 +788,7 @@ GameObject:
   - component: {fileID: 22280716084638304}
   - component: {fileID: 5913950560731814704}
   - component: {fileID: 7985980917021674269}
+  - component: {fileID: 5318864466899762972}
   m_Layer: 5
   m_Name: PlayerIdentityCard
   m_TagString: Untagged
@@ -857,6 +858,19 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &5318864466899762972
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7055040446953699441}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffb2969c72d54d1e98523bd38f72fbce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FriendItem
+  alaphSpeed: 8
 --- !u!1 &8342241285155544830
 GameObject:
   m_ObjectHideFlags: 0

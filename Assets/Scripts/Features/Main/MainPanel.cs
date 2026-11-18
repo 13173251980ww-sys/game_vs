@@ -10,7 +10,7 @@ public class MainPanel : BasePanel
                 UIMgr.Instance.ShowPanel<CharacterPanel>(E_UILayer.Middle);
                 break;
             case "FriendButton":
-                
+                UIMgr.Instance.ShowPanel<FriendPanel>(E_UILayer.Middle);
                 break;
             case "RoomButton":
                 UIMgr.Instance.ShowPanel<RoomPanel>(E_UILayer.Middle);
