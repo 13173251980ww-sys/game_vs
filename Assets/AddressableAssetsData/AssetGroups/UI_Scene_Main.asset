@@ -15,11 +15,6 @@ MonoBehaviour:
   m_GroupName: UI_Scene_Main
   m_GUID: 996910ccb2529fe45ac9ef27719c3656
   m_SerializeEntries:
-  - m_GUID: da250edb68d840139f23881ec8e42e0a
-    m_Address: FriendRequestPopup
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 038106c75f3a3c144b0f715d7fdffba9
     m_Address: AddFriendPopup
     m_ReadOnly: 0
@@ -40,6 +35,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a870096eb47f4416b335f3570914ad83
+    m_Address: FriendRequestEntry
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ac63ea8a6049cd14f92cd430559afdcf
     m_Address: RoomPanel
     m_ReadOnly: 0
@@ -52,6 +52,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b5293022973aa29448ca9d5e1303c776
     m_Address: CharacterPanel
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: da250edb68d840139f23881ec8e42e0a
+    m_Address: FriendRequestPopup
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

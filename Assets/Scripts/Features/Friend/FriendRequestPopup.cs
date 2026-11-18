@@ -1,5 +1,10 @@
-public class FriendRequestPopup : BasePanel
+using UnityEngine;
+using UnityEngine.UI;
+
+public class FriendRequestPopup:BasePanel
 {
+    [SerializeField] private FriendRequestEntry requestEntryPrefab;
+    
     protected override void ClickButton(string controlName)
     {
         switch (controlName)
@@ -8,5 +13,43 @@ public class FriendRequestPopup : BasePanel
                 UIMgr.Instance.HidePanel<FriendRequestPopup>();
                 break;
         }
+    }
+    
+    private void SetRequestInfo(GetFriendResponse response)
+    {
+        if (this == null || response?.requests == null)
+            return;
+        
+        var list = GetControl<ScrollRect>("FriendRequestList");
+        if (list == null || list.content == null)
+            return;
+        
+        var content = list.content;
+        
+        foreach (Transform child in content)
+        {
+            child.gameObject.SetActive(false);
+            Destroy(child.gameObject);
+        }
+        
+        foreach (var request in response.requests)
+        {
+            var entry = Instantiate(requestEntryPrefab, content, false);
+            entry.SetRequestInfo(request);
+            entry.ShowMe();
+        }
+    }
+    
+    public override void ShowMe(bool isFade = false)
+    {
+        base.ShowMe(isFade);
+        Refresh();
+    }
+    
+    public void Refresh()
+    {
+        NetWorkMgr._httpAPI.Get<GetFriendResponse>(
+            "/api/friends/requests",
+            SetRequestInfo);
     }
 }
