@@ -1,5 +1,4 @@
-﻿
-public static class AuthSession
+﻿public static class AuthSession
 {
     public static string Username { get; private set; } = "";
     public static string AccessToken { get; private set; } = "";
