@@ -101,6 +101,8 @@ public class HTTPMgr : BaseMgr<HTTPMgr>
                 
                 if (response.code != "00000")
                 {
+                    fail?.Invoke(response.msg);
+                    
                     UIMgr.Instance.ShowPanel<TipPopup>(E_UILayer.System, (obj) =>
                     {
                         obj.SetMessage(response.msg);
