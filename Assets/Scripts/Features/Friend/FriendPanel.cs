@@ -25,11 +25,11 @@ public class FriendPanel : BasePanel
    {
       if (this == null || response?.friends == null)
          return;
-
+      
       var inventory = GetControl<ScrollRect>("FriendList");
       if (inventory == null || inventory.content == null)
          return;
-
+      
       var content = inventory.content;
       
       foreach (Transform child in content)
@@ -44,7 +44,7 @@ public class FriendPanel : BasePanel
          item.SetFriendInfo(friend);
          item.ShowMe();
       }
-
+      
       var countText = GetControl<Text>("FriendCount");
       if (countText != null)
          countText.text = $"{response.friends.Length} 位好友";

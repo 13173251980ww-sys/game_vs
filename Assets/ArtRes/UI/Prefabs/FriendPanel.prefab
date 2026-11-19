@@ -599,7 +599,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FriendPanel
   alaphSpeed: 8
-  _friendItemPrefab: {fileID: 6020403935932901033, guid: 4af5fd5856f319041b42b01ce0c03053, type: 3}
+  _friendItemPrefab: {fileID: 3366517725952034976, guid: 4af5fd5856f319041b42b01ce0c03053, type: 3}
 --- !u!1 &6181369475586227468
 GameObject:
   m_ObjectHideFlags: 0
