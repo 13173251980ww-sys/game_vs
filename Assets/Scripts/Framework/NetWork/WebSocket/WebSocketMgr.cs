@@ -1,7 +1,9 @@
 ﻿using NativeWebSocket;
 using System.Collections.Generic;
-using UnityEngine;
 using UnityEngine.Events;
+using System.Text;
+using System.Threading.Tasks;
+using UnityEngine;
 
 public class WebSocketMgr : BaseMgr<WebSocketMgr>
 {
@@ -16,6 +18,12 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
     {
         private readonly string _url;
         private WebSocket _socket;
+        private float _lastPingTime;
+        private float _lastPongTime;
+        private bool _heartbeatTimedOut;
+
+        private const float HeartbeatInterval = 10f;
+        private const float HeartbeatTimeout = 30f;
         
         public BackendAPI(string url)
         {
@@ -41,10 +49,19 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
                 { "Authorization", $"Bearer {AuthSession.AccessToken}" }
             };
             
+            MonoMgr.Instance.RemoveUpdateEvent(Tick);
+            MonoMgr.Instance.AddUpdateEvent(Tick);
+            
             _socket = new WebSocket(_url, headers);
+            
+            _socket.OnMessage += OnMessageReceived;
             
             _socket.OnOpen += () =>
             {
+                _heartbeatTimedOut = false;
+                _lastPingTime = Time.realtimeSinceStartup;
+                _lastPongTime = Time.realtimeSinceStartup;
+                
                 UIMgr.Instance.ShowPanel<ToastPopup>(
                     E_UILayer.System,
                     panel =>
@@ -67,15 +84,94 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
             
             _socket.OnClose += code =>
             {
+                Debug.LogWarning($"WebSocket 已断开，关闭代码：{code}");
+
+                MonoMgr.Instance.RemoveUpdateEvent(Tick);
+
+                string message = _heartbeatTimedOut
+                    ? "服务器长时间未响应，请检查网络"
+                    : $"关闭代码：{code}";
+
                 UIMgr.Instance.ShowPanel<ToastPopup>(
                     E_UILayer.System,
                     panel =>
                     {
-                        panel.SetContent("连接已断开", $"关闭代码：{code}");
+                        Debug.Log("断线提示弹窗已加载");
+
+                        panel.SetContent("连接已断开", message);
                     });
             };
             
             _ = _socket.Connect();
+        }
+        
+        private void OnMessageReceived(byte[] bytes)
+        {
+            string json = Encoding.UTF8.GetString(bytes);
+
+            var message =
+                JsonUtility.FromJson<WebSocketMessage<object>>(json);
+
+            if (message == null)
+                return;
+
+            switch (message.type)
+            {
+                case "system.pong":
+                    _lastPongTime = Time.realtimeSinceStartup;
+                    Debug.Log("收到服务端心跳回复");
+                    break;
+            }
+        }
+        
+        private async Task SendHeartbeatAsync()
+        {
+            try
+            {
+                var message = new WebSocketMessage<object>
+                {
+                    type = "system.ping"
+                };
+
+                string json = JsonUtility.ToJson(message);
+
+                await _socket.SendText(json);
+
+                Debug.Log("已发送心跳");
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogWarning($"心跳发送失败：{exception.Message}");
+            }
+        }
+        
+        private void Tick()
+        {
+            if (_socket == null)
+                return;
+            
+            _socket.DispatchMessageQueue();
+
+            if (_socket.State != WebSocketState.Open || _heartbeatTimedOut)
+                return;
+
+            float now = Time.realtimeSinceStartup;
+            
+            if (now - _lastPongTime >= HeartbeatTimeout)
+            {
+                _heartbeatTimedOut = true;
+
+                Debug.LogWarning("心跳超时，终止连接");
+                
+                _socket.CancelConnection();
+                return;
+            }
+
+            if (now - _lastPingTime >= HeartbeatInterval)
+            {
+                _lastPingTime = now;
+                _ = SendHeartbeatAsync();
+            }
         }
     }
 }
