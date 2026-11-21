@@ -68,6 +68,8 @@ public class RegisterPopup : BasePanel
             UIMgr.Instance.ShowPanel<MainPanel>(E_UILayer.Bottom,(panel) =>
             {
                 panel.SetAccountName(response.username);
+                
+                NetWorkMgr._wsAPI.Connect();
             });
         });
     }
