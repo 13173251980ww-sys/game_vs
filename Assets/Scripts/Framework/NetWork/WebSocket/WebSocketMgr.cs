@@ -93,6 +93,9 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
             
             _socket.OnError += error =>
             {
+                if (!_shouldReconnect)
+                    return;
+                
                 UIMgr.Instance.ShowPanel<ToastPopup>(
                     E_UILayer.System,
                     panel =>
@@ -107,6 +110,9 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
                 Debug.LogWarning($"WebSocket 已断开，关闭代码：{code}");
 
                 MonoMgr.Instance.RemoveUpdateEvent(Tick);
+                
+                if (!_shouldReconnect)
+                    return;
 
                 string message = _heartbeatTimedOut
                     ? "服务器长时间未响应，请检查网络"
@@ -249,6 +255,54 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
                 });
             
             Connect();
+        }
+        
+        public async Task DisconnectAsync()
+        {
+            _shouldReconnect = false;
+
+            if (_reconnectCoroutine != null)
+            {
+                MonoMgr.Instance.StopCoroutine(_reconnectCoroutine);
+                _reconnectCoroutine = null;
+            }
+
+            MonoMgr.Instance.RemoveUpdateEvent(Tick);
+
+            _reconnectAttempts = 0;
+
+            var socket = _socket;
+
+            if (socket == null)
+                return;
+
+            try
+            {
+                if (socket.State == WebSocketState.Open)
+                {
+                    var closeTask = socket.Close();
+
+                    // 最多等待 3 秒完成关闭握手
+                    if (await Task.WhenAny(closeTask, Task.Delay(3000)) != closeTask)
+                    {
+                        socket.CancelConnection();
+                    }
+                    else
+                    {
+                        await closeTask;
+                    }
+                }
+                else
+                {
+                    // 包括仍在连接中的情况。
+                    socket.CancelConnection();
+                }
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogWarning($"关闭连接时发生异常：{exception.Message}");
+                socket.CancelConnection();
+            }
         }
     }
 }

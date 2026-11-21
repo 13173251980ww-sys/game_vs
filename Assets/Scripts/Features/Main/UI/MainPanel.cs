@@ -21,6 +21,9 @@ public class MainPanel : BasePanel
             case "GoldAddButton":
                 AddCoins();
                 break;
+            case "SettingsButton":
+                UIMgr.Instance.ShowPanel<SettingsPopup>(E_UILayer.Top);
+                break;
         }
     }
     
