@@ -4,6 +4,7 @@ using UnityEngine.Events;
 using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
+using System.Collections;
 
 public class WebSocketMgr : BaseMgr<WebSocketMgr>
 {
@@ -25,6 +26,15 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
         private const float HeartbeatInterval = 10f;
         private const float HeartbeatTimeout = 30f;
         
+        private bool _shouldReconnect;
+        
+        private Coroutine _reconnectCoroutine;
+        
+        private int _reconnectAttempts;
+
+        private const float ReconnectInterval = 3f;
+        private const int MaxReconnectAttempts = 5;
+        
         public BackendAPI(string url)
         {
             _url = url;
@@ -39,6 +49,8 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
                 fail?.Invoke("请先登录");
                 return;
             }
+
+            _shouldReconnect = true;
             
             // 避免重复建立连接
             if (_socket != null && _socket.State != WebSocketState.Closed)
@@ -58,6 +70,14 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
             
             _socket.OnOpen += () =>
             {
+                _reconnectAttempts = 0;
+                
+                if (_reconnectCoroutine != null)
+                {
+                    MonoMgr.Instance.StopCoroutine(_reconnectCoroutine);
+                    _reconnectCoroutine = null;
+                }
+                
                 _heartbeatTimedOut = false;
                 _lastPingTime = Time.realtimeSinceStartup;
                 _lastPongTime = Time.realtimeSinceStartup;
@@ -100,6 +120,8 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
 
                         panel.SetContent("连接已断开", message);
                     });
+                
+                StartReconnect();
             };
             
             _ = _socket.Connect();
@@ -172,6 +194,61 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
                 _lastPingTime = now;
                 _ = SendHeartbeatAsync();
             }
+        }
+        
+        private void StartReconnect()
+        {
+            // 主动退出时不重连，也不重复启动协程。
+            if (!_shouldReconnect || _reconnectCoroutine != null)
+                return;
+
+            if (_reconnectAttempts >= MaxReconnectAttempts)
+            {
+                UIMgr.Instance.ShowPanel<ToastPopup>(
+                    E_UILayer.System,
+                    panel =>
+                    {
+                        panel.SetContent("连接失败", "已达到最大连接次数，请重新登录");
+                    });
+                return;
+            }
+
+            _reconnectCoroutine =
+                MonoMgr.Instance.StartCoroutine(ReconnectAfterDelay());
+        }
+        
+        private IEnumerator ReconnectAfterDelay()
+        {
+            // 使用真实时间，游戏暂停时也可以等待重连。
+            yield return new WaitForSecondsRealtime(ReconnectInterval);
+
+            // 等待结束，清除当前任务引用。
+            _reconnectCoroutine = null;
+
+            // 等待期间可能已经退出登录。
+            if (!_shouldReconnect ||
+                string.IsNullOrWhiteSpace(AuthSession.AccessToken))
+            {
+                yield break;
+            }
+
+            // 已经连接成功或正在连接时，不再发起连接。
+            if (_socket != null &&
+                _socket.State != WebSocketState.Closed)
+            {
+                yield break;
+            }
+
+            _reconnectAttempts++;
+
+            UIMgr.Instance.ShowPanel<ToastPopup>(
+                E_UILayer.System,
+                panel =>
+                {
+                    panel.SetContent("重连", $"正在进行第 {_reconnectAttempts}/{MaxReconnectAttempts} 次重连");
+                });
+            
+            Connect();
         }
     }
 }
