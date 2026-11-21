@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 11}
   - component: {fileID: 14}
-  - component: {fileID: 7539995933687783950}
+  - component: {fileID: 2133729056051768194}
   m_Layer: 5
   m_Name: ToastPopup
   m_TagString: Untagged
@@ -50,7 +50,7 @@ CanvasGroup:
   m_Interactable: 0
   m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
---- !u!114 &7539995933687783950
+--- !u!114 &2133729056051768194
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -63,6 +63,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToastPopup
   alaphSpeed: 8
+  _card: {fileID: 21}
 --- !u!1 &20
 GameObject:
   m_ObjectHideFlags: 0
