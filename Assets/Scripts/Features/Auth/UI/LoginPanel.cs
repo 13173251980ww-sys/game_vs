@@ -10,8 +10,12 @@ public class LoginPanel : BasePanel
                 UIMgr.Instance.ShowPanel<LoginPopup>(E_UILayer.Middle,null,true);
                 break;
             case "ExitButton":
-                Debug.Log("ExitPanel Click");
-                break;
+                #if UNITY_EDITOR
+                    UnityEditor.EditorApplication.isPlaying = false;
+                #else
+                    Application.Quit();
+                #endif
+                    break;
             case "SettingsButton":
                 UIMgr.Instance.ShowPanel<SettingsPopup>(E_UILayer.Top);
                 break;
