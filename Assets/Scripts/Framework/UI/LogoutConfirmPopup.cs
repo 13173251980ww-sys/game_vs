@@ -20,14 +20,13 @@ public class LogoutConfirmPopup : BasePanel
                 break;
         }
     }
-
+    
     private async void Logout()
     {
         _isLoggingOut = true;
 
         try
         {
-            // 停止心跳、重连，并关闭连接。
             if (NetWorkMgr._wsAPI != null)
                 await NetWorkMgr._wsAPI.DisconnectAsync();
 

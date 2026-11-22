@@ -15,6 +15,11 @@ MonoBehaviour:
   m_GroupName: UI_Common
   m_GUID: 2da9b37ba74c78f478ba627898b0bdc6
   m_SerializeEntries:
+  - m_GUID: 287a98ab7856d45498359de642b2d683
+    m_Address: ChangePasswordPopup
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 32978663c3cc6ae469e4bde58dcbf39a
     m_Address: TipPopup
     m_ReadOnly: 0

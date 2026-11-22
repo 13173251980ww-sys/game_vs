@@ -13,8 +13,15 @@ public class LoginPanel : BasePanel
                 Debug.Log("ExitPanel Click");
                 break;
             case "SettingsButton":
-                Debug.Log("SettingsPanel Click");
+                UIMgr.Instance.ShowPanel<SettingsPopup>(E_UILayer.Top);
                 break;
         }
+    }
+    
+    public override void ShowMe(bool isFade = false)
+    {
+        base.ShowMe(isFade);
+
+        MusicMgr.Instance.PlayBKMusic("Main");
     }
 }
