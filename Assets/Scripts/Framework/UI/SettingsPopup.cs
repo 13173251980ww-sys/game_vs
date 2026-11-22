@@ -20,6 +20,7 @@ public class SettingsPopup : BasePanel
         switch (controlName)
         {
             case "CloseButton":
+                PlayerPrefs.Save();
                 UIMgr.Instance.HidePanel<SettingsPopup>();
                 break;
             case "LogoutButton":

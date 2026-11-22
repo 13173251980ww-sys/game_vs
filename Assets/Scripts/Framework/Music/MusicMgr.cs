@@ -15,6 +15,12 @@ public class MusicMgr : BaseMgr<MusicMgr>
 {
     private MusicMgr()
     {
+        _bkMusicValue = Mathf.Clamp01(
+            PlayerPrefs.GetFloat("MusicVolume", 0.1f));
+
+        _soundValue = Mathf.Clamp01(
+            PlayerPrefs.GetFloat("SoundVolume", 0.1f));
+
         MonoMgr.Instance.AddFixedUpdateEvent(RecycleFinishedSounds);
     }
     
@@ -80,6 +86,7 @@ public class MusicMgr : BaseMgr<MusicMgr>
     public void ChangeBKMusicValue(float value)
     {
         _bkMusicValue = Mathf.Clamp01(value);
+        PlayerPrefs.SetFloat("MusicVolume", _bkMusicValue);
         
         if (_bkMusic != null)
             _bkMusic.volume = _bkMusicValue;
@@ -136,6 +143,7 @@ public class MusicMgr : BaseMgr<MusicMgr>
     public void ChangeSoundValue(float value)
     {
         _soundValue = Mathf.Clamp01(value);
+        PlayerPrefs.SetFloat("SoundVolume", _soundValue);
 
         foreach (var sound in _playingSounds)
         {
