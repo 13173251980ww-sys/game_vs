@@ -224,6 +224,40 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
 
                     break;
                 }
+                case "room.chat.received":
+                {
+                    var chatMessage =
+                        JsonUtility.FromJson<
+                            WebSocketMessage<RoomChatNotification>>(json);
+
+                    var notification = chatMessage?.payload;
+
+                    if (notification == null)
+                        return;
+
+                    Debug.Log(
+                        $"房间 {notification.roomId}：" +
+                        $"{notification.senderUsername}：{notification.content}");
+
+                    break;
+                }
+                case "room.chat.error":
+                {
+                    var errorMessage =
+                        JsonUtility.FromJson<WebSocketMessage<string>>(json);
+
+                    if (string.IsNullOrWhiteSpace(errorMessage?.payload))
+                        return;
+
+                    UIMgr.Instance.ShowPanel<ToastPopup>(
+                        E_UILayer.System,
+                        panel =>
+                        {
+                            panel.SetContent("消息发送失败", errorMessage.payload);
+                        });
+
+                    break;
+                }
             }
         }
         
