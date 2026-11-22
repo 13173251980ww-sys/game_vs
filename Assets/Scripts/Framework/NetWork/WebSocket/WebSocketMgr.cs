@@ -202,6 +202,28 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
 
                     break;
                 }
+                case "room.members.changed":
+                {
+                    var notificationMessage =
+                        JsonUtility.FromJson<
+                            WebSocketMessage<RoomMembersChangedNotification>>(json);
+
+                    var notification = notificationMessage?.payload;
+
+                    if (notification == null)
+                        break;
+
+                    var panel = UIMgr.Instance.GetPanel<RoomDetailPanel>();
+
+                    if (panel != null &&
+                        panel.gameObject.activeInHierarchy &&
+                        panel.RoomId == notification.roomId)
+                    {
+                        panel.Refresh();
+                    }
+
+                    break;
+                }
             }
         }
         

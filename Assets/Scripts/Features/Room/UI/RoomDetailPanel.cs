@@ -3,8 +3,10 @@ using UnityEngine.UI;
 public class RoomDetailPanel : BasePanel
 {
     private int _roomId;
+    
+    public int RoomId => _roomId;
 
-    public void SetRoomInfo(JoinRoomResponse response)
+    public void SetRoomInfo(RoomDetailResponse response)
     {
         SetRoomId(response.roomId);
 
@@ -31,9 +33,40 @@ public class RoomDetailPanel : BasePanel
         GetControl<Text>("GuestName").text = guestName;
     }
     
+    public void SetRoomInfo(JoinRoomResponse response)
+    {
+        SetRoomInfo(new RoomDetailResponse
+        {
+            roomId = response.roomId,
+            roomName = response.roomName,
+            ownerId = response.ownerId,
+            playerCount = response.playerCount,
+            maxPlayers = response.maxPlayers,
+            members = response.members
+        });
+    }
+    
     public void SetRoomId(int roomId)
     {
         _roomId = roomId;
+    }
+    
+    public void Refresh()
+    {
+        if (_roomId <= 0)
+            return;
+
+        int roomId = _roomId;
+
+        NetWorkMgr._httpAPI.Get<RoomDetailResponse>(
+            $"/api/rooms/{roomId}",
+            response =>
+            {
+                if (this == null || _roomId != roomId)
+                    return;
+
+                SetRoomInfo(response);
+            });
     }
     
     protected override void ClickButton(string controlName)
