@@ -133,6 +133,27 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
             _ = _socket.Connect();
         }
         
+        public async Task SendAsync<T>(string type, T payload)
+        {
+            var socket = _socket;
+
+            if (socket == null || socket.State != WebSocketState.Open ||
+                _heartbeatTimedOut || !_shouldReconnect)
+            {
+                throw new System.InvalidOperationException(
+                    "连接已断开，请稍后重试");
+            }
+
+            var message = new WebSocketMessage<T>
+            {
+                type = type,
+                requestId = System.Guid.NewGuid().ToString("N"),
+                payload = payload
+            };
+
+            await socket.SendText(JsonUtility.ToJson(message));
+        }
+
         private void OnMessageReceived(byte[] bytes)
         {
             string json = Encoding.UTF8.GetString(bytes);
@@ -234,6 +255,9 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
 
                     if (notification == null)
                         return;
+
+                    UIMgr.Instance.GetPanel<RoomDetailPanel>()
+                        ?.AddChatMessage(notification);
 
                     Debug.Log(
                         $"房间 {notification.roomId}：" +

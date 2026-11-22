@@ -6,9 +6,9 @@ public class RoomDetailPanel : BasePanel
 {
     private int _roomId;
     private bool _isStartingBattle;
+    private bool _isSendingChat;
     private int _chatHistoryVersion;
-    private readonly SortedDictionary<long, RoomChatNotification> _chatMessages =
-        new SortedDictionary<long, RoomChatNotification>();
+    private readonly SortedDictionary<long, RoomChatNotification> _chatMessages = new ();
     
     public int RoomId => _roomId;
 
@@ -93,6 +93,16 @@ public class RoomDetailPanel : BasePanel
             });
     }
 
+    public void AddChatMessage(RoomChatNotification notification)
+    {
+        if (notification == null || notification.roomId != _roomId ||
+            notification.messageId <= 0)
+            return;
+
+        _chatMessages[notification.messageId] = notification;
+        RenderChatMessages();
+    }
+
     private void RenderChatMessages()
     {
         var text = GetControl<Text>("ChatMessages");
@@ -102,10 +112,10 @@ public class RoomDetailPanel : BasePanel
 
         var lines = new List<string>(_chatMessages.Count);
         foreach (var message in _chatMessages.Values)
-            lines.Add($"{message.senderUsername}\uff1a{message.content}");
+            lines.Add($"{message.senderUsername}：{message.content}");
 
         text.supportRichText = false;
-        text.text = lines.Count == 0 ? "\u6682\u65e0\u6d88\u606f" : string.Join("\n\n", lines);
+        text.text = lines.Count == 0 ? "暂无消息" : string.Join("\n\n", lines);
 
         Canvas.ForceUpdateCanvases();
         text.rectTransform.SetSizeWithCurrentAnchors(
@@ -141,6 +151,10 @@ public class RoomDetailPanel : BasePanel
 
         switch(controlName)
         {
+            case "SendChatButton":
+                SendChat();
+                break;
+
             case "StartBattleButton":
                 StartBattle();
                 break;
@@ -151,6 +165,68 @@ public class RoomDetailPanel : BasePanel
         }
     }
     
+    private async void SendChat()
+    {
+        if (_isSendingChat || _roomId <= 0)
+            return;
+
+        var input = GetControl<InputField>("ChatInput");
+        if (input == null)
+            return;
+
+        string originalText = input.text;
+        string content = originalText.Trim();
+        if (content.Length == 0)
+            return;
+
+        if (content.Length > 200)
+        {
+            ShowChatSendError("消息最多为 200 个字符");
+            return;
+        }
+
+        _isSendingChat = true;
+        int roomId = _roomId;
+
+        try
+        {
+            if (NetWorkMgr._wsAPI == null)
+                throw new System.InvalidOperationException(
+                    "连接尚未就绪，请稍后重试");
+
+            await NetWorkMgr._wsAPI.SendAsync(
+                "room.chat.send",
+                new SendRoomChatRequest
+                {
+                    roomId = roomId,
+                    content = content
+                });
+            
+            if (this != null && _roomId == roomId &&
+                input != null && input.text == originalText)
+            {
+                input.text = "";
+            }
+        }
+        catch (System.Exception exception)
+        {
+            if (this != null && _roomId == roomId)
+                ShowChatSendError(exception.Message);
+        }
+        finally
+        {
+            if (this != null)
+                _isSendingChat = false;
+        }
+    }
+
+    private void ShowChatSendError(string message)
+    {
+        UIMgr.Instance.ShowPanel<ToastPopup>(
+            E_UILayer.System,
+            panel => panel.SetContent("发送失败", message));
+    }
+
     private void StartBattle()
     {
         _isStartingBattle = true;
