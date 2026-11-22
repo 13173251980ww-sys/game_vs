@@ -149,6 +149,35 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
                     _lastPongTime = Time.realtimeSinceStartup;
                     Debug.Log("收到服务端心跳回复");
                     break;
+                case "friend.request.received":
+                {
+                    var notificationMessage =
+                        JsonUtility.FromJson<
+                            WebSocketMessage<FriendRequestNotification>>(json);
+
+                    var notification = notificationMessage?.payload;
+
+                    if (notification == null)
+                        return;
+
+                    UIMgr.Instance.ShowPanel<ToastPopup>(
+                        E_UILayer.System,
+                        panel =>
+                        {
+                            panel.SetContent(
+                                "新的好友申请",
+                                $"{notification.senderUsername} 请求添加你为好友");
+                        });
+                    
+                    var requestPopup = UIMgr.Instance.GetPanel<FriendRequestPopup>();
+
+                    if (requestPopup != null)
+                    {
+                        requestPopup.Refresh();
+                    }
+
+                    break;
+                }
             }
         }
         
