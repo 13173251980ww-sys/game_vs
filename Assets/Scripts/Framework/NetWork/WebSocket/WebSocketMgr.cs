@@ -178,6 +178,30 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
 
                     break;
                 }
+                case "friend.request.accepted":
+                {
+                    var notificationMessage =
+                        JsonUtility.FromJson<
+                            WebSocketMessage<FriendRequestAcceptedNotification>>(json);
+
+                    var notification = notificationMessage?.payload;
+
+                    if (notification == null)
+                        break;
+                    
+                    UIMgr.Instance.GetPanel<FriendPanel>()?.Refresh();
+
+                    UIMgr.Instance.ShowPanel<ToastPopup>(
+                        E_UILayer.System,
+                        panel =>
+                        {
+                            panel.SetContent(
+                                "好友申请已通过",
+                                $"{notification.friendUsername} 已同意你的好友申请");
+                        });
+
+                    break;
+                }
             }
         }
         

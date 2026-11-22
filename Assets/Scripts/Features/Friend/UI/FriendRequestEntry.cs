@@ -46,10 +46,8 @@ public class FriendRequestEntry : BasePanel
         if (response == null)
             return;
         
-        //刷新好友列表
         UIMgr.Instance.GetPanel<FriendPanel>()?.Refresh();
         
-        //刷新好友申请列表
         UIMgr.Instance.GetPanel<FriendRequestPopup>()?.Refresh();
     }
     
@@ -57,8 +55,7 @@ public class FriendRequestEntry : BasePanel
     {
         if (response == null)
             return;
-
-        //刷新好友申请列表
+        
         UIMgr.Instance.GetPanel<FriendRequestPopup>()?.Refresh();
     }
 }
