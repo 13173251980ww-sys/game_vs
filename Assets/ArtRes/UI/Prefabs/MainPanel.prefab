@@ -746,6 +746,7 @@ GameObject:
   - component: {fileID: 555260492826548836}
   - component: {fileID: 5696593440201857064}
   - component: {fileID: 8316163991564433445}
+  - component: {fileID: 900000000000000000}
   m_Layer: 5
   m_Name: RoomButton
   m_TagString: Untagged
@@ -868,6 +869,7 @@ GameObject:
   - component: {fileID: 4901329248847352483}
   - component: {fileID: 252260519354250930}
   - component: {fileID: 8807292969847999973}
+  - component: {fileID: 900000000000000001}
   m_Layer: 5
   m_Name: CharacterButton
   m_TagString: Untagged
@@ -990,6 +992,7 @@ GameObject:
   - component: {fileID: 6177345248630204736}
   - component: {fileID: 7422046559905612388}
   - component: {fileID: 4800538646353594252}
+  - component: {fileID: 900000000000000002}
   m_Layer: 5
   m_Name: GachaButton
   m_TagString: Untagged
@@ -1112,6 +1115,7 @@ GameObject:
   - component: {fileID: 2521240702209414007}
   - component: {fileID: 8940834992733075429}
   - component: {fileID: 7130025639671590600}
+  - component: {fileID: 900000000000000003}
   m_Layer: 5
   m_Name: FriendButton
   m_TagString: Untagged
@@ -1920,6 +1924,7 @@ GameObject:
   - component: {fileID: 4924567357056130467}
   - component: {fileID: 1953456465378692166}
   - component: {fileID: 6279788661863802950}
+  - component: {fileID: 900000000000000004}
   m_Layer: 5
   m_Name: GoldAddButton
   m_TagString: Untagged
@@ -2312,3 +2317,68 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 22280716084638304, guid: dc4f6c7e128114049a3473bb99db7a17, type: 3}
   m_PrefabInstance: {fileID: 6326768408342296849}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &900000000000000000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4019027960460888992}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 089aa919e53640029f83560983eec336, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonTween
+  _target: {fileID: 6605800069433371077}
+--- !u!114 &900000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4509878388548185172}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 089aa919e53640029f83560983eec336, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonTween
+  _target: {fileID: 1709687114358825272}
+--- !u!114 &900000000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5510783157968161080}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 089aa919e53640029f83560983eec336, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonTween
+  _target: {fileID: 3441010254110609744}
+--- !u!114 &900000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5950911537937044962}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 089aa919e53640029f83560983eec336, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonTween
+  _target: {fileID: 7674911207253430166}
+--- !u!114 &900000000000000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9030729866994327666}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 089aa919e53640029f83560983eec336, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonTween
+  _target: {fileID: 449519887084303256}

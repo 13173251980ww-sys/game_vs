@@ -50,7 +50,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a82dbf414b464f679c8ba6fe82d333dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LogoutConfirmPopup
-  alaphSpeed: 8
+  _panel: {fileID: 6425557862366946662}
 --- !u!1 &1807847852327128064
 GameObject:
   m_ObjectHideFlags: 0

@@ -50,9 +50,9 @@ public class FriendPanel : BasePanel
          countText.text = $"{response.friends.Length} 位好友";
    }
    
-   public override void ShowMe(bool isFade=false)
+   public override void ShowMe()
    {
-      base.ShowMe(isFade);
+      base.ShowMe();
       Refresh();
    }
    

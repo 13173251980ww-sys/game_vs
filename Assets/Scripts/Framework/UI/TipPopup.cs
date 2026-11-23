@@ -1,6 +1,6 @@
 ﻿using UnityEngine.UI;
 
-public class TipPopup : BasePanel
+public class TipPopup : PopupPanel
 {
     protected override void ClickButton(string controlName)
     {

@@ -2,7 +2,7 @@
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-public class SettingsPopup : BasePanel
+public class SettingsPopup : PopupPanel
 {
     private bool CanManageAccount =>
         SceneManager.GetActiveScene().name != "LoginScene" &&
@@ -34,9 +34,9 @@ public class SettingsPopup : BasePanel
         }
     }
     
-    public override void ShowMe(bool isFade = false)
+    public override void ShowMe()
     {
-        base.ShowMe(isFade);
+        base.ShowMe();
         
         bool showAccount = CanManageAccount;
 

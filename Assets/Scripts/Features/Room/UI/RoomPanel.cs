@@ -46,9 +46,9 @@ public class RoomPanel : BasePanel
             roomCount.text = $"{response.rooms.Length} 个房间";
     }
     
-    public override void ShowMe(bool isFade = false)
+    public override void ShowMe()
     {
-        base.ShowMe(isFade);
+        base.ShowMe();
         Refresh();
     }
 

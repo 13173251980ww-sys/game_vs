@@ -1,6 +1,6 @@
 ﻿using UnityEngine.UI;
 
-public class ChangePasswordPopup : BasePanel
+public class ChangePasswordPopup : PopupPanel
 {
     protected override void ClickButton(string controlName)
     {

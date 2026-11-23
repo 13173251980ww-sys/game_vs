@@ -48,9 +48,9 @@ public class MainPanel : BasePanel
             "/api/wallet", null, SetCoin);
     }
     
-    public override void ShowMe(bool isFade = false)
+    public override void ShowMe()
     {
-        base.ShowMe(isFade);
+        base.ShowMe();
         Refresh();
     }
     

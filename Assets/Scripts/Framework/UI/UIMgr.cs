@@ -53,7 +53,7 @@ public class UIMgr:BaseMgr<UIMgr>
         _systemLayer = canvasTrans.Find("System");
     }
 
-    public void ShowPanel<T>(E_UILayer layer,UnityAction<T> callback=null,bool isFade=false) where T : BasePanel
+    public void ShowPanel<T>(E_UILayer layer,UnityAction<T> callback=null) where T : BasePanel
     {
         string panelName = typeof(T).Name;
         T panel=null;
@@ -71,21 +71,21 @@ public class UIMgr:BaseMgr<UIMgr>
             _panelDic.Add(panelName, panel);
             
             panelObj.transform.SetParent(GetLayerFather(layer), false);
-            panel.ShowMe(isFade);
+            panel.ShowMe();
             callback?.Invoke(panel);
         });
     }
 
-    public void HidePanel<T>(bool isFade=false,bool isDelete =true) where T : BasePanel
+    public void HidePanel<T>(bool isDelete =true) where T : BasePanel
     {
         string panelName = typeof(T).Name;
         if (!_panelDic.ContainsKey(panelName)) return;
         
         if(!isDelete)
-            _panelDic[panelName].HideMe(isFade);
+            _panelDic[panelName].HideMe();
         else
         {
-            _panelDic[panelName].HideMe(isFade,() =>
+            _panelDic[panelName].HideMe(() =>
             {
                 ABMgr.Instance.RealeaseInstanceAsync(_panelDic[panelName].gameObject);
                 _panelDic.Remove(panelName);

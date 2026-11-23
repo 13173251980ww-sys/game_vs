@@ -7,7 +7,7 @@ public class LoginPanel : BasePanel
         switch (controlName)
         {
             case "LoginButton":
-                UIMgr.Instance.ShowPanel<LoginPopup>(E_UILayer.Middle,null,true);
+                UIMgr.Instance.ShowPanel<LoginPopup>(E_UILayer.Middle);
                 break;
             case "ExitButton":
                 #if UNITY_EDITOR
@@ -22,9 +22,9 @@ public class LoginPanel : BasePanel
         }
     }
     
-    public override void ShowMe(bool isFade = false)
+    public override void ShowMe()
     {
-        base.ShowMe(isFade);
+        base.ShowMe();
 
         MusicMgr.Instance.PlayBKMusic("Main");
     }

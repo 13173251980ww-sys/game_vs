@@ -79,9 +79,9 @@ public class CharacterPanel : BasePanel
             countText.text = $"{cardCount} 张卡片";
     }
     
-    public override void ShowMe(bool isFade = false)
+    public override void ShowMe()
     {
-        base.ShowMe(isFade);
+        base.ShowMe();
         Refresh();
     }
     

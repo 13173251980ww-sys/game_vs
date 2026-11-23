@@ -1191,7 +1191,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8084367e30e547b09bfd92b3ca3c43c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AddFriendPopup
-  alaphSpeed: 8
+  _panel: {fileID: 3598891716355622962}
   _searchEntryPrefab: {fileID: 4918108189144315891, guid: 525876a9308649beaf8f60be2c4a897c, type: 3}
 --- !u!1 &5303963549759465850
 GameObject:

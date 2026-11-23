@@ -241,6 +241,7 @@ GameObject:
   - component: {fileID: 97693967746156598}
   - component: {fileID: 7434924844063400849}
   - component: {fileID: 3387827652335858274}
+  - component: {fileID: 900000000000000000}
   m_Layer: 5
   m_Name: GoldAddButton
   m_TagString: Untagged
@@ -508,3 +509,16 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: +
+--- !u!114 &900000000000000000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7698237743812325231}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 089aa919e53640029f83560983eec336, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonTween
+  _target: {fileID: 7294939163161979068}

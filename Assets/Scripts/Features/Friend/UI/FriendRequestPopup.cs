@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-public class FriendRequestPopup:BasePanel
+public class FriendRequestPopup : PopupPanel
 {
     [SerializeField] private FriendRequestEntry requestEntryPrefab;
     
@@ -40,9 +40,9 @@ public class FriendRequestPopup:BasePanel
         }
     }
     
-    public override void ShowMe(bool isFade = false)
+    public override void ShowMe()
     {
-        base.ShowMe(isFade);
+        base.ShowMe();
         Refresh();
     }
     

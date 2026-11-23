@@ -26,9 +26,9 @@ public class GachaPanel : BasePanel
             goldAmount.text = coins.ToString();
     }
     
-    public override void ShowMe(bool isFade = false)
+    public override void ShowMe()
     {
-        base.ShowMe(isFade);
+        base.ShowMe();
         Refresh();
     }
 

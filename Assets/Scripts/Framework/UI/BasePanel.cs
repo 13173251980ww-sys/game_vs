@@ -9,14 +9,10 @@ using UnityEngine.UI;
 /// 面板基类
 /// 自动查找组件
 /// 自动添加事件
-/// 淡入淡出显隐
 /// </summary>
 public class BasePanel: MonoBehaviour
 {
-    private bool _isShow;
-    private UnityAction _hideCallback;
     private CanvasGroup _canvasGroup;
-    public float alaphSpeed = 8f;
     
     private Dictionary<string,UIBehaviour> _controlDic = new Dictionary<string, UIBehaviour>();
     
@@ -54,49 +50,22 @@ public class BasePanel: MonoBehaviour
         FindChildrenControl<Image>();
     }
     
-    public virtual void ShowMe(bool isFade=false)
+    public virtual void ShowMe()
     {
-        if (isFade) _canvasGroup.alpha = 0;
-        else _canvasGroup.alpha = 1;
-        
-        _isShow = true;
+        _canvasGroup.alpha = 1f;
+        _canvasGroup.interactable = true;
+        _canvasGroup.blocksRaycasts = true;
     }
-    
-    public virtual void HideMe(bool isFade=false,UnityAction callback =null)
-    {
-        _isShow = false;
-        _hideCallback = null;
-        
-        if (isFade && _canvasGroup.alpha > 0f)
-        {
-            _hideCallback = callback;
-            return;
-        }
-        
-        _canvasGroup.alpha = 0;
-        callback?.Invoke();
-    }
-    
-    protected virtual void Update()
-    {
-        if (_isShow && _canvasGroup.alpha < 1)
-        {
-            _canvasGroup.alpha += Time.deltaTime * alaphSpeed;
-            if (_canvasGroup.alpha >= 1)
-                _canvasGroup.alpha = 1;
-        }
 
-        if (!_isShow && _canvasGroup.alpha > 0)
-        {
-            _canvasGroup.alpha -= Time.deltaTime * alaphSpeed;
-            if (_canvasGroup.alpha <= 0)
-            {
-                _canvasGroup.alpha = 0;
-                _canvasGroup.blocksRaycasts = false;
-                _canvasGroup.interactable = false;
-                _hideCallback?.Invoke();
-            }
-        }
+    
+    public virtual void HideMe(
+        UnityAction callback = null)
+    {
+        _canvasGroup.alpha = 0f;
+        _canvasGroup.interactable = false;
+        _canvasGroup.blocksRaycasts = false;
+
+        callback?.Invoke();
     }
     
     private void FindChildrenControl<T>() where T : UIBehaviour

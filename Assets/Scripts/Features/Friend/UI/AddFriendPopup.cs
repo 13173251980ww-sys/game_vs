@@ -1,7 +1,7 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
 
-public class AddFriendPopup : BasePanel
+public class AddFriendPopup  : PopupPanel
 {
     [SerializeField] private FriendSearchEntry _searchEntryPrefab;
     

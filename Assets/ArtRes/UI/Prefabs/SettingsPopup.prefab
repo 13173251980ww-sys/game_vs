@@ -1864,6 +1864,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SettingsPopup
   alaphSpeed: 8
+  _panel: {fileID: 8519751791824960198}
 --- !u!1001 &283891914754835137
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2676,7 +2677,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8102857944009372888, guid: b06e106bbfa9e1a4c98ecf1f27cd7ab4, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8102857944009372888, guid: b06e106bbfa9e1a4c98ecf1f27cd7ab4, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Mode

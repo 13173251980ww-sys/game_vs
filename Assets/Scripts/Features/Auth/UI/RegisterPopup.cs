@@ -1,6 +1,6 @@
 ﻿using UnityEngine.UI;
 
-public class RegisterPopup : BasePanel
+public class RegisterPopup : PopupPanel
 {
     private bool _isRegistering;
 

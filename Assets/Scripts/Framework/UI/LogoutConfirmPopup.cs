@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-public class LogoutConfirmPopup : BasePanel
+public class LogoutConfirmPopup : PopupPanel
 {
     private bool _isLoggingOut;
 

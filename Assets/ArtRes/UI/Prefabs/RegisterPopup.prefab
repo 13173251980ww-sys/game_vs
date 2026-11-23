@@ -636,6 +636,7 @@ GameObject:
   - component: {fileID: 483799614285690031}
   - component: {fileID: 3822085593507894535}
   - component: {fileID: 7368563369773201523}
+  - component: {fileID: 900000000000000000}
   m_Layer: 5
   m_Name: RegisterButton
   m_TagString: Untagged
@@ -1156,7 +1157,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26a81d34038b4d85a0ea14a23b7f3cb9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RegisterPopup
-  alaphSpeed: 2
+  _panel: {fileID: 4289014355769497451}
 --- !u!1 &6939294395065795328
 GameObject:
   m_ObjectHideFlags: 0
@@ -1461,3 +1462,16 @@ MonoBehaviour:
   m_CaretWidth: 2
   m_ReadOnly: 0
   m_ShouldActivateOnSelect: 1
+--- !u!114 &900000000000000000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3121179405564290672}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 089aa919e53640029f83560983eec336, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonTween
+  _target: {fileID: 2114423498696391103}

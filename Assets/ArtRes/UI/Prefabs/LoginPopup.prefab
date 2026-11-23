@@ -271,7 +271,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e42a0b45d53741909612da1ec9834165, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LoginPopup
-  alaphSpeed: 2
+  _panel: {fileID: 859838697883707056}
 --- !u!1 &2077272324386814128
 GameObject:
   m_ObjectHideFlags: 0
@@ -367,6 +367,7 @@ GameObject:
   - component: {fileID: 3755649120671276196}
   - component: {fileID: 4167363574430831497}
   - component: {fileID: 2230020577578928928}
+  - component: {fileID: 900000000000000000}
   m_Layer: 5
   m_Name: LoginButton
   m_TagString: Untagged
@@ -1237,6 +1238,7 @@ GameObject:
   - component: {fileID: 685098019791633451}
   - component: {fileID: 4525561289859207014}
   - component: {fileID: 396021951668336381}
+  - component: {fileID: 900000000000000001}
   m_Layer: 5
   m_Name: RegisterButton
   m_TagString: Untagged
@@ -1738,3 +1740,29 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: "\u767B\u5F55"
+--- !u!114 &900000000000000000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2765995230279512663}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 089aa919e53640029f83560983eec336, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonTween
+  _target: {fileID: 9100548223660744362}
+--- !u!114 &900000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7113651048827437685}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 089aa919e53640029f83560983eec336, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonTween
+  _target: {fileID: 7455266707746198551}

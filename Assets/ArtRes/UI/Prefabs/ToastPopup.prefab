@@ -62,8 +62,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e817a168fc0de8a4588cd67afc285d32, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToastPopup
-  alaphSpeed: 8
-  _card: {fileID: 21}
+  _panel: {fileID: 21}
 --- !u!1 &20
 GameObject:
   m_ObjectHideFlags: 0

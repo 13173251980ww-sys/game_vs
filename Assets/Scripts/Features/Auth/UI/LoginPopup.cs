@@ -1,6 +1,6 @@
 ﻿using UnityEngine.UI;
 
-public class LoginPopup : BasePanel
+public class LoginPopup : PopupPanel
 {
     private bool _isLoggingIn;
 
