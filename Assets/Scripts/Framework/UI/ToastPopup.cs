@@ -6,6 +6,8 @@ public class ToastPopup : SlideToastPanel
     {
         GetControl<Text>("Title").text = title;
         GetControl<Text>("Message").text = message;
+
+        MusicMgr.Instance.PlaySound("confirmation_001");
     }
 
     protected override void CloseSelf()

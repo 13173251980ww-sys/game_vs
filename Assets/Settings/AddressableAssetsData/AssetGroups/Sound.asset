@@ -20,6 +20,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 735e2338be3b4684b87ebfae5700b7bd
+    m_Address: Sound/confirmation_001
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a1de987d2dc30044ca9877530993b4fb
     m_Address: Sound/open_001
     m_ReadOnly: 0
