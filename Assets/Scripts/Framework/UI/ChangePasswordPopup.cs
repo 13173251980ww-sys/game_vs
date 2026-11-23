@@ -12,6 +12,9 @@ public class ChangePasswordPopup : PopupPanel
             case "ConfirmButton":
                 SubmitChangePassword();
                 break;
+            case "Backdrop":
+                UIMgr.Instance.HidePanel<ChangePasswordPopup>();
+                break;
         }
     }
     

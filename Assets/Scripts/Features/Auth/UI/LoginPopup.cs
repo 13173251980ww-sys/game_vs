@@ -21,6 +21,10 @@ public class LoginPopup : PopupPanel
                 UIMgr.Instance.HidePanel<LoginPopup>();
                 UIMgr.Instance.ShowPanel<RegisterPopup>(E_UILayer.Middle);
                 break;
+            
+            case "Backdrop":
+                UIMgr.Instance.HidePanel<LoginPopup>();
+                break;
         }
     }
 

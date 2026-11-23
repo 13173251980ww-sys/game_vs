@@ -9,6 +9,9 @@ public class TipPopup : PopupPanel
             case "ConfirmButton":
                 UIMgr.Instance.HidePanel<TipPopup>();
                 break;
+            case "Backdrop":
+                UIMgr.Instance.HidePanel<TipPopup>();
+                break;
         }
     }
     

@@ -18,6 +18,10 @@ public class LogoutConfirmPopup : PopupPanel
             case "ConfirmButton":
                 Logout();
                 break;
+            
+            case "Backdrop":
+                UIMgr.Instance.HidePanel<LogoutConfirmPopup>();
+                break;
         }
     }
     

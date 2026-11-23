@@ -12,6 +12,10 @@ public class FriendRequestPopup : PopupPanel
             case "CancelButton":
                 UIMgr.Instance.HidePanel<FriendRequestPopup>();
                 break;
+            
+            case "Backdrop":
+                UIMgr.Instance.HidePanel<FriendRequestPopup>();
+                break;
         }
     }
     

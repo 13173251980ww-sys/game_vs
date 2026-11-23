@@ -893,19 +893,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 4828547643853349827}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 8968544815245647093}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: 
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!1 &3981872506547135381
 GameObject:
   m_ObjectHideFlags: 0
@@ -1863,7 +1851,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8cfc41d543874fc79d74125aa5e07880, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SettingsPopup
-  alaphSpeed: 8
   _panel: {fileID: 8519751791824960198}
 --- !u!1001 &283891914754835137
 PrefabInstance:

@@ -30,6 +30,9 @@ public class SettingsPopup : PopupPanel
                 UIMgr.Instance.ShowPanel<ChangePasswordPopup>(
                     E_UILayer.Top);
                 break;
+            case "Backdrop":
+                UIMgr.Instance.HidePanel<SettingsPopup>();
+                break;
             
         }
     }

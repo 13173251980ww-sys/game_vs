@@ -6,12 +6,20 @@ public class RegisterPopup : PopupPanel
 
     protected override void ClickButton(string controlName)
     {
-        if (controlName != "RegisterButton" || _isRegistering)
+        if (_isRegistering)
         {
             return;
         }
 
-        SendRegister();
+        switch (controlName)
+        {
+            case "Backdrop":
+                UIMgr.Instance.HidePanel<RegisterPopup>();
+                break;
+            case "RegisterButton":
+                SendRegister();
+                break;
+        }
     }
 
     private void SendRegister()
