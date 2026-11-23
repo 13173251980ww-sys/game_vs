@@ -40,6 +40,8 @@ public class UIButtonTween : MonoBehaviour,
 
         _isPressed = true;
         _pointerId = eventData.pointerId;
+        
+        MusicMgr.Instance.PlaySound("click_001");
 
         PlayScale(_originalScale * 0.96f, 0.08f);
     }
