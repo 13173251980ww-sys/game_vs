@@ -12,6 +12,8 @@ public abstract class PopupPanel : TweenPanel
         StopAnimation();
         
         base.ShowMe();
+        
+        MusicMgr.Instance.PlaySound("open_001");
 
         _sequence = DOTweenMgr.Instance.PopupIn(
             _panel,
@@ -27,8 +29,9 @@ public abstract class PopupPanel : TweenPanel
         StopAnimation();
 
         var canvasGroup = GetComponent<CanvasGroup>();
-        
         canvasGroup.interactable = false;
+        
+        MusicMgr.Instance.PlaySound("close_001");
 
         _sequence = DOTweenMgr.Instance.PopupOut(
             _panel,
