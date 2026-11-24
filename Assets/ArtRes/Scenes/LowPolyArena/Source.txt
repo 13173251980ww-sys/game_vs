@@ -1,0 +1,6 @@
+Low Poly Arena
+Author: De Alpe Game Art
+Source: https://de-alpe-game-art.itch.io/low-poly-arena
+Author states: free for personal and commercial use; credit appreciated, not required.
+Original archive retained outside the Unity project.
+URP material, colliders and example scene assembled locally for this project.

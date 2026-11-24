@@ -1,13 +1,18 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class RoomDetailPanel : BasePanel
 {
+    private static readonly HashSet<Guid> _enteredBattleIds = new();
+    
     [SerializeField] private CharacterCatalog _characterCatalog;
     
     private int _roomId;
     private bool _isStartingBattle;
+    private bool _isEnteringBattle;
+    private bool _isRoomHost;
     private bool _isSendingChat;
     private int _chatHistoryVersion;
     private readonly SortedDictionary<long, RoomChatNotification> _chatMessages = new ();
@@ -22,8 +27,17 @@ public class RoomDetailPanel : BasePanel
     
     private readonly List<int> _characterOptionIds = new();
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetEnteredBattles()
+    {
+        _enteredBattleIds.Clear();
+    }
+
     public void SetRoomInfo(RoomDetailResponse response)
     {
+        if (response == null || _isEnteringBattle)
+            return;
+
         GetControl<Text>("RoomName").text = response.roomName;
         GetControl<Text>("RoomInfo").text = $"房间号：{response.roomId}";
         GetControl<Text>("PlayerCount").text =
@@ -68,6 +82,10 @@ public class RoomDetailPanel : BasePanel
         bool roomChanged = _roomId != response.roomId;
         bool dropdownChanged = previousDropdown != _myCharacterDropdown;
         SetRoomId(response.roomId);
+        _isRoomHost = isHost;
+
+        EnterBattle(response.battleId);
+        UpdateStartBattleButton();
 
         if (!_isSavingCharacter)
             _selectedCharacterId = (isHost ? host : isGuest ? guest : null)?.selectedCharacterId ?? 0;
@@ -88,12 +106,6 @@ public class RoomDetailPanel : BasePanel
             return;
         dropdown.ClearOptions();
         dropdown.AddOptions(new List<string> { label });
-    }
-
-    [System.Serializable]
-    private class SelectCharacterRequest
-    {
-        public int characterId;
     }
     
     public void SetRoomInfo(JoinRoomResponse response)
@@ -117,6 +129,7 @@ public class RoomDetailPanel : BasePanel
             return;
 
         _roomId = roomId;
+        _isStartingBattle = false;
         _selectedCharacterId = 0;
         _isSavingCharacter = false;
         _selectionRequestVersion++;
@@ -193,7 +206,7 @@ public class RoomDetailPanel : BasePanel
     
     public void Refresh()
     {
-        if (_roomId <= 0)
+        if (_roomId <= 0 || _isEnteringBattle)
             return;
 
         int roomId = _roomId;
@@ -212,7 +225,7 @@ public class RoomDetailPanel : BasePanel
     
     protected override void ClickButton(string controlName)
     {
-        if (_isStartingBattle)
+        if (_isStartingBattle || _isEnteringBattle)
             return;
 
         switch(controlName)
@@ -295,8 +308,53 @@ public class RoomDetailPanel : BasePanel
 
     private void StartBattle()
     {
+        if (!_isRoomHost || _roomId <= 0)
+            return;
+
+        int roomId = _roomId;
         _isStartingBattle = true;
-        GetControl<Button>("StartBattleButton").interactable = false;
+        UpdateStartBattleButton();
+        UpdateMyCharacterDropdown();
+
+        NetWorkMgr._httpAPI.Post<StartBattleResponse>(
+            $"/api/rooms/{roomId}/battle/start",
+            null,
+            response => CompleteStartBattle(roomId, response),
+            _ => CompleteStartBattle(roomId, null));
+    }
+
+    private void CompleteStartBattle(int roomId, StartBattleResponse response)
+    {
+        if (this == null || !isActiveAndEnabled || _roomId != roomId || !_isStartingBattle)
+            return;
+
+        _isStartingBattle = false;
+        if (response?.roomId == roomId)
+        {
+            EnterBattle(response.battleId);
+            if (!_isEnteringBattle)
+                Refresh();
+        }
+
+        UpdateStartBattleButton();
+        UpdateMyCharacterDropdown();
+    }
+
+    private void UpdateStartBattleButton()
+    {
+        GetControl<Button>("StartBattleButton").interactable =
+            _isRoomHost && !_isStartingBattle && !_isEnteringBattle;
+    }
+
+    private void EnterBattle(string battleId)
+    {
+        if (_isEnteringBattle || !isActiveAndEnabled ||
+            !Guid.TryParse(battleId, out var id) || id == Guid.Empty ||
+            !_enteredBattleIds.Add(id))
+            return;
+
+        _isEnteringBattle = true;
+        Debug.Log($"进入战斗，BattleId：{id}");
 
         SceneMgr.Instance.LoadSceneAsync("BattleScene", () =>
         {
@@ -370,7 +428,8 @@ public class RoomDetailPanel : BasePanel
         int selectedIndex = _characterOptionIds.IndexOf(_selectedCharacterId);
         _myCharacterDropdown.SetValueWithoutNotify(Mathf.Max(0, selectedIndex));
         _myCharacterDropdown.RefreshShownValue();
-        _myCharacterDropdown.interactable = !_isSavingCharacter && _characterOptionIds.Count > 1;
+        _myCharacterDropdown.interactable = !_isSavingCharacter && !_isStartingBattle &&
+            !_isEnteringBattle && _characterOptionIds.Count > 1;
     }
 
     private void LoadOwnedCharacters()

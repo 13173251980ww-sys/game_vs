@@ -8,6 +8,7 @@ public class RoomDetailResponse
     public int ownerId;
     public int playerCount;
     public int maxPlayers;
+    public string battleId;
 
     public RoomMemberResponse[] members;
 }
