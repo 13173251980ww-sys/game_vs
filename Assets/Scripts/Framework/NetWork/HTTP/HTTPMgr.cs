@@ -69,6 +69,7 @@ public class HTTPMgr : BaseMgr<HTTPMgr>
                 if (request.result != UnityWebRequest.Result.Success)
                 {
                     string errorMessage = request.error;
+                    fail?.Invoke(errorMessage);
                     
                     UIMgr.Instance.ShowPanel<TipPopup>(
                         E_UILayer.System, (panel) =>
@@ -92,6 +93,7 @@ public class HTTPMgr : BaseMgr<HTTPMgr>
                 
                 if (response == null || string.IsNullOrEmpty(response.code))
                 {
+                    fail?.Invoke("响应格式不正确，缺少 code");
                     UIMgr.Instance.ShowPanel<TipPopup>(E_UILayer.System, (obj) =>
                     {
                         obj.SetMessage("响应格式不正确或缺少code");
