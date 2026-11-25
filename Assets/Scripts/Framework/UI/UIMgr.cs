@@ -22,6 +22,8 @@ public class UIMgr:BaseMgr<UIMgr>
     private Canvas _uiCanvas;
     private Camera _uiCamera;
     private EventSystem _eventSystem;
+    
+    public Camera UICamera => _uiCamera;
 
     private Transform _bottomLayer;
     private Transform _middleLayer;

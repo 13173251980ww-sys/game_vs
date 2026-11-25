@@ -422,7 +422,6 @@ public class RoomDetailPanel : BasePanel
     #endregion
 
     #region 开战与场景切换
-
     private static readonly HashSet<Guid> _enteredBattleIds = new();
     private bool _isRoomHost;
     private bool _isStartingBattle;
@@ -483,13 +482,10 @@ public class RoomDetailPanel : BasePanel
             return;
 
         _isEnteringBattle = true;
-        Debug.Log($"进入战斗，BattleId：{id}");
-
+        
         SceneMgr.Instance.LoadSceneAsync("BattleScene", () =>
         {
-            UIMgr.Instance.HidePanel<MainPanel>();
-            UIMgr.Instance.HidePanel<RoomPanel>();
-            UIMgr.Instance.HidePanel<RoomDetailPanel>();
+            BattleMgr.Instance.InitBattle(_selectedCharacterId, _characterCatalog, _isRoomHost);
         });
     }
 
