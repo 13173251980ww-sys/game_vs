@@ -70,6 +70,17 @@ public class UIMgr:BaseMgr<UIMgr>
         ABMgr.Instance.InstantiateAsync(panelName, (panelObj) =>
         {
             panel = panelObj.GetComponent<T>();
+            
+            if (_panelDic.TryGetValue(panelName, out var existingPanel))
+            {
+                ABMgr.Instance.RealeaseInstanceAsync(panelObj);
+
+                var panel = (T)existingPanel;
+                panel.ShowMe();
+                callback?.Invoke(panel);
+                return;
+            }
+            
             _panelDic.Add(panelName, panel);
             
             panelObj.transform.SetParent(GetLayerFather(layer), false);

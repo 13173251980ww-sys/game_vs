@@ -10,9 +10,9 @@ public class CharacterConfig : ScriptableObject
     
     public string displayName;
     
-    public GameObject modelPrefab;
-
+    public string modelAddress;
+    
     public bool canBattle;
-
+    
     public Sprite portrait;
 }

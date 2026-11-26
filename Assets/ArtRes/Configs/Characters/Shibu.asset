@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CharacterConfig
   characterId: 1002
   displayName: Shibu
-  modelPrefab: {fileID: 919132149155446097, guid: 2af51c6cd584c709752d27ead9f99c41, type: 3}
+  modelAddress: Shibu
   canBattle: 1
   portrait: {fileID: 21300000, guid: db6c2e24a7c38dc595896359d3be1261, type: 3}

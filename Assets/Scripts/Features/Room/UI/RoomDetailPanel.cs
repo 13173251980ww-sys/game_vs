@@ -6,9 +6,11 @@ using UnityEngine.UI;
 public class RoomDetailPanel : BasePanel
 {
     #region 房间信息与操作
-
     private int _roomId;
     private int _roomRefreshVersion;
+
+    private int _hostCharacterId;
+    private int _guestCharacterId;
 
     public int RoomId => _roomId;
 
@@ -67,6 +69,9 @@ public class RoomDetailPanel : BasePanel
                     guest = member;
             }
         }
+        
+        _hostCharacterId = host?.selectedCharacterId??0;
+        _guestCharacterId = guest?.selectedCharacterId??0;
 
         GetControl<Text>("HostName").text = host?.username ?? "—";
         GetControl<Text>("GuestName").text = guest?.username ?? "等待玩家加入";
@@ -164,11 +169,9 @@ public class RoomDetailPanel : BasePanel
 
         UIMgr.Instance.ShowPanel<RoomPanel>(E_UILayer.Middle);
     }
-
     #endregion
 
     #region 角色选择
-
     [SerializeField] private CharacterCatalog _characterCatalog;
 
     private Dropdown _myCharacterDropdown;
@@ -287,11 +290,9 @@ public class RoomDetailPanel : BasePanel
         dropdown.ClearOptions();
         dropdown.AddOptions(new List<string> { label });
     }
-
     #endregion
 
     #region 房间聊天
-
     private bool _isSendingChat;
     private int _chatHistoryVersion;
     private readonly SortedDictionary<long, RoomChatNotification> _chatMessages = new();
@@ -485,7 +486,7 @@ public class RoomDetailPanel : BasePanel
         
         SceneMgr.Instance.LoadSceneAsync("BattleScene", () =>
         {
-            BattleMgr.Instance.InitBattle(_selectedCharacterId, _characterCatalog, _isRoomHost);
+            BattleMgr.Instance.InitBattle(_hostCharacterId,_guestCharacterId,_characterCatalog, _isRoomHost);
         });
     }
 
