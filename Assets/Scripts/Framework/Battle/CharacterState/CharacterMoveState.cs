@@ -1,5 +1,4 @@
-﻿
-using UnityEngine;
+﻿using UnityEngine;
 
 public class CharacterMoveState : CharacterState
 {
@@ -24,5 +23,10 @@ public class CharacterMoveState : CharacterState
     public override void Dodge()
     {
         character.ChangeState(new CharacterDodgeState(character));
+    }
+    
+    public override void Attack()
+    {
+        character.ChangeState(new CharacterAttackState(character));
     }
 }

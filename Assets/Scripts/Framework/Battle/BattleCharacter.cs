@@ -32,6 +32,11 @@ public class BattleCharacter: MonoBehaviour
         _currentState?.Dodge();
     }
     
+    public void Attack()
+    {
+        _currentState?.Attack();
+    }
+    
     public void ChangeState(CharacterState nextState)
     {
         if (_currentState == nextState)
