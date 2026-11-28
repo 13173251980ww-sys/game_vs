@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Features.Character;
 using UnityEngine;
 using UnityEngine.UI;
 

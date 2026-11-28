@@ -1,44 +1,74 @@
-using System;
-using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 public class RoomDetailPanel : BasePanel
 {
-    #region 房间信息与操作
+    [SerializeField] private CharacterCatalog _characterCatalog;
+
     private int _roomId;
     private int _roomRefreshVersion;
-
-    private int _hostCharacterId;
-    private int _guestCharacterId;
+    private int _roomSessionVersion;
+    private RoomChatController _chat;
+    private RoomCharacterSelectionController _characters;
+    private RoomBattleController _battle;
 
     public int RoomId => _roomId;
 
-    public void SetRoomInfo(RoomDetailResponse response)
+    public override void ShowMe()
     {
-        if (response == null || _isEnteringBattle)
+        base.ShowMe();
+        EnsureControllers();
+    }
+
+    private void EnsureControllers()
+    {
+        if (_chat != null)
             return;
 
+        _chat = new RoomChatController(
+            GetControl<Text>("ChatMessages"),
+            GetControl<ScrollRect>("ChatHistory"),
+            GetControl<InputField>("ChatInput"),
+            ShowChatSendError);
+        _characters = new RoomCharacterSelectionController(
+            _characterCatalog,
+            GetControl<Dropdown>("HostCharacterDropdown"),
+            GetControl<Dropdown>("GuestCharacterDropdown"),
+            Refresh);
+        _battle = new RoomBattleController(_characterCatalog,
+            () => this != null && isActiveAndEnabled,
+            UpdateBattleControls, Refresh);
+    }
+
+    public void SetRoomInfo(RoomDetailResponse response)
+    {
+        if (response == null || (_battle != null && _battle.IsEnteringBattle))
+            return;
+
+        EnsureControllers();
         GetControl<Text>("RoomName").text = response.roomName;
         GetControl<Text>("RoomInfo").text = $"房间号：{response.roomId}";
         GetControl<Text>("PlayerCount").text = $"玩家 {response.playerCount}/{response.maxPlayers}";
 
-        var previousDropdown = _myCharacterDropdown;
-        var localMember = UpdateRoomMembers(response);
-        bool roomChanged = ChangeRoom(response.roomId);
+        if (_roomId != response.roomId)
+        {
+            _roomId = response.roomId;
+            _roomRefreshVersion++;
+            _roomSessionVersion++;
+            _chat.ChangeRoom(_roomId);
+        }
 
-        if (!_isSavingCharacter)
-            _selectedCharacterId = localMember?.selectedCharacterId ?? 0;
-
-        if (roomChanged || previousDropdown != _myCharacterDropdown)
-            LoadOwnedCharacters();
-
-        EnterBattle(response.battleId);
+        UpdateRoomMembers(response);
+        _battle.EnterBattle(response.battleId);
         UpdateBattleControls();
     }
 
     public void SetRoomInfo(JoinRoomResponse response)
     {
+        if (response == null)
+            return;
+
         SetRoomInfo(new RoomDetailResponse
         {
             roomId = response.roomId,
@@ -48,15 +78,13 @@ public class RoomDetailPanel : BasePanel
             maxPlayers = response.maxPlayers,
             members = response.members
         });
-
         Refresh();
     }
 
-    private RoomMemberResponse UpdateRoomMembers(RoomDetailResponse response)
+    private void UpdateRoomMembers(RoomDetailResponse response)
     {
         RoomMemberResponse host = null;
         RoomMemberResponse guest = null;
-
         if (response.members != null)
         {
             foreach (var member in response.members)
@@ -69,57 +97,22 @@ public class RoomDetailPanel : BasePanel
                     guest = member;
             }
         }
-        
-        _hostCharacterId = host?.selectedCharacterId??0;
-        _guestCharacterId = guest?.selectedCharacterId??0;
 
         GetControl<Text>("HostName").text = host?.username ?? "—";
         GetControl<Text>("GuestName").text = guest?.username ?? "等待玩家加入";
-
-        var hostDropdown = GetControl<Dropdown>("HostCharacterDropdown");
-        var guestDropdown = GetControl<Dropdown>("GuestCharacterDropdown");
-
-        hostDropdown.interactable = false;
-        guestDropdown.interactable = false;
-        guestDropdown.gameObject.SetActive(guest != null);
-
-        _isRoomHost = host != null && host.username == AuthSession.Username;
-        bool isGuest = guest != null && guest.username == AuthSession.Username;
-        _myCharacterDropdown = _isRoomHost ? hostDropdown : isGuest ? guestDropdown : null;
-
-        if (!_isRoomHost)
-            ShowOtherMemberCharacter(hostDropdown, host?.selectedCharacterId ?? 0);
-        if (!isGuest && guest != null)
-            ShowOtherMemberCharacter(guestDropdown, guest.selectedCharacterId);
-
-        return _isRoomHost ? host : isGuest ? guest : null;
-    }
-
-    private bool ChangeRoom(int roomId)
-    {
-        if (_roomId == roomId)
-            return false;
-
-        _roomId = roomId;
-        _isStartingBattle = false;
-        _isSavingCharacter = false;
-        _selectionRequestVersion++;
-        _roomRefreshVersion++;
-        _chatMessages.Clear();
-        RenderChatMessages();
-        RefreshChatHistory();
-
-        return true;
+        bool isHost = host != null && host.username == AuthSession.Username;
+        _battle.SetRoomInfo(_roomId, host?.selectedCharacterId ?? 0,
+            guest?.selectedCharacterId ?? 0, isHost);
+        _characters.SetRoomInfo(_roomId, host, guest, isHost);
     }
 
     public void Refresh()
     {
-        if (_roomId <= 0 || _isEnteringBattle)
+        if (_roomId <= 0 || _battle == null || _battle.IsEnteringBattle)
             return;
 
         int roomId = _roomId;
         int version = ++_roomRefreshVersion;
-
         NetWorkMgr._httpAPI.Get<RoomDetailResponse>(
             $"/api/rooms/{roomId}",
             response =>
@@ -131,364 +124,88 @@ public class RoomDetailPanel : BasePanel
             });
     }
 
+    public void AddChatMessage(RoomChatNotification notification)
+    {
+        _chat?.AddChatMessage(notification);
+    }
+
     protected override void ClickButton(string controlName)
     {
-        if (IsBattleFlowActive)
+        if (_battle == null || _battle.IsBattleFlowActive)
             return;
 
         switch (controlName)
         {
             case "SendChatButton":
-                SendChat();
+                _chat.SendChat();
                 break;
-
             case "StartBattleButton":
-                StartBattle();
+                _battle.StartBattle();
                 break;
-
             case "ExitRoomButton":
                 LeaveRoom();
                 break;
         }
     }
 
-    private void LeaveRoom()
-    {
-        NetWorkMgr._httpAPI.Post<LeaveRoomResponse>(
-            $"/api/rooms/{_roomId}/leave",
-            null,
-            OnLeaveRoomSucceeded);
-    }
-
-    private void OnLeaveRoomSucceeded(LeaveRoomResponse response)
-    {
-        if (this == null)
-            return;
-
-        UIMgr.Instance.HidePanel<RoomDetailPanel>();
-
-        UIMgr.Instance.ShowPanel<RoomPanel>(E_UILayer.Middle);
-    }
-    #endregion
-
-    #region 角色选择
-    [SerializeField] private CharacterCatalog _characterCatalog;
-
-    private Dropdown _myCharacterDropdown;
-    private int _selectedCharacterId;
-    private int _characterLoadVersion;
-    private int _selectionRequestVersion;
-    private bool _isSavingCharacter;
-    private readonly List<int> _characterOptionIds = new();
-
     protected override void DropdownValueChanged(string controlName, int value)
     {
-        if (_myCharacterDropdown == null || controlName != _myCharacterDropdown.name ||
-            !_myCharacterDropdown.interactable || value < 0 || value >= _characterOptionIds.Count)
-            return;
+        _characters?.Select(controlName, value);
+    }
 
-        int characterId = _characterOptionIds[value];
-        if (characterId == 0 || characterId == _selectedCharacterId)
-        {
-            UpdateMyCharacterDropdown();
-            return;
-        }
-
+    private void LeaveRoom()
+    {
         int roomId = _roomId;
-        int version = ++_selectionRequestVersion;
-        _isSavingCharacter = true;
-        _myCharacterDropdown.interactable = false;
-        NetWorkMgr._httpAPI.Put<RoomMemberResponse>(
-            $"/api/rooms/{roomId}/character",
-            new SelectCharacterRequest { characterId = characterId },
-            response => CompleteCharacterSelection(roomId, version, response),
-            _ => CompleteCharacterSelection(roomId, version, null));
-    }
-
-    private void CompleteCharacterSelection(int roomId, int version, RoomMemberResponse response)
-    {
-        if (this == null || _roomId != roomId || _selectionRequestVersion != version)
-            return;
-
-        _isSavingCharacter = false;
-        if (response != null)
-            _selectedCharacterId = response.selectedCharacterId;
-
-        UpdateMyCharacterDropdown();
-        if (response != null)
-            Refresh();
-    }
-
-    private void UpdateMyCharacterDropdown()
-    {
-        if (_myCharacterDropdown == null)
-            return;
-
-        int selectedIndex = _characterOptionIds.IndexOf(_selectedCharacterId);
-        _myCharacterDropdown.SetValueWithoutNotify(Mathf.Max(0, selectedIndex));
-        _myCharacterDropdown.RefreshShownValue();
-        _myCharacterDropdown.interactable = !_isSavingCharacter && !IsBattleFlowActive && _characterOptionIds.Count > 1;
-    }
-
-    private void LoadOwnedCharacters()
-    {
-        int version = ++_characterLoadVersion;
-        _characterOptionIds.Clear();
-        if (_myCharacterDropdown == null)
-            return;
-
-        int roomId = _roomId;
-        _myCharacterDropdown.interactable = false;
-
-        NetWorkMgr._httpAPI.Get<OwnedCharactersResponse>(
-            "/api/characters/owned",
+        int version = _roomSessionVersion;
+        NetWorkMgr._httpAPI.Post<LeaveRoomResponse>(
+            $"/api/rooms/{roomId}/leave", null,
             response =>
             {
-                if (this == null || _roomId != roomId ||
-                    version != _characterLoadVersion ||
-                    _myCharacterDropdown == null ||
-                    response?.characters == null)
-                {
-                    return;
-                }
-
-                var options = new List<string> { "请选择角色" };
-                var addedIds = new HashSet<int>();
-
-                _characterOptionIds.Add(0);
-
-                foreach (var item in response.characters)
-                {
-                    if (item == null || item.quantity <= 0)
-                        continue;
-
-                    var character = _characterCatalog.FindById(item.characterId);
-
-                    if (character == null || !character.canBattle || !addedIds.Add(item.characterId))
-                        continue;
-
-                    options.Add(character.displayName);
-                    _characterOptionIds.Add(item.characterId);
-                }
-
-                if (options.Count == 1)
-                    options[0] = "暂无可出战角色";
-
-                _myCharacterDropdown.ClearOptions();
-                _myCharacterDropdown.AddOptions(options);
-                UpdateMyCharacterDropdown();
-            });
-    }
-
-    private void ShowOtherMemberCharacter(Dropdown dropdown, int characterId)
-    {
-        string label = characterId > 0
-            ? _characterCatalog.FindById(characterId)?.displayName ?? $"角色 {characterId}"
-            : "未选择角色";
-        if (dropdown.options.Count == 1 && dropdown.options[0].text == label)
-            return;
-        dropdown.ClearOptions();
-        dropdown.AddOptions(new List<string> { label });
-    }
-    #endregion
-
-    #region 房间聊天
-    private bool _isSendingChat;
-    private int _chatHistoryVersion;
-    private readonly SortedDictionary<long, RoomChatNotification> _chatMessages = new();
-
-    private void RefreshChatHistory()
-    {
-        if (_roomId <= 0)
-            return;
-
-        int roomId = _roomId;
-        int version = ++_chatHistoryVersion;
-
-        NetWorkMgr._httpAPI.Get<RoomChatHistoryResponse>(
-            $"/api/rooms/{roomId}/messages",
-            response =>
-            {
-                if (this == null || _roomId != roomId ||
-                    _chatHistoryVersion != version || response?.messages == null)
+                if (this == null || _roomId != roomId || _roomSessionVersion != version)
                     return;
 
-                foreach (var message in response.messages)
-                    TryStoreChatMessage(message);
-
-                RenderChatMessages();
+                UIMgr.Instance.HidePanel<RoomDetailPanel>();
+                UIMgr.Instance.ShowPanel<RoomPanel>(E_UILayer.Middle);
             });
-    }
-
-    public void AddChatMessage(RoomChatNotification notification)
-    {
-        if (TryStoreChatMessage(notification))
-            RenderChatMessages();
-    }
-
-    private bool TryStoreChatMessage(RoomChatNotification message)
-    {
-        if (message == null || message.roomId != _roomId || message.messageId <= 0)
-            return false;
-
-        _chatMessages[message.messageId] = message;
-        return true;
-    }
-
-    private void RenderChatMessages()
-    {
-        var text = GetControl<Text>("ChatMessages");
-        var scroll = GetControl<ScrollRect>("ChatHistory");
-        if (text == null || scroll == null || scroll.content == null)
-            return;
-
-        var lines = new List<string>(_chatMessages.Count);
-        foreach (var message in _chatMessages.Values)
-            lines.Add($"{message.senderUsername}：{message.content}");
-
-        text.supportRichText = false;
-        text.text = lines.Count == 0 ? "暂无消息" : string.Join("\n\n", lines);
-
-        Canvas.ForceUpdateCanvases();
-        text.rectTransform.SetSizeWithCurrentAnchors(
-            RectTransform.Axis.Vertical, text.preferredHeight);
-        Canvas.ForceUpdateCanvases();
-
-        scroll.StopMovement();
-        scroll.verticalNormalizedPosition = 0f;
-    }
-
-    private async void SendChat()
-    {
-        if (_isSendingChat || _roomId <= 0)
-            return;
-
-        var input = GetControl<InputField>("ChatInput");
-        if (input == null)
-            return;
-
-        string originalText = input.text;
-        string content = originalText.Trim();
-        if (content.Length == 0)
-            return;
-
-        if (content.Length > 200)
-        {
-            ShowChatSendError("消息最多为 200 个字符");
-            return;
-        }
-
-        _isSendingChat = true;
-        int roomId = _roomId;
-
-        try
-        {
-            if (NetWorkMgr._wsAPI == null)
-                throw new InvalidOperationException(
-                    "连接尚未就绪，请稍后重试");
-
-            await NetWorkMgr._wsAPI.SendAsync(
-                "room.chat.send",
-                new SendRoomChatRequest
-                {
-                    roomId = roomId,
-                    content = content
-                });
-
-            if (this != null && _roomId == roomId &&
-                input != null && input.text == originalText)
-            {
-                input.text = "";
-            }
-        }
-        catch (Exception exception)
-        {
-            if (this != null && _roomId == roomId)
-                ShowChatSendError(exception.Message);
-        }
-        finally
-        {
-            if (this != null)
-                _isSendingChat = false;
-        }
-    }
-
-    private void ShowChatSendError(string message)
-    {
-        UIMgr.Instance.ShowPanel<ToastPopup>(
-            E_UILayer.System,
-            panel => panel.SetContent("发送失败", message));
-    }
-
-    #endregion
-
-    #region 开战与场景切换
-    private static readonly HashSet<Guid> _enteredBattleIds = new();
-    private bool _isRoomHost;
-    private bool _isStartingBattle;
-    private bool _isEnteringBattle;
-
-    private bool IsBattleFlowActive => _isStartingBattle || _isEnteringBattle;
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetEnteredBattles()
-    {
-        _enteredBattleIds.Clear();
-    }
-
-    private void StartBattle()
-    {
-        if (!_isRoomHost || _roomId <= 0)
-            return;
-
-        int roomId = _roomId;
-        _isStartingBattle = true;
-        UpdateBattleControls();
-
-        NetWorkMgr._httpAPI.Post<StartBattleResponse>(
-            $"/api/rooms/{roomId}/battle/start",
-            null,
-            response => CompleteStartBattle(roomId, response),
-            _ => CompleteStartBattle(roomId, null));
-    }
-
-    private void CompleteStartBattle(int roomId, StartBattleResponse response)
-    {
-        if (this == null || !isActiveAndEnabled || _roomId != roomId || !_isStartingBattle)
-            return;
-
-        _isStartingBattle = false;
-        if (response?.roomId == roomId)
-        {
-            EnterBattle(response.battleId);
-            if (!_isEnteringBattle)
-                Refresh();
-        }
-
-        UpdateBattleControls();
     }
 
     private void UpdateBattleControls()
     {
-        GetControl<Button>("StartBattleButton").interactable =
-            _isRoomHost && !IsBattleFlowActive;
-        UpdateMyCharacterDropdown();
-    }
-
-    private void EnterBattle(string battleId)
-    {
-        if (_isEnteringBattle || !isActiveAndEnabled ||
-            !Guid.TryParse(battleId, out var id) || id == Guid.Empty ||
-            !_enteredBattleIds.Add(id))
+        if (_battle == null)
             return;
 
-        _isEnteringBattle = true;
-        
-        SceneMgr.Instance.LoadSceneAsync("BattleScene", () =>
-        {
-            BattleMgr.Instance.InitBattle(_hostCharacterId,_guestCharacterId,_characterCatalog, _isRoomHost);
-        });
+        GetControl<Button>("StartBattleButton").interactable =
+            _battle.IsRoomHost && !_battle.IsBattleFlowActive;
+        _characters.SetBattleActive(_battle.IsBattleFlowActive);
     }
 
-    #endregion
+    private void ShowChatSendError(string message)
+    {
+        UIMgr.Instance.ShowPanel<ToastPopup>(E_UILayer.System,
+            panel => panel.SetContent("发送失败", message));
+    }
+
+    public override void HideMe(UnityAction callback = null)
+    {
+        ReleaseControllers();
+        base.HideMe(callback);
+    }
+
+    private void OnDestroy()
+    {
+        ReleaseControllers();
+    }
+
+    private void ReleaseControllers()
+    {
+        _roomId = 0;
+        _roomRefreshVersion++;
+        _roomSessionVersion++;
+        _chat?.Dispose();
+        _characters?.Dispose();
+        _battle?.Dispose();
+        _chat = null;
+        _characters = null;
+        _battle = null;
+    }
 }
