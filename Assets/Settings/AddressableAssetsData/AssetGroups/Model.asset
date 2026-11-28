@@ -15,23 +15,23 @@ MonoBehaviour:
   m_GroupName: Model
   m_GUID: 50ccd5fe627477b46b10b13d62acf27d
   m_SerializeEntries:
-  - m_GUID: 2679855bb0f39717e72bbe3fe1716aac
-    m_Address: Rubin
+  - m_GUID: 093349bb832ea5e4e94299058c370237
+    m_Address: ShibuCharacter
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 2af51c6cd584c709752d27ead9f99c41
-    m_Address: Shibu
+  - m_GUID: ac60ff478463ac2408cc7faf486b363a
+    m_Address: RubinCharacter
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 4355d74c1b29a7e326b32e58135eabb7
-    m_Address: Vita
+  - m_GUID: afdb0114177fd204897389274328ba29
+    m_Address: ViviCharacter
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: c33f060f7c4dfc3da0c959323a9b593b
-    m_Address: Vivi
+  - m_GUID: ee04e1f7e10dd4042903788bcc32802b
+    m_Address: VitaCharacter
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

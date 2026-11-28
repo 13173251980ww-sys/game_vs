@@ -76,6 +76,9 @@ public class BattleMgr : BaseMgr<BattleMgr>
             if (isLocalPlayer)
             {
                 _localCharacter = character;
+
+                UIMgr.Instance.ShowPanel<BattlePanel>(E_UILayer.Middle,
+                    panel => panel.BindLocalCharacter(character));
                 
                 var mainCamera = Camera.main;
                 if (mainCamera != null &&
