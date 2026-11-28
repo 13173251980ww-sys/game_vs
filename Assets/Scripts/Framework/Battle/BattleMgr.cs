@@ -1,104 +1,62 @@
-﻿using System.Collections.Generic;
+﻿
+using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Rendering.Universal;
 
 public class BattleMgr : BaseMgr<BattleMgr>
 {
-    private BattleMgr(){}
-    
-    private readonly List<GameObject> _modelPrefabs = new();
-    private GameObject _localCharacter;
-    private GameObject _opponentCharacter;
-    
-    public void InitBattle(
-        int hostCharacterId,
-        int guestCharacterId,
-        CharacterCatalog catalog,
-        bool isRoomHost)
+    private BattleMgr()
     {
-        #region 切换背景音乐
-        MusicMgr.Instance.PlayBKMusic("Fight");
-        #endregion
-        
-        #region 角色初始化
-        SpawnCharacter(hostCharacterId, "HostSpawnPoint",catalog, isRoomHost);
-        SpawnCharacter(guestCharacterId, "GuestSpawnPoint", catalog, !isRoomHost);
-        #endregion
-        
-        #region 设置摄像机
-        var mainCamera = Camera.main;
-        var mainCameraData = mainCamera.GetUniversalAdditionalCameraData();
-        mainCameraData.renderType = CameraRenderType.Base;
-        
-        var cameraStack = mainCameraData.cameraStack;
-        if (cameraStack == null)
+        MonoMgr.Instance.AddUpdateEvent(UpdateState);
+    }
+    private BattleState _currentState;
+    private readonly List<GameObject> _modelPrefabs = new();
+    public bool IsRoomHost { get; private set; }
+    public int HostCharacterId { get; private set; }
+    public int GuestCharacterId { get; private set; }
+    public CharacterCatalog Catalog { get; private set; }
+    public GameObject LocalCharacter { get; private set; }
+    public GameObject OpponentCharacter { get; private set; }
+    public BattleState CurrentState => _currentState;
+    
+    public void ChangeState(BattleState nextState)
+    {
+        if (_currentState == nextState)
             return;
         
-        //UI摄像机
-        var uiCamera = UIMgr.Instance.UICamera;
-        var uiCameraData = uiCamera.GetUniversalAdditionalCameraData();
-        uiCameraData.renderType = CameraRenderType.Overlay;
-        
-        //设置堆叠
-        if (!cameraStack.Contains(uiCamera))
-            cameraStack.Add(uiCamera);
-        #endregion
-        
-        #region UI初始化
-        UIMgr.Instance.HidePanel<MainPanel>();
-        UIMgr.Instance.HidePanel<RoomPanel>();
-        UIMgr.Instance.HidePanel<RoomDetailPanel>();
-        
-        #endregion
-    }
-
-    private void SpawnCharacter(
-        int selectedCharacterId,
-        string spawnName,
-        CharacterCatalog catalog,
-        bool isLocalPlayer)
-    {
-        var config = catalog != null
-            ? catalog.FindById(selectedCharacterId)
-            : null;
-
-        var spawnPoint = GameObject.Find(spawnName);
-        
-        ABMgr.Instance.LoadAsync<GameObject>(config.modelAddress, prefab =>
-        {
-            if (prefab == null)
-                return;
-            
-            _modelPrefabs.Add(prefab);
-
-            var character = Object.Instantiate(prefab, spawnPoint.transform.position, spawnPoint.transform.rotation);
-            
-            if (isLocalPlayer)
-            {
-                _localCharacter = character;
-
-                UIMgr.Instance.ShowPanel<BattlePanel>(E_UILayer.Middle,
-                    panel => panel.BindLocalCharacter(character));
-                
-                var mainCamera = Camera.main;
-                if (mainCamera != null &&
-                    mainCamera.TryGetComponent<BattleCamera>(out var cameraFollow))
-                {
-                    cameraFollow.Follow(_localCharacter.transform);
-                }
-            }
-            else
-            {
-                _opponentCharacter = character;
-            }
-        });
+        _currentState?.Exit();
+        _currentState = nextState;
+        _currentState?.Enter();
     }
     
-    public void ExitBattle()
+    //准备
+    public void PrepareBattle(int hostCharacterId,int guestCharacterId,CharacterCatalog characterCatalog,bool isRoomHost)
     {
-        for (var i = 0; i < _modelPrefabs.Count; i++)
-        {
-            ABMgr.Instance.Release(_modelPrefabs[i]);
-        }
+        HostCharacterId = hostCharacterId;
+        GuestCharacterId = guestCharacterId;
+        Catalog = characterCatalog;
+        IsRoomHost = isRoomHost;
+        
+        ChangeState(new BattlePreparingState(this));
     }
+    
+    public void RegisterCharacter(
+        GameObject character,
+        GameObject modelPrefab,
+        bool isLocalPlayer)
+    {
+        _modelPrefabs.Add(modelPrefab);
+
+        if (isLocalPlayer)
+            LocalCharacter = character;
+        else
+            OpponentCharacter = character;
+    }
+    
+    //战斗中
+    private void UpdateState()
+    {
+        _currentState?.Tick(Time.deltaTime);
+    }
+    
+    //TODO:结束战斗时，应该记得取消注册事件
 }
