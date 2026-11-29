@@ -4,10 +4,9 @@ public class BattleCharacter: MonoBehaviour
 {
     [SerializeField] private float maxMoveSpeed = 4f;
     private CharacterState _currentState;
-    
+    private GameObject _chargeBall;
     public float MaxMoveSpeed => maxMoveSpeed;
     public Vector2 MoveInput { get; set; }
-    
     public Animator Animator { get; private set; }
     public CharacterController Controller { get; private set; }
     
@@ -15,6 +14,15 @@ public class BattleCharacter: MonoBehaviour
     {
         Animator = GetComponentInChildren<Animator>();
         Controller = GetComponent<CharacterController>();
+        
+        foreach (var node in GetComponentsInChildren<Transform>(true))
+        {
+            if (node.name == "FirePoint")
+            {
+                _chargeBall = node.Find("Sphere")?.gameObject;
+                break;
+            }
+        }
     }
     
     private void Start()
@@ -37,6 +45,16 @@ public class BattleCharacter: MonoBehaviour
         _currentState?.Attack();
     }
     
+    public void PressFireball()
+    {
+        _currentState?.PressFireball();
+    }
+
+    public void ReleaseFireball()
+    {
+        _currentState?.ReleaseFireball();
+    }
+    
     public void ChangeState(CharacterState nextState)
     {
         if (_currentState == nextState)
@@ -45,5 +63,26 @@ public class BattleCharacter: MonoBehaviour
         _currentState?.Exit();
         _currentState = nextState;
         _currentState?.Enter();
+    }
+    
+    public void ShowChargeBall(bool visible)
+    {
+        if (_chargeBall != null)
+            _chargeBall.SetActive(visible);
+    }
+    
+    public void LaunchFireball()
+    {
+        if (_chargeBall == null)
+            return;
+
+        Transform source = _chargeBall.transform;
+        GameObject projectile = Instantiate(_chargeBall, source.position, source.rotation);
+        projectile.transform.localScale = source.lossyScale;
+
+        ShowChargeBall(false);
+
+        Vector3 direction = -Controller.transform.forward;
+        projectile.AddComponent<FireballProjectile>().Launch(direction);
     }
 }

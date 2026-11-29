@@ -6,6 +6,7 @@ public class BattleRunningState : BattleState
     private InputAction _move;
     private InputAction _dodge;
     private InputAction _attack;
+    private InputAction _fireball;
     private BattleCharacter _character;
     
     public BattleRunningState(BattleMgr battle) : base(battle) { }
@@ -16,6 +17,7 @@ public class BattleRunningState : BattleState
         _dodge = InputSystem.actions.FindAction("Player/Dodge");
         _character = battle.LocalCharacter.GetComponent<BattleCharacter>();
         _attack = InputSystem.actions.FindAction("Player/Attack");
+        _fireball = InputSystem.actions.FindAction("Player/Fireball");
     }
     
     public override void Tick(float deltaTime)
@@ -33,6 +35,12 @@ public class BattleRunningState : BattleState
         {
             _character.Attack();
         }
+        
+        if (_fireball.WasPressedThisFrame())
+            _character.PressFireball();
+
+        if (_fireball.WasReleasedThisFrame())
+            _character.ReleaseFireball();
     }
     
     public override void Exit()

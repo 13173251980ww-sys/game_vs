@@ -27,3 +27,23 @@ AnimatorOverrideController:
     m_OverrideClip: {fileID: -1684538353075855503, guid: 4355d74c1b29a7e326b32e58135eabb7, type: 3}
   - m_OriginalClip: {fileID: -591692918647068772, guid: 2679855bb0f39717e72bbe3fe1716aac, type: 3}
     m_OverrideClip: {fileID: -591692918647068772, guid: 4355d74c1b29a7e326b32e58135eabb7, type: 3}
+  - m_OriginalClip: {fileID: 7873744036515948083, guid: 2679855bb0f39717e72bbe3fe1716aac, type: 3}
+    m_OverrideClip: {fileID: 7873744036515948083, guid: 4355d74c1b29a7e326b32e58135eabb7, type: 3}
+  - m_OriginalClip: {fileID: 8088983183525740177, guid: 2679855bb0f39717e72bbe3fe1716aac, type: 3}
+    m_OverrideClip: {fileID: 8088983183525740177, guid: 4355d74c1b29a7e326b32e58135eabb7, type: 3}
+  - m_OriginalClip: {fileID: 7849272648206702947, guid: 2679855bb0f39717e72bbe3fe1716aac, type: 3}
+    m_OverrideClip: {fileID: 7849272648206702947, guid: 4355d74c1b29a7e326b32e58135eabb7, type: 3}
+  - m_OriginalClip: {fileID: 4761915719394628313, guid: 2679855bb0f39717e72bbe3fe1716aac, type: 3}
+    m_OverrideClip: {fileID: 4761915719394628313, guid: 4355d74c1b29a7e326b32e58135eabb7, type: 3}
+  - m_OriginalClip: {fileID: 5433631490843288118, guid: 2679855bb0f39717e72bbe3fe1716aac, type: 3}
+    m_OverrideClip: {fileID: 5433631490843288118, guid: 4355d74c1b29a7e326b32e58135eabb7, type: 3}
+  - m_OriginalClip: {fileID: -9012040354761508147, guid: 2679855bb0f39717e72bbe3fe1716aac, type: 3}
+    m_OverrideClip: {fileID: -9012040354761508147, guid: 4355d74c1b29a7e326b32e58135eabb7, type: 3}
+  - m_OriginalClip: {fileID: 992290389730591163, guid: 2679855bb0f39717e72bbe3fe1716aac, type: 3}
+    m_OverrideClip: {fileID: 992290389730591163, guid: 4355d74c1b29a7e326b32e58135eabb7, type: 3}
+  - m_OriginalClip: {fileID: 2005314868762069320, guid: 2679855bb0f39717e72bbe3fe1716aac, type: 3}
+    m_OverrideClip: {fileID: 2005314868762069320, guid: 4355d74c1b29a7e326b32e58135eabb7, type: 3}
+  - m_OriginalClip: {fileID: -2739199315285834327, guid: 2679855bb0f39717e72bbe3fe1716aac, type: 3}
+    m_OverrideClip: {fileID: -2739199315285834327, guid: 4355d74c1b29a7e326b32e58135eabb7, type: 3}
+  - m_OriginalClip: {fileID: -5323706966715993265, guid: 2679855bb0f39717e72bbe3fe1716aac, type: 3}
+    m_OverrideClip: {fileID: -5323706966715993265, guid: 4355d74c1b29a7e326b32e58135eabb7, type: 3}

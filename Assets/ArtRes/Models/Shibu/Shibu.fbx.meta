@@ -645,6 +645,96 @@ ModelImporter:
       maskSource:
         instanceID: 0
       additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Fireball_Start
+      takeName: Fireball_Start
+      internalID: 0
+      firstFrame: 0.0
+      lastFrame: 11.0
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: '01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000'
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 0
+      maskSource:
+        instanceID: 0
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Fireball_ChargeLoop
+      takeName: Fireball_ChargeLoop
+      internalID: 0
+      firstFrame: 0.0
+      lastFrame: 30.0
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: '01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000'
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 0
+      maskSource:
+        instanceID: 0
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Fireball_Release
+      takeName: Fireball_Release
+      internalID: 0
+      firstFrame: 0.0
+      lastFrame: 22.0
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: '01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000'
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 0
+      maskSource:
+        instanceID: 0
+      additiveReferencePoseFrame: 0
     isReadable: 0
   meshes:
     lODScreenPercentages: []

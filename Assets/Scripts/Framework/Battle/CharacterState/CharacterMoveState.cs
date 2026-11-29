@@ -29,4 +29,9 @@ public class CharacterMoveState : CharacterState
     {
         character.ChangeState(new CharacterAttackState(character));
     }
+    
+    public override void PressFireball()
+    {
+        character.ChangeState(new CharacterFireballState(character));
+    }
 }
