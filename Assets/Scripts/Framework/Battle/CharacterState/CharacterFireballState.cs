@@ -1,4 +1,6 @@
 ﻿
+using UnityEngine;
+
 public class CharacterFireballState : CharacterState
 {
     private const string StartState = "Base Layer.Fireball_Start";
@@ -6,8 +8,11 @@ public class CharacterFireballState : CharacterState
     private const string ReleaseState = "Base Layer.Fireball_Release";
     
     private bool _releaseRequested;
-    
     private bool _hasLaunched;
+    
+    //蓄力时间
+    private float _chargeStartTime;
+    private const float MaxChargeTime = 2f;
     
     public CharacterFireballState(BattleCharacter character) : base(character) { }
     
@@ -15,18 +20,21 @@ public class CharacterFireballState : CharacterState
     {
         _releaseRequested = false;
         _hasLaunched = false;
+        _chargeStartTime = Time.time;
         character.Animator.SetFloat("Speed", 0f);
         character.Animator.CrossFadeInFixedTime(StartState, 0.05f, 0);
+        character.SetChargeBallSize(0f);
         character.ShowChargeBall(true);
-    }
-    
-    public override void ReleaseFireball()
-    {
-        _releaseRequested = true;
     }
     
     public override void Tick(float deltaTime)
     {
+        if (!_releaseRequested)
+        {
+            float chargeRatio = Mathf.Clamp01((Time.time - _chargeStartTime) / MaxChargeTime);
+            character.SetChargeBallSize(chargeRatio);
+        }
+        
         var animator = character.Animator;
 
         if (animator.IsInTransition(0))
@@ -56,6 +64,20 @@ public class CharacterFireballState : CharacterState
                 character.ChangeState(new CharacterMoveState(character));
             }
         }
+    }
+    
+    public override void ReleaseFireball()
+    {
+        if (_releaseRequested)
+            return;
+        
+        _releaseRequested = true;
+        
+        float chargeDuration = Time.time - _chargeStartTime;
+        float chargeRatio = Mathf.Clamp01(chargeDuration / MaxChargeTime);
+        
+        character.SetChargeBallSize(chargeRatio);
+        Debug.Log($"蓄力 {chargeDuration:F2} 秒，蓄力比例 {chargeRatio:P0}");
     }
     
     public override void Exit()

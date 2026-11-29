@@ -5,6 +5,7 @@ public class BattleCharacter: MonoBehaviour
     [SerializeField] private float maxMoveSpeed = 4f;
     private CharacterState _currentState;
     private GameObject _chargeBall;
+    private Vector3 _chargeBallBaseScale;
     public float MaxMoveSpeed => maxMoveSpeed;
     public Vector2 MoveInput { get; set; }
     public Animator Animator { get; private set; }
@@ -20,6 +21,9 @@ public class BattleCharacter: MonoBehaviour
             if (node.name == "FirePoint")
             {
                 _chargeBall = node.Find("Sphere")?.gameObject;
+
+                if (_chargeBall != null)
+                    _chargeBallBaseScale = _chargeBall.transform.localScale;
                 break;
             }
         }
@@ -84,5 +88,14 @@ public class BattleCharacter: MonoBehaviour
 
         Vector3 direction = -Controller.transform.forward;
         projectile.AddComponent<FireballProjectile>().Launch(direction);
+    }
+    
+    public void SetChargeBallSize(float chargeRatio)
+    {
+        if (_chargeBall == null)
+            return;
+
+        float multiplier = Mathf.Lerp(1f, 2f, chargeRatio);
+        _chargeBall.transform.localScale = _chargeBallBaseScale * multiplier;
     }
 }
