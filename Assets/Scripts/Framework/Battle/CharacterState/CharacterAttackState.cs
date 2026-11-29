@@ -1,9 +1,18 @@
 ﻿using System.Collections.Generic;
+using UnityEngine;
 
 public class CharacterAttackState : CharacterState
 {
     private readonly Queue<int> _attackQueue = new();
     private int _attackIndex;
+    
+    //范围检测
+    private Bounds attackBounds = new Bounds(
+        new Vector3(0f, 1.22f, -0.39f),
+        new Vector3(0.60f, 0.32f, 0.50f)
+    );
+    private bool _hasHitThisAttack;
+    public Bounds AttackBounds => attackBounds;
     
     public CharacterAttackState(BattleCharacter character)
         : base(character) { }
@@ -30,17 +39,20 @@ public class CharacterAttackState : CharacterState
     {
         var animator = character.Animator;
         
-        if (animator.IsInTransition(0))
-            return;
+        if (animator.IsInTransition(0)) return;
 
         var animationState = animator.GetCurrentAnimatorStateInfo(0);
         string stateName = $"Base Layer.Attack{_attackIndex}";
+
+        if (!animationState.IsName(stateName)) return;
         
-        if (!animationState.IsName(stateName) ||
-            animationState.normalizedTime < 1f)
+        if (!_hasHitThisAttack && animationState.normalizedTime >= 0.4f)
         {
-            return;
+            _hasHitThisAttack = true;
+            DoHitCheck();
         }
+        
+        if ( animationState.normalizedTime < 1f) return;
         
         if (_attackQueue.Count > 0)
         {
@@ -55,6 +67,7 @@ public class CharacterAttackState : CharacterState
     
     private void PlayAttack()
     {
+        _hasHitThisAttack = false;
         character.Animator.CrossFadeInFixedTime(
             $"Base Layer.Attack{_attackIndex}",
             0.05f,
@@ -70,4 +83,24 @@ public class CharacterAttackState : CharacterState
             0.05f,
             0);
     }
+
+    private void DoHitCheck()
+    {
+        Transform root = character.transform;
+        Vector3 center = root.TransformPoint(attackBounds.center);
+        
+        Collider[] hits = Physics.OverlapBox(
+            center,
+            attackBounds.extents,
+            root.rotation,
+            1 << LayerMask.NameToLayer("Enemy"),
+            QueryTriggerInteraction.Ignore);
+        
+        foreach (var hit in hits)
+        {
+            if (hit.transform.root == character.transform) continue;
+            //TODO:扣血 
+            Debug.Log($"Hit: {hit.name}");
+        }
+    } 
 }

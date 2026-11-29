@@ -87,7 +87,7 @@ public class BattleCharacter: MonoBehaviour
         ShowChargeBall(false);
 
         Vector3 direction = -Controller.transform.forward;
-        projectile.AddComponent<FireballProjectile>().Launch(direction);
+        projectile.AddComponent<FireballProjectile>().Launch(direction, Controller);
     }
     
     public void SetChargeBallSize(float chargeRatio)
