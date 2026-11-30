@@ -90,26 +90,9 @@ public class BattlePreparingState : BattleState
                     {
                         cameraFollow.Follow(character.transform);
                     }
-
-                    //设置UI面板
-                    UIMgr.Instance.ShowPanel<BattlePanel>(
-                        E_UILayer.Middle,
-                        panel =>
-                        {
-                            if (battle.CurrentState != this || character == null)
-                                return;
-                            
-                            UIMgr.Instance.HidePanel<MainPanel>();
-                            UIMgr.Instance.HidePanel<RoomPanel>();
-                            UIMgr.Instance.HidePanel<RoomDetailPanel>();
-
-                            OnCharacterPrepared();
-                        });
                 }
-                else
-                {
-                    OnCharacterPrepared();
-                }
+
+                OnCharacterPrepared();
             });
     }
     
@@ -120,11 +103,26 @@ public class BattlePreparingState : BattleState
         if (_createdCharacterCount != 2)
             return;
         
-        var panel = UIMgr.Instance.GetPanel<BattlePanel>();
-        panel.SetBattleInfo(
-            battle.LocalCharacter.GetComponent<BattleHealth>(),
-            battle.OpponentCharacter.GetComponent<BattleHealth>());
-        
-        battle.CompletePreparation();
+        int localCharacterId = battle.IsRoomHost ? battle.HostCharacterId : battle.GuestCharacterId;
+        int opponentCharacterId = battle.IsRoomHost ? battle.GuestCharacterId : battle.HostCharacterId;
+
+        UIMgr.Instance.ShowPanel<BattlePanel>(
+            E_UILayer.Middle,
+            panel =>
+            {
+                if (battle.CurrentState != this)
+                    return;
+
+                panel.SetBattleInfo(
+                    battle.LocalCharacter.GetComponent<BattleHealth>(),
+                    battle.Catalog.FindById(localCharacterId),
+                    battle.OpponentCharacter.GetComponent<BattleHealth>(),
+                    battle.Catalog.FindById(opponentCharacterId));
+
+                UIMgr.Instance.HidePanel<MainPanel>();
+                UIMgr.Instance.HidePanel<RoomPanel>();
+                UIMgr.Instance.HidePanel<RoomDetailPanel>();
+                battle.CompletePreparation();
+            });
     }
 }

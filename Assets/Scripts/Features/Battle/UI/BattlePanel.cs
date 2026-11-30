@@ -5,18 +5,33 @@ public class BattlePanel : BasePanel
     private BattleHealth _playerHealth;
     private BattleHealth _opponentHealth;
     
-    public void SetBattleInfo(BattleHealth player, BattleHealth opponent)
+    public void SetBattleInfo(
+        BattleHealth player, CharacterConfig playerConfig,
+        BattleHealth opponent, CharacterConfig opponentConfig)
     {
+        UnbindHealth();
         _playerHealth = player;
         _opponentHealth = opponent;
         
         _playerHealth.HealthChanged += OnHealthChanged;
         _opponentHealth.HealthChanged += OnHealthChanged;
         
-        ShowHealth("PlayerStatus", player);
-        ShowHealth("OpponentStatus", opponent);
+        ShowFighter("PlayerStatus", player, playerConfig);
+        ShowFighter("OpponentStatus", opponent, opponentConfig);
     }
-    
+
+    private void ShowFighter(string statusName, BattleHealth health, CharacterConfig config)
+    {
+        var status = transform.Find($"Header/{statusName}");
+        status.Find("RoleName").GetComponent<Text>().text = config.displayName;
+
+        var portrait = status.Find("AvatarBadge/Mask/Portrait").GetComponent<Image>();
+        portrait.sprite = config.portrait;
+        portrait.enabled = config.portrait != null;
+
+        ShowHealth(statusName, health);
+    }
+
     private void ShowHealth(string statusName, BattleHealth health)
     {
         var status = transform.Find($"Header/{statusName}");

@@ -34,7 +34,7 @@ public class RoomListItem : BasePanel
         if (roomName != null)
             roomName.text = name;
     }
-
+    
     public void SetPlayerCount(int playerCount,int maxPlayers)
     {
         GetControl<Text>("PlayerCount").text =
