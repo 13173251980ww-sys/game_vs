@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 [CreateAssetMenu(
@@ -14,5 +13,6 @@ public class CharacterConfig : ScriptableObject
     public Sprite portrait;
     
     //战斗
-    
+    [Min(1)]public int maxHp = 100;
+    [Min(1)]public int attackPower = 10;
 }

@@ -89,6 +89,7 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
                         panel.SetContent("连接成功", "已连接服务器");
                     });
                 success?.Invoke();
+                BattleMgr.Instance.CheckBattleAfterReconnect();
             };
             
             _socket.OnError += error =>
@@ -221,6 +222,22 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
                                 $"{notification.friendUsername} 已同意你的好友申请");
                         });
 
+                    break;
+                }
+                case "battle.ended":
+                {
+                    var notification = JsonUtility.FromJson<WebSocketMessage<BattleEndedNotification>>(json)?.payload;
+                    if (notification == null ||
+                        !System.Guid.TryParse(notification.battleId, out var battleId) ||
+                        battleId == System.Guid.Empty)
+                        break;
+
+                    RoomDetailPanel.MarkBattleEnded(battleId);
+                    BattleMgr.Instance.ReturnToRoom(notification.roomId, battleId);
+
+                    var panel = UIMgr.Instance.GetPanel<RoomDetailPanel>();
+                    if (panel != null && panel.RoomId == notification.roomId)
+                        panel.Refresh();
                     break;
                 }
                 case "room.members.changed":

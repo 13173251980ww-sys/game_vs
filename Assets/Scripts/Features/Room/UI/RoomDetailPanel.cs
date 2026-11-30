@@ -436,6 +436,11 @@ public class RoomDetailPanel : BasePanel
         _enteredBattleIds.Clear();
     }
 
+    internal static void MarkBattleEnded(Guid battleId)
+    {
+        _enteredBattleIds.Add(battleId);
+    }
+
     private void StartBattle()
     {
         if (!_isRoomHost || _roomId <= 0)
@@ -483,11 +488,9 @@ public class RoomDetailPanel : BasePanel
             return;
 
         _isEnteringBattle = true;
-
-        SceneMgr.Instance.LoadSceneAsync("BattleScene", () =>
-        {
-            BattleMgr.Instance.PrepareBattle(_hostCharacterId,_guestCharacterId,_characterCatalog, _isRoomHost);
-        });
+        
+        BattleMgr.Instance.PrepareBattle(
+            _roomId, id, _hostCharacterId, _guestCharacterId, _characterCatalog, _isRoomHost);
     }
 
     #endregion

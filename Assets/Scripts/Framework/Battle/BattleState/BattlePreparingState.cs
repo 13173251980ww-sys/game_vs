@@ -66,7 +66,11 @@ public class BattlePreparingState : BattleState
                     prefab,
                     position,
                     rotation);
-
+                
+                var health = character.AddComponent<BattleHealth>();
+                health.Initialize(config.maxHp);
+                Debug.Log($"{character.name} 初始血量 {health.CurrentHp}/{health.MaxHp}");
+                
                 battle.RegisterCharacter(
                     character,
                     prefab,
@@ -74,8 +78,10 @@ public class BattlePreparingState : BattleState
                 
                 if (isLocalPlayer)
                 {
-                    if (character.GetComponent<BattleCharacter>() == null)
-                        character.AddComponent<BattleCharacter>();
+                    if (!character.TryGetComponent<BattleCharacter>(out var battleCharacter))
+                        battleCharacter = character.AddComponent<BattleCharacter>();
+
+                    battleCharacter.InitializeAttackPower(config.attackPower);
                     
                     var mainCamera = Camera.main;
 
@@ -111,7 +117,14 @@ public class BattlePreparingState : BattleState
     {
         _createdCharacterCount++;
 
-        if (_createdCharacterCount == 2)
-            battle.ChangeState(new BattleRunningState(battle));
+        if (_createdCharacterCount != 2)
+            return;
+        
+        var panel = UIMgr.Instance.GetPanel<BattlePanel>();
+        panel.SetBattleInfo(
+            battle.LocalCharacter.GetComponent<BattleHealth>(),
+            battle.OpponentCharacter.GetComponent<BattleHealth>());
+        
+        battle.CompletePreparation();
     }
 }

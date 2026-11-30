@@ -13,6 +13,8 @@ public class CharacterFireballState : CharacterState
     private float _chargeStartTime;
     private const float MaxChargeTime = 2f;
     
+    private int _damage;
+    
     public CharacterFireballState(BattleCharacter character) : base(character) { }
     
     public override void Enter()
@@ -55,7 +57,7 @@ public class CharacterFireballState : CharacterState
             if (!_hasLaunched && state.normalizedTime >= 5f / 22f)
             {
                 _hasLaunched = true;
-                character.LaunchFireball();
+                character.LaunchFireball(_damage);
             }
             if (state.normalizedTime >= 1f)
             {
@@ -76,7 +78,9 @@ public class CharacterFireballState : CharacterState
         float chargeRatio = Mathf.Clamp01(chargeDuration / MaxChargeTime);
         
         character.SetChargeBallSize(chargeRatio);
-        Debug.Log($"蓄力 {chargeDuration:F2} 秒，蓄力比例 {chargeRatio:P0}");
+        float multiplier = Mathf.Lerp(1f, 2f, chargeRatio);
+        _damage = Mathf.RoundToInt(character.AttackPower * multiplier);
+        Debug.Log($"蓄力 {chargeRatio:P0}，本次火球伤害 {_damage}");
     }
     
     public override void Exit()

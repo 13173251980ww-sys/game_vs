@@ -11,4 +11,6 @@ public class FriendListItem
 {
     public int accountId;
     public string username;
+    public int winCount;
+    public int lossCount;
 }

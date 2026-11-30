@@ -47,6 +47,15 @@ public class MainPanel : BasePanel
         NetWorkMgr._httpAPI.Post<WalletResponse>(
             "/api/wallet", null, SetCoin);
     }
+
+    private void SetBattleRecord(BattleRecordResponse response)
+    {
+        if (this == null || response == null)
+            return;
+
+        GetControl<Text>("WinCount").text = response.winCount.ToString();
+        GetControl<Text>("LossCount").text = response.lossCount.ToString();
+    }
     
     public override void ShowMe()
     {
@@ -61,5 +70,6 @@ public class MainPanel : BasePanel
             accountName.text = AuthSession.Username;
 
         NetWorkMgr._httpAPI.Get<WalletResponse>("/api/wallet", SetCoin);
+        NetWorkMgr._httpAPI.Get<BattleRecordResponse>("/api/auth/me/battle-record", SetBattleRecord);
     }
 }

@@ -10,6 +10,7 @@ public class BattleCharacter: MonoBehaviour
     public Vector2 MoveInput { get; set; }
     public Animator Animator { get; private set; }
     public CharacterController Controller { get; private set; }
+    public int AttackPower { get; private set; }
     
     private void Awake()
     {
@@ -36,6 +37,9 @@ public class BattleCharacter: MonoBehaviour
     
     private void Update()
     {
+        if (BattleMgr.Instance.CurrentState is not BattleRunningState)
+            return;
+        
         _currentState?.Tick(Time.deltaTime);
     }
     
@@ -75,7 +79,7 @@ public class BattleCharacter: MonoBehaviour
             _chargeBall.SetActive(visible);
     }
     
-    public void LaunchFireball()
+    public void LaunchFireball(int damage)
     {
         if (_chargeBall == null)
             return;
@@ -87,7 +91,7 @@ public class BattleCharacter: MonoBehaviour
         ShowChargeBall(false);
 
         Vector3 direction = -Controller.transform.forward;
-        projectile.AddComponent<FireballProjectile>().Launch(direction, Controller);
+        projectile.AddComponent<FireballProjectile>().Launch(direction, Controller, damage);
     }
     
     public void SetChargeBallSize(float chargeRatio)
@@ -97,5 +101,10 @@ public class BattleCharacter: MonoBehaviour
 
         float multiplier = Mathf.Lerp(1f, 2f, chargeRatio);
         _chargeBall.transform.localScale = _chargeBallBaseScale * multiplier;
+    }
+    
+    public void InitializeAttackPower(int attackPower)
+    {
+        AttackPower = Mathf.Max(1, attackPower);
     }
 }

@@ -9,5 +9,7 @@ public class FriendItem: BasePanel
         _accountId = friend.accountId;
 
         GetControl<Text>("AccountName").text = friend.username;
+        GetControl<Text>("WinCount").text = friend.winCount.ToString();
+        GetControl<Text>("LossCount").text = friend.lossCount.ToString();
     }
 }

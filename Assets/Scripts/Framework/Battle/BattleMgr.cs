@@ -1,14 +1,13 @@
 ﻿
 using System.Collections.Generic;
 using UnityEngine;
+using System;
 
 public class BattleMgr : BaseMgr<BattleMgr>
 {
-    private BattleMgr()
-    {
-        MonoMgr.Instance.AddUpdateEvent(UpdateState);
-    }
+    private BattleMgr() { }
     private BattleState _currentState;
+    private bool _returnAfterPreparing;
     private readonly List<GameObject> _modelPrefabs = new();
     public bool IsRoomHost { get; private set; }
     public int HostCharacterId { get; private set; }
@@ -17,6 +16,8 @@ public class BattleMgr : BaseMgr<BattleMgr>
     public GameObject LocalCharacter { get; private set; }
     public GameObject OpponentCharacter { get; private set; }
     public BattleState CurrentState => _currentState;
+    public int RoomId { get; private set; }
+    public Guid BattleId { get; private set; }
     
     public void ChangeState(BattleState nextState)
     {
@@ -29,14 +30,71 @@ public class BattleMgr : BaseMgr<BattleMgr>
     }
     
     //准备
-    public void PrepareBattle(int hostCharacterId,int guestCharacterId,CharacterCatalog characterCatalog,bool isRoomHost)
+    public void PrepareBattle(
+        int roomId, Guid battleId, int hostCharacterId, int guestCharacterId,
+        CharacterCatalog characterCatalog, bool isRoomHost)
     {
+        RoomId = roomId;
+        BattleId = battleId;
         HostCharacterId = hostCharacterId;
         GuestCharacterId = guestCharacterId;
         Catalog = characterCatalog;
         IsRoomHost = isRoomHost;
         
-        ChangeState(new BattlePreparingState(this));
+        _returnAfterPreparing = false;
+
+        SceneMgr.Instance.LoadSceneAsync("BattleScene", () =>
+        {
+            if (_returnAfterPreparing)
+            {
+                ChangeState(new BattleExitingState(this));
+                return;
+            }
+
+            MonoMgr.Instance.AddUpdateEvent(UpdateState);
+            ChangeState(new BattlePreparingState(this));
+        });
+    }
+
+    public void CompletePreparation()
+    {
+        if (_returnAfterPreparing)
+            ChangeState(new BattleExitingState(this));
+        else
+            ChangeState(new BattleRunningState(this));
+    }
+
+    public void ReturnToRoom(int roomId, Guid battleId)
+    {
+        if (battleId == Guid.Empty || RoomId != roomId || BattleId != battleId ||
+            _currentState is BattleExitingState)
+            return;
+
+        // 等场景和正在加载的战斗 UI 就绪，再统一清理。
+        if (_currentState == null || _currentState is BattlePreparingState)
+        {
+            _returnAfterPreparing = true;
+            return;
+        }
+
+        ChangeState(new BattleExitingState(this));
+    }
+
+    public void CheckBattleAfterReconnect()
+    {
+        if (BattleId == Guid.Empty || _currentState is BattleExitingState)
+            return;
+
+        int roomId = RoomId;
+        Guid battleId = BattleId;
+        NetWorkMgr._httpAPI.Get<RoomDetailResponse>($"/api/rooms/{roomId}", response =>
+        {
+            if (response?.roomId == roomId &&
+                (!Guid.TryParse(response.battleId, out var activeBattleId) || activeBattleId != battleId))
+            {
+                ReturnToRoom(roomId, battleId);
+            }
+        });
     }
     
     public void RegisterCharacter(
@@ -58,5 +116,18 @@ public class BattleMgr : BaseMgr<BattleMgr>
         _currentState?.Tick(Time.deltaTime);
     }
     
-    //TODO:结束战斗时，应该记得取消注册事件
+    public void ReleaseBattleCharacters()
+    {
+        MonoMgr.Instance.RemoveUpdateEvent(UpdateState);
+        RoomId = 0;
+        BattleId = Guid.Empty;
+        _returnAfterPreparing = false;
+        LocalCharacter = null;
+        OpponentCharacter = null;
+
+        foreach (var prefab in _modelPrefabs)
+            ABMgr.Instance.Release(prefab);
+
+        _modelPrefabs.Clear();
+    }
 }

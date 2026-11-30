@@ -96,11 +96,18 @@ public class CharacterAttackState : CharacterState
             1 << LayerMask.NameToLayer("Enemy"),
             QueryTriggerInteraction.Ignore);
         
+        var opponent = BattleMgr.Instance.OpponentCharacter;
+
         foreach (var hit in hits)
         {
-            if (hit.transform.root == character.transform) continue;
-            //TODO:扣血 
-            Debug.Log($"Hit: {hit.name}");
+            var health = hit.GetComponentInParent<BattleHealth>();
+
+            if (health == null || health.gameObject != opponent)
+                continue;
+
+            health.TakeDamage(character.AttackPower);
+            Debug.Log($"{health.name} 剩余血量 {health.CurrentHp}/{health.MaxHp}");
+            break;
         }
     } 
 }
