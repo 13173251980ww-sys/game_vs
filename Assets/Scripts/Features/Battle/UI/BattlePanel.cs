@@ -19,7 +19,7 @@ public class BattlePanel : BasePanel
         ShowFighter("PlayerStatus", player, playerConfig);
         ShowFighter("OpponentStatus", opponent, opponentConfig);
     }
-
+    
     private void ShowFighter(string statusName, BattleHealth health, CharacterConfig config)
     {
         var status = transform.Find($"Header/{statusName}");
@@ -31,7 +31,7 @@ public class BattlePanel : BasePanel
 
         ShowHealth(statusName, health);
     }
-
+    
     private void ShowHealth(string statusName, BattleHealth health)
     {
         var status = transform.Find($"Header/{statusName}");
@@ -58,7 +58,7 @@ public class BattlePanel : BasePanel
         if (_opponentHealth != null)
             _opponentHealth.HealthChanged -= OnHealthChanged;
     }
-
+    
     private void OnDestroy()
     {
         UnbindHealth();
