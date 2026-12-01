@@ -1,5 +1,4 @@
-﻿
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using System;
 
@@ -16,6 +15,7 @@ public class BattleMgr : BaseMgr<BattleMgr>
     public GameObject LocalCharacter { get; private set; }
     public GameObject OpponentCharacter { get; private set; }
     public BattleState CurrentState => _currentState;
+    internal bool IsReturnPending => _returnAfterPreparing;
     public int RoomId { get; private set; }
     public Guid BattleId { get; private set; }
     
@@ -69,8 +69,7 @@ public class BattleMgr : BaseMgr<BattleMgr>
         if (battleId == Guid.Empty || RoomId != roomId || BattleId != battleId ||
             _currentState is BattleExitingState)
             return;
-
-        // 等场景和正在加载的战斗 UI 就绪，再统一清理。
+        
         if (_currentState == null || _currentState is BattlePreparingState)
         {
             _returnAfterPreparing = true;
@@ -124,10 +123,12 @@ public class BattleMgr : BaseMgr<BattleMgr>
         _returnAfterPreparing = false;
         LocalCharacter = null;
         OpponentCharacter = null;
+        
+        NetWorkMgr._kcpAPI.Disconnect();
 
         foreach (var prefab in _modelPrefabs)
             ABMgr.Instance.Release(prefab);
-
+        
         _modelPrefabs.Clear();
     }
 }

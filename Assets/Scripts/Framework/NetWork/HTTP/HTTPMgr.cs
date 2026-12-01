@@ -13,7 +13,7 @@ public class HTTPMgr : BaseMgr<HTTPMgr>
         BackendAPI backendAPI = new BackendAPI(baseurl);
         return backendAPI;
     }
-
+    
     public class BackendAPI
     {
         private readonly string _baseUrl;

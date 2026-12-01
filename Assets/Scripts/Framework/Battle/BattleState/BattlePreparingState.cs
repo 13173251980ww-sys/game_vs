@@ -1,9 +1,13 @@
 ﻿using UnityEngine;
 using UnityEngine.Rendering.Universal;
+using GameVs.Battle.Protocol;
+using Google.Protobuf;
 
 public class BattlePreparingState : BattleState
 {
     private int _createdCharacterCount;
+    private bool _joinSent;
+    private bool _battlePanelReady;
     
     public BattlePreparingState(BattleMgr battle) : base(battle) { }
     
@@ -11,6 +15,20 @@ public class BattlePreparingState : BattleState
     {
         _createdCharacterCount = 0;
         
+        NetWorkMgr._kcpAPI.Connect(() =>
+        {
+            var join = new BattleJoin
+            {
+                BattleId = battle.BattleId.ToString("D")
+            };
+
+            var message = new BattleClientMessage { Join = join };
+            NetWorkMgr._kcpAPI.Send(message.ToByteArray());
+
+            _joinSent = true;
+            TrySendBattleReady();
+        },OnBattleStart);
+
         //播放背景音乐
         MusicMgr.Instance.PlayBKMusic("Fight");
         
@@ -122,7 +140,42 @@ public class BattlePreparingState : BattleState
                 UIMgr.Instance.HidePanel<MainPanel>();
                 UIMgr.Instance.HidePanel<RoomPanel>();
                 UIMgr.Instance.HidePanel<RoomDetailPanel>();
-                battle.CompletePreparation();
+
+                _battlePanelReady = true;
+                TrySendBattleReady();
             });
+    }
+
+    public override void Tick(float deltaTime)
+    {
+        if (_battlePanelReady && battle.IsReturnPending)
+            battle.CompletePreparation();
+    }
+
+    private void TrySendBattleReady()
+    {
+        if (!_joinSent || !_battlePanelReady)
+            return;
+
+        var message = new BattleClientMessage
+        {
+            Ready = new BattleReady
+            {
+                BattleId = battle.BattleId.ToString("D")
+            }
+        };
+
+        NetWorkMgr._kcpAPI.Send(message.ToByteArray());
+    }
+    
+    private void OnBattleStart(System.ArraySegment<byte> data)
+    {
+        var start = BattleStart.Parser.ParseFrom(data.Array, data.Offset, data.Count);
+
+        if (start.BattleId != battle.BattleId.ToString("D"))
+            return;
+
+        Debug.Log($"收到开局消息，对局 {start.BattleId}");
+        battle.CompletePreparation();
     }
 }
