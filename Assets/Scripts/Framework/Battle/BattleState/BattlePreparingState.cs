@@ -19,7 +19,8 @@ public class BattlePreparingState : BattleState
         {
             var join = new BattleJoin
             {
-                BattleId = battle.BattleId.ToString("D")
+                BattleId = battle.BattleId.ToString("D"),
+                IsRoomHost = battle.IsRoomHost
             };
 
             var message = new BattleClientMessage { Join = join };
@@ -27,7 +28,7 @@ public class BattlePreparingState : BattleState
 
             _joinSent = true;
             TrySendBattleReady();
-        },OnBattleStart);
+        },OnBattleServerMessage);
 
         //播放背景音乐
         MusicMgr.Instance.PlayBKMusic("Fight");
@@ -145,13 +146,13 @@ public class BattlePreparingState : BattleState
                 TrySendBattleReady();
             });
     }
-
+    
     public override void Tick(float deltaTime)
     {
         if (_battlePanelReady && battle.IsReturnPending)
             battle.CompletePreparation();
     }
-
+    
     private void TrySendBattleReady()
     {
         if (!_joinSent || !_battlePanelReady)
@@ -168,11 +169,29 @@ public class BattlePreparingState : BattleState
         NetWorkMgr._kcpAPI.Send(message.ToByteArray());
     }
     
-    private void OnBattleStart(System.ArraySegment<byte> data)
+    private void OnBattleServerMessage(System.ArraySegment<byte> data)
     {
-        var start = BattleStart.Parser.ParseFrom(data.Array, data.Offset, data.Count);
+        var message = BattleServerMessage.Parser.ParseFrom(data.Array, data.Offset, data.Count);
+        string battleId = battle.BattleId.ToString("D");
 
-        if (start.BattleId != battle.BattleId.ToString("D"))
+        if (message.PayloadCase == BattleServerMessage.PayloadOneofCase.Frame)
+        {
+            var frame = message.Frame;
+            
+            if (frame.BattleId == battleId && battle.CurrentState is BattleRunningState running)
+            {
+                running.ApplyBattleFrame(frame);
+            }
+            
+            return;
+        }
+
+        if (message.PayloadCase != BattleServerMessage.PayloadOneofCase.Start)
+            return;
+
+        var start = message.Start;
+
+        if (battle.CurrentState != this || start.BattleId != battleId)
             return;
 
         Debug.Log($"收到开局消息，对局 {start.BattleId}");
