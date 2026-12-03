@@ -43,6 +43,11 @@ public class BattleCharacter: MonoBehaviour
         _currentState?.Tick(Time.deltaTime);
     }
     
+    public bool TryMoveOnBattleFrame()
+    {
+        return _currentState?.TryMoveOnBattleFrame() ?? false;
+    }
+
     public void Dodge()
     {
         _currentState?.Dodge();
@@ -91,7 +96,11 @@ public class BattleCharacter: MonoBehaviour
         ShowChargeBall(false);
 
         Vector3 direction = -Controller.transform.forward;
-        projectile.AddComponent<FireballProjectile>().Launch(direction, Controller, damage);
+        var fireball = projectile.AddComponent<FireballProjectile>();
+        fireball.Launch(direction, Controller, damage);
+
+        if (BattleMgr.Instance.CurrentState is BattleRunningState running)
+            running.RegisterFireball(fireball);
     }
     
     public void SetChargeBallSize(float chargeRatio)
@@ -106,5 +115,10 @@ public class BattleCharacter: MonoBehaviour
     public void InitializeAttackPower(int attackPower)
     {
         AttackPower = Mathf.Max(1, attackPower);
+    }
+    
+    public void TickBattleFrame(uint frameNumber)
+    {
+        _currentState?.TickBattleFrame(frameNumber);
     }
 }

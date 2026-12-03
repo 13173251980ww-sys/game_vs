@@ -19,5 +19,9 @@
 
     public virtual void Tick(float deltaTime) { }
 
+    public virtual bool TryMoveOnBattleFrame() => false;
+    
+    public virtual void TickBattleFrame(uint frameNumber) { }
+
     public virtual void Exit() { }
 }

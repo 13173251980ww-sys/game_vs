@@ -2,12 +2,15 @@
 
 public class CharacterDodgeState : CharacterState
 {
+    private const int DodgeFrameCount = 10;
+    private const float DodgeDistance = 0.62f;
+    
     private Vector3 _direction;
-    private float _distanceLeft;
-
+    private int _framesLeft;
+    
     public CharacterDodgeState(BattleCharacter character)
         : base(character) { }
-
+    
     public override void Enter()
     {
         Vector2 move = character.MoveInput;
@@ -22,31 +25,28 @@ public class CharacterDodgeState : CharacterState
             "Base Layer.DodgeForward" => -root.forward,
             _                         => root.forward
         };
-
-        _distanceLeft = 0.62f;
-
+        
+        _framesLeft = DodgeFrameCount;
+        
         character.Animator.CrossFadeInFixedTime(
             animationState,
             0.05f,
             0);
     }
-
-    public override void Tick(float deltaTime)
+    
+    public override bool TryMoveOnBattleFrame()
     {
-        float step = Mathf.Min(
-            _distanceLeft,
-            1.24f * deltaTime);
-
-        character.Controller.Move(_direction * step);
-
-        _distanceLeft -= step;
-
-        if (_distanceLeft <= 0f)
+        character.Controller.Move(_direction * (DodgeDistance / DodgeFrameCount));
+        _framesLeft--;
+        
+        if (_framesLeft == 0)
         {
             character.ChangeState(new CharacterMoveState(character));
         }
+        
+        return true;
     }
-
+    
     private string GetDodgeState(Vector2 move)
     {
         if (move.sqrMagnitude < 0.01f)

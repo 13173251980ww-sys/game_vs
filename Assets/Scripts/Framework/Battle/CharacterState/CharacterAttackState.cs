@@ -6,6 +6,15 @@ public class CharacterAttackState : CharacterState
     private readonly Queue<int> _attackQueue = new();
     private int _attackIndex;
     
+    private static readonly (int HitFrame, int EndFrame)[] AttackTimings =
+    {
+        (3, 7),
+        (4, 10),
+        (8, 18)
+    };
+    
+    private int _elapsedAttackFrames;
+    
     //范围检测
     private Bounds attackBounds = new Bounds(
         new Vector3(0f, 1.22f, -0.39f),
@@ -34,39 +43,11 @@ public class CharacterAttackState : CharacterState
         if (nextIndex <= 3)
             _attackQueue.Enqueue(nextIndex);
     }
-
-    public override void Tick(float deltaTime)
-    {
-        var animator = character.Animator;
-        
-        if (animator.IsInTransition(0)) return;
-
-        var animationState = animator.GetCurrentAnimatorStateInfo(0);
-        string stateName = $"Base Layer.Attack{_attackIndex}";
-
-        if (!animationState.IsName(stateName)) return;
-        
-        if (!_hasHitThisAttack && animationState.normalizedTime >= 0.4f)
-        {
-            _hasHitThisAttack = true;
-            DoHitCheck();
-        }
-        
-        if ( animationState.normalizedTime < 1f) return;
-        
-        if (_attackQueue.Count > 0)
-        {
-            _attackIndex = _attackQueue.Dequeue();
-            PlayAttack();
-        }
-        else
-        {
-            character.ChangeState(new CharacterMoveState(character));
-        }
-    }
     
     private void PlayAttack()
     {
+        _elapsedAttackFrames = 0;
+        
         _hasHitThisAttack = false;
         character.Animator.CrossFadeInFixedTime(
             $"Base Layer.Attack{_attackIndex}",
@@ -83,7 +64,7 @@ public class CharacterAttackState : CharacterState
             0.05f,
             0);
     }
-
+    
     private void DoHitCheck()
     {
         Transform root = character.transform;
@@ -96,8 +77,11 @@ public class CharacterAttackState : CharacterState
             1 << LayerMask.NameToLayer("Enemy"),
             QueryTriggerInteraction.Ignore);
         
-        var opponent = BattleMgr.Instance.OpponentCharacter;
-
+        var battle = BattleMgr.Instance;
+        var opponent = character.gameObject == battle.LocalCharacter
+            ? battle.OpponentCharacter
+            : battle.LocalCharacter;
+        
         foreach (var hit in hits)
         {
             var health = hit.GetComponentInParent<BattleHealth>();
@@ -110,4 +94,30 @@ public class CharacterAttackState : CharacterState
             break;
         }
     } 
+    
+    public override void TickBattleFrame(uint frameNumber)
+    {
+        _elapsedAttackFrames++;
+        var timing = AttackTimings[_attackIndex - 1];
+        
+        if (_elapsedAttackFrames == timing.HitFrame)
+        {
+            Physics.SyncTransforms();
+            Debug.Log($"战斗第 {frameNumber} 帧检测第 {_attackIndex} 拳");
+            DoHitCheck();
+        }
+        
+        if (_elapsedAttackFrames < timing.EndFrame)
+            return;
+        
+        if (_attackQueue.Count > 0)
+        {
+            _attackIndex = _attackQueue.Dequeue();
+            PlayAttack();
+        }
+        else
+        {
+            character.ChangeState(new CharacterMoveState(character));
+        }
+    }
 }

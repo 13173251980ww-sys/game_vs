@@ -95,13 +95,13 @@ public class BattlePreparingState : BattleState
                     prefab,
                     isLocalPlayer);
                 
+                if (!character.TryGetComponent<BattleCharacter>(out var battleCharacter))
+                    battleCharacter = character.AddComponent<BattleCharacter>();
+
+                battleCharacter.InitializeAttackPower(config.attackPower);
+                
                 if (isLocalPlayer)
                 {
-                    if (!character.TryGetComponent<BattleCharacter>(out var battleCharacter))
-                        battleCharacter = character.AddComponent<BattleCharacter>();
-
-                    battleCharacter.InitializeAttackPower(config.attackPower);
-                    
                     var mainCamera = Camera.main;
 
                     if (mainCamera != null &&

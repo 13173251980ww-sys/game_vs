@@ -10,10 +10,20 @@ public class CharacterFireballState : CharacterState
     private bool _hasLaunched;
     
     //蓄力时间
-    private float _chargeStartTime;
-    private const float MaxChargeTime = 2f;
+    private const int MaxChargeFrames = 40;
+    private int _chargeFrames;
+    
+    private float ChargeRatio => Mathf.Clamp01(_chargeFrames / (float)MaxChargeFrames);
     
     private int _damage;
+    
+    private const int StartDurationFrames = 8;
+    private const int LaunchFrame = 4;
+    private const int ReleaseDurationFrames = 15;
+    
+    private int _startElapsedFrames;
+    private int _releaseElapsedFrames;
+    private bool _isReleasing;
     
     public CharacterFireballState(BattleCharacter character) : base(character) { }
     
@@ -21,50 +31,11 @@ public class CharacterFireballState : CharacterState
     {
         _releaseRequested = false;
         _hasLaunched = false;
-        _chargeStartTime = Time.time;
+        _chargeFrames = 0;
         character.Animator.SetFloat("Speed", 0f);
         character.Animator.CrossFadeInFixedTime(StartState, 0.05f, 0);
         character.SetChargeBallSize(0f);
         character.ShowChargeBall(true);
-    }
-    
-    public override void Tick(float deltaTime)
-    {
-        if (!_releaseRequested)
-        {
-            float chargeRatio = Mathf.Clamp01((Time.time - _chargeStartTime) / MaxChargeTime);
-            character.SetChargeBallSize(chargeRatio);
-        }
-        
-        var animator = character.Animator;
-
-        if (animator.IsInTransition(0))
-            return;
-        
-        var state = animator.GetCurrentAnimatorStateInfo(0);
-        
-        if (state.IsName(StartState) && state.normalizedTime >= 1f)
-        {
-            string next = _releaseRequested ? ReleaseState : ChargeState;
-            animator.CrossFadeInFixedTime(next, 0.05f, 0);
-        }
-        else if (state.IsName(ChargeState) && _releaseRequested)
-        {
-            animator.CrossFadeInFixedTime(ReleaseState, 0.05f, 0);
-        }
-        else if (state.IsName(ReleaseState))
-        {
-            if (!_hasLaunched && state.normalizedTime >= 5f / 22f)
-            {
-                _hasLaunched = true;
-                character.LaunchFireball(_damage);
-            }
-            if (state.normalizedTime >= 1f)
-            {
-                animator.CrossFadeInFixedTime("Base Layer.Idle", 0.05f, 0);
-                character.ChangeState(new CharacterMoveState(character));
-            }
-        }
     }
     
     public override void ReleaseFireball()
@@ -74,17 +45,66 @@ public class CharacterFireballState : CharacterState
         
         _releaseRequested = true;
         
-        float chargeDuration = Time.time - _chargeStartTime;
-        float chargeRatio = Mathf.Clamp01(chargeDuration / MaxChargeTime);
-        
+        float chargeRatio = ChargeRatio;
         character.SetChargeBallSize(chargeRatio);
+        
         float multiplier = Mathf.Lerp(1f, 2f, chargeRatio);
         _damage = Mathf.RoundToInt(character.AttackPower * multiplier);
-        Debug.Log($"蓄力 {chargeRatio:P0}，本次火球伤害 {_damage}");
+        
+        if (_startElapsedFrames >= StartDurationFrames)
+            BeginRelease();
     }
     
     public override void Exit()
     {
         character.ShowChargeBall(false);
+    }
+    
+    public override void TickBattleFrame(uint frameNumber)
+    {
+        if (_isReleasing)
+        {
+            _releaseElapsedFrames++;
+            
+            if (_releaseElapsedFrames == LaunchFrame)
+            {
+                character.LaunchFireball(_damage);
+                Debug.Log($"战斗第 {frameNumber} 帧发射火球，伤害 {_damage}");
+            }
+            
+            if (_releaseElapsedFrames == ReleaseDurationFrames)
+            {
+                character.Animator.CrossFadeInFixedTime("Base Layer.Idle", 0.05f, 0);
+                character.ChangeState(new CharacterMoveState(character));
+            }
+            
+            return;
+        }
+        
+        if (!_releaseRequested)
+        {
+            _chargeFrames++;
+            character.SetChargeBallSize(ChargeRatio);
+        }
+        
+        if (_startElapsedFrames >= StartDurationFrames)
+            return;
+        
+        _startElapsedFrames++;
+        
+        if (_startElapsedFrames == StartDurationFrames)
+        {
+            if (_releaseRequested)
+                BeginRelease();
+            else
+                character.Animator.CrossFadeInFixedTime(ChargeState, 0.05f, 0);
+        }
+    }
+    
+    private void BeginRelease()
+    {
+        _isReleasing = true;
+        _releaseElapsedFrames = 0;
+        character.Animator.CrossFadeInFixedTime(ReleaseState, 0.05f, 0);
     }
 }
