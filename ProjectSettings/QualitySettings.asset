@@ -66,5 +66,4 @@ QualitySettings:
     - Nintendo Switch
     - Nintendo Switch 2
   m_TextureMipmapLimitGroupNames: []
-  m_PerPlatformDefaultQuality:
-    Nintendo Switch 2: 0
+  m_PerPlatformDefaultQuality: {}

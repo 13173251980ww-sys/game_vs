@@ -116,11 +116,16 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         //2.获取当前帧输入
         FrameData frameData = _frameBuffer[targetFrame];
         
+        int previousHostAttack = _currentGameState.Players[1].AttackIndex;
+        int previousGuestAttack = _currentGameState.Players[2].AttackIndex;
+        
         //3.执行确定性逻辑
         ExecuteLogic(frameData);
         
         //4.帧计数+1
         _currentFrame = targetFrame;
+        
+        PresentActionAnimations(previousHostAttack, previousGuestAttack);
         
         //5.释放缓存(优化内存)
         _frameBuffer.Remove(targetFrame);
@@ -135,6 +140,72 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         MonoMgr.Instance.RemoveUpdateEvent(Update);
         MonoMgr.Instance.RemoveFixedUpdateEvent(FixedUpdate);
     }
+    
+    //闪避
+    private static void AdvanceDodge(PlayerState state)
+    {
+        float forwardX = state.ForwardX;
+        float forwardZ = state.ForwardZ;
+        
+        var (directionX, directionZ) = state.DodgeDirection switch
+        {
+            DodgeDirection.Forward  => (forwardX, forwardZ),
+            DodgeDirection.Backward => (-forwardX, -forwardZ),
+            DodgeDirection.Left     => (-forwardZ, forwardX),
+            DodgeDirection.Right    => (forwardZ, -forwardX),
+            _                       => (0f, 0f)
+        };
+        
+        float step = DodgeDistance / DodgeFrameCount;
+        state.X += directionX * step;
+        state.Z += directionZ * step;
+        state.DodgeFramesLeft--;
+        
+        if (state.DodgeFramesLeft == 0)
+            state.DodgeDirection = DodgeDirection.Unspecified;
+    }
+    
+    //攻击
+    private static readonly int[] AttackEndFrames = { 7, 10, 18 };
+    private static void UpdateAttack(PlayerState state, PlayerInput input)
+    {
+        if (state.AttackIndex > 0)
+        {
+            state.ElapsedAttackFrames++;
+            int endFrame = AttackEndFrames[state.AttackIndex - 1];
+
+            if (state.ElapsedAttackFrames >= endFrame)
+            {
+                state.ElapsedAttackFrames = 0;
+
+                if (state.AttackQueue.Count > 0)
+                {
+                    state.AttackIndex = state.AttackQueue[0];
+                    state.AttackQueue.RemoveAt(0);
+                }
+                else
+                {
+                    state.AttackIndex = 0;
+                }
+            }
+        }
+        
+        if (!input.AttackPressed)
+            return;
+
+        if (state.AttackIndex == 0)
+        {
+            state.AttackIndex = 1;
+            state.ElapsedAttackFrames = 0;
+            return;
+        }
+
+        int nextIndex = state.AttackIndex + state.AttackQueue.Count + 1;
+        if (nextIndex <= AttackEndFrames.Length)
+            state.AttackQueue.Add(nextIndex);
+    }
+    
+    
     #endregion
     
     #region 核心工具方法
@@ -162,7 +233,7 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
             PlayerInput input = entry.Value;
             PlayerState state = _currentGameState.Players[entry.Key];
 
-            if (input.DodgePressed && state.DodgeFramesLeft == 0)
+            if (input.DodgePressed && state.DodgeFramesLeft == 0 && state.AttackIndex == 0)
             {
                 state.DodgeDirection = GetDodgeDirection(state, input);
                 state.DodgeFramesLeft = DodgeFrameCount;
@@ -170,36 +241,20 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
 
             if (state.DodgeFramesLeft > 0)
             {
+                state.MoveX = 0;
+                state.MoveZ = 0;
                 AdvanceDodge(state);
                 continue;
             }
+            
+            UpdateAttack(state, input);
 
-            state.X += input.MoveX / 127f * distancePerFrame;
-            state.Z += input.MoveZ / 127f * distancePerFrame;
+            state.MoveX = input.MoveX;
+            state.MoveZ = input.MoveZ;
+
+            state.X += state.MoveX / 127f * distancePerFrame;
+            state.Z += state.MoveZ / 127f * distancePerFrame;
         }
-    }
-    
-    private static void AdvanceDodge(PlayerState state)
-    {
-        float forwardX = state.ForwardX;
-        float forwardZ = state.ForwardZ;
-        
-        var (directionX, directionZ) = state.DodgeDirection switch
-        {
-            DodgeDirection.Forward  => (forwardX, forwardZ),
-            DodgeDirection.Backward => (-forwardX, -forwardZ),
-            DodgeDirection.Left     => (-forwardZ, forwardX),
-            DodgeDirection.Right    => (forwardZ, -forwardX),
-            _                       => (0f, 0f)
-        };
-        
-        float step = DodgeDistance / DodgeFrameCount;
-        state.X += directionX * step;
-        state.Z += directionZ * step;
-        state.DodgeFramesLeft--;
-        
-        if (state.DodgeFramesLeft == 0)
-            state.DodgeDirection = DodgeDirection.Unspecified;
     }
     
     private static DodgeDirection GetDodgeDirection(
@@ -264,6 +319,7 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         ApplyPlayerPosition(2, guest);
     }
     
+    //位移
     private void ApplyPlayerPosition(int playerId, GameObject role)
     {
         if (role == null ||
@@ -275,6 +331,77 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         Vector3 target = new Vector3(state.X, state.Y, state.Z);
         
         role.transform.position = Vector3.Lerp(role.transform.position, target, 35f * Time.deltaTime);
+        ApplyMoveAnimation(role, state);
+    }
+    
+    //移动动画
+    private void ApplyMoveAnimation(GameObject role, PlayerState state)
+    {
+        Animator animator = role.GetComponent<BattleCharacter>().Animator;
+
+        Vector3 worldMove = new Vector3(state.MoveX, 0f, state.MoveZ) / 127f;
+        Vector2 localMove = new Vector2(
+            Vector3.Dot(worldMove, -role.transform.right),
+            Vector3.Dot(worldMove, -role.transform.forward));
+
+        animator.SetFloat("HSpeed", localMove.x);
+        animator.SetFloat("VSpeed", localMove.y);
+        animator.SetFloat("Speed", localMove.magnitude);
+    }
+    
+    //闪避动画
+    private void ApplyDodgeAnimation(int playerId, GameObject role)
+    {
+        if (role == null ||
+            !_currentGameState.Players.TryGetValue(playerId, out var state))
+            return;
+        
+        if (state.DodgeFramesLeft != DodgeFrameCount - 1)
+            return;
+        
+        string animationName = state.DodgeDirection switch
+        {
+            DodgeDirection.Forward  => "Base Layer.DodgeForward",
+            DodgeDirection.Backward => "Base Layer.DodgeBackward",
+            DodgeDirection.Left     => "Base Layer.DodgeLeft",
+            DodgeDirection.Right    => "Base Layer.DodgeRight",
+            _                       => null
+        };
+        
+        if (animationName != null)
+            role.GetComponent<BattleCharacter>().Animator.CrossFadeInFixedTime(animationName, 0.05f, 0);
+    }
+    
+    //攻击动画
+    private void ApplyAttackAnimation(int playerId, GameObject role, int previousAttackIndex)
+    {
+        if (role == null ||
+            !_currentGameState.Players.TryGetValue(playerId, out var state))
+            return;
+
+        if (state.AttackIndex > 0 && state.ElapsedAttackFrames == 0)
+        {
+            var animator = role.GetComponent<BattleCharacter>().Animator;
+            animator.CrossFadeInFixedTime($"Base Layer.Attack{state.AttackIndex}", 0.05f, 0);
+        }
+        else if (previousAttackIndex > 0 && state.AttackIndex == 0)
+        {
+            var animator = role.GetComponent<BattleCharacter>().Animator;
+            animator.CrossFadeInFixedTime("Base Layer.Idle", 0.05f, 0);
+        }
+    }
+    
+    private void PresentActionAnimations(int previousHostAttack, int previousGuestAttack)
+    {
+        var battle = BattleMgr.Instance;
+        var host = battle.IsRoomHost ? battle.LocalCharacter : battle.OpponentCharacter;
+        var guest = battle.IsRoomHost ? battle.OpponentCharacter : battle.LocalCharacter;
+
+        ApplyDodgeAnimation(1, host);
+        ApplyDodgeAnimation(2, guest);
+
+        ApplyAttackAnimation(1, host, previousHostAttack);
+        ApplyAttackAnimation(2, guest, previousGuestAttack);
     }
     #endregion
     
