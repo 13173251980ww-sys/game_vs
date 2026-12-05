@@ -24,8 +24,8 @@ public class BattleRunningState : BattleState
 
         var lockStep = LockStepMgr.Instance;
         lockStep.localPlayerId = battle.IsRoomHost ? HostPlayerId : GuestPlayerId;
-        lockStep.StartBattle(battle.BattleId);
-
+        lockStep.StartBattle(battle.BattleId, ApplyBattleFrame);
+        
         var character = battle.LocalCharacter.GetComponent<BattleCharacter>();
 
         if (!character.TryGetComponent(out _inputController))
@@ -55,6 +55,7 @@ public class BattleRunningState : BattleState
     {
         if (_inputController != null)
             _inputController.StopCollecting();
+        LockStepMgr.Instance.StopBattle();
     }
     
     public void ApplyBattleFrame(FrameData frame)
@@ -64,7 +65,7 @@ public class BattleRunningState : BattleState
         {
             return;
         }
-
+        
         BattleCharacter host = (battle.IsRoomHost
             ? battle.LocalCharacter
             : battle.OpponentCharacter).GetComponent<BattleCharacter>();

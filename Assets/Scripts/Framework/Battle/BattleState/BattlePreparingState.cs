@@ -176,13 +176,9 @@ public class BattlePreparingState : BattleState
 
         if (message.PayloadCase == BattleServerMessage.PayloadOneofCase.Frame)
         {
-            var frame = message.Frame;
-            
-            if (frame.BattleId == battleId && battle.CurrentState is BattleRunningState running)
-            {
-                running.ApplyBattleFrame(frame);
-            }
-            
+            if (battle.CurrentState is BattleRunningState)
+                LockStepMgr.Instance.NetworkReceiveInput(message.Frame);
+
             return;
         }
 

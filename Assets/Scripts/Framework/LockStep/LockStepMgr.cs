@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using GameVs.Battle.Protocol;
 using Google.Protobuf;
 using UnityEngine;
+using UnityEngine.Events;
 
 public class LockStepMgr : BaseMgr<LockStepMgr>
 {
@@ -23,6 +24,7 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     private Dictionary<int, PlayerInput> _localInputCache = new Dictionary<int, PlayerInput>();
     private Dictionary<uint, FrameData> _frameBuffer = new Dictionary<uint, FrameData>();
     private GameState _currentGameState;
+    private UnityAction<FrameData> _applyFrame;
     
     //玩家配置
     public int localPlayerId;
@@ -31,7 +33,7 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
 
     #region 逻辑层
 
-    public void StartBattle(Guid battleId)
+    public void StartBattle(Guid battleId,UnityAction<FrameData> applyFrame)
     {
         _battleId = battleId;
         _currentFrame = 0;
@@ -44,6 +46,8 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         _currentGameState = new GameState();
         _currentGameState.FrameIndex = 0;
         _currentGameState.BattleId = battleId.ToString("D");
+
+        _applyFrame += applyFrame;
     }
 
     private void Update()
@@ -91,12 +95,6 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         uint targetFrame = _currentFrame + 1;
         
         //1.等待所有玩家输入到齐
-        while (!HasAllPlayerInput(targetFrame))
-        {
-            //网络层持续接收输入
-            NetworkReceiveInput();
-            return;
-        }
         
         //2.获取当前帧输入
         FrameData frameData = _frameBuffer[targetFrame];
@@ -109,6 +107,14 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         
         //5.释放缓存(优化内存)
         _frameBuffer.Remove(targetFrame);
+    }
+    
+    public void StopBattle()
+    {
+        _battleId = Guid.Empty;
+        _applyFrame = null;
+        _frameBuffer.Clear();
+        _localInputCache.Clear();
     }
     #endregion
     
@@ -130,27 +136,11 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     /// <param name="data"></param>
     private void ExecuteLogic(FrameData frameData)
     {
-        foreach (var input in frameData.Inputs.Values)
-        {
-            if (_currentGameState.Players.TryGetValue(input.PlayerId,out PlayerState state))
-            {
-                //逻辑计算
-                state.X += input.MoveX *state.Speed* FrameTime;//乘以速度
-                state.Z += input.MoveZ *state.Speed* FrameTime;//乘以速度
-                
-                //闪避，攻击，技能检测
-                //闪避位移逻辑
-                //扣血逻辑
-                
-                //回写状态
-                _currentGameState.Players[input.PlayerId] = state;
-            }
-        }
-        
+        _applyFrame?.Invoke(frameData);
         //更新帧索引
         _currentGameState.FrameIndex = frameData.FrameIndex;
     }
-
+    
     /// <summary>
     /// 本地玩家输入收集
     /// </summary>
@@ -162,21 +152,6 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
 
         _localInputCache[input.PlayerId] = input;
         NetworkSendInput(input);
-    }
-    
-    /// <summary>
-    /// 接收网络输入并缓存
-    /// </summary>
-    /// <param name="input"></param>
-    public void ReceiveNetworkInput(PlayerInput input)
-    {
-        if(!_frameBuffer.ContainsKey(input.FrameIndex))
-        {
-            _frameBuffer[input.FrameIndex] = new FrameData();
-            _frameBuffer[input.FrameIndex].FrameIndex= input.FrameIndex;
-        }
-        
-        _frameBuffer[input.FrameIndex].Inputs[input.PlayerId] = input;
     }
     #endregion
     
@@ -204,12 +179,41 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     }
     #endregion
     
-    #region 网络模拟
+    #region 网络层
     private void NetworkSendInput(PlayerInput input)
     {
         var message = new BattleClientMessage { Input = input };
         NetWorkMgr._kcpAPI.Send(message.ToByteArray());
     }
-    public void NetworkReceiveInput() {}
+
+    public void NetworkReceiveInput(FrameData frameData)
+    {
+        if (_applyFrame == null || frameData == null)
+            return;
+        
+        if (!Guid.TryParse(frameData.BattleId, out var battleId) ||
+            battleId != _battleId)
+            return;
+        
+        uint frameIndex = frameData.FrameIndex;
+        
+        if (frameIndex <= _currentFrame || frameIndex - _currentFrame > 120)
+            return;
+        
+        if (frameData.Inputs.Count != totalPlayer ||
+            !frameData.Inputs.ContainsKey(1) ||
+            !frameData.Inputs.ContainsKey(2))
+        {
+            return;
+        }
+        
+        if (!_frameBuffer.TryAdd(frameIndex, frameData))
+            return;
+        
+        while (_applyFrame != null && HasAllPlayerInput(_currentFrame + 1))
+        {
+            TickLogicFrame();
+        }
+    }
     #endregion
 }
