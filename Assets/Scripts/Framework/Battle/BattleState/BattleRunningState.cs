@@ -24,7 +24,13 @@ public class BattleRunningState : BattleState
 
         var lockStep = LockStepMgr.Instance;
         lockStep.localPlayerId = battle.IsRoomHost ? HostPlayerId : GuestPlayerId;
-        lockStep.StartBattle(battle.BattleId, ApplyBattleFrame);
+        lockStep.StartBattle(battle.BattleId);
+        
+        var host = battle.IsRoomHost ? battle.LocalCharacter : battle.OpponentCharacter;
+        var guest = battle.IsRoomHost ? battle.OpponentCharacter : battle.LocalCharacter;
+
+        lockStep.RegisterPlayer(HostPlayerId, CreateInitialPlayerState(host));
+        lockStep.RegisterPlayer(GuestPlayerId, CreateInitialPlayerState(guest));
         
         var character = battle.LocalCharacter.GetComponent<BattleCharacter>();
 
@@ -56,6 +62,23 @@ public class BattleRunningState : BattleState
         if (_inputController != null)
             _inputController.StopCollecting();
         LockStepMgr.Instance.StopBattle();
+    }
+    
+    private static PlayerState CreateInitialPlayerState(GameObject role)
+    {
+        Vector3 position = role.transform.position;
+        Vector3 forward = Vector3.ProjectOnPlane(
+            -role.transform.forward, Vector3.up).normalized;
+
+        return new PlayerState
+        {
+            X = position.x,
+            Y = position.y,
+            Z = position.z,
+            Hp = role.GetComponent<BattleHealth>().CurrentHp,
+            ForwardX = forward.x,
+            ForwardZ = forward.z
+        };
     }
     
     public void ApplyBattleFrame(FrameData frame)
@@ -127,7 +150,7 @@ public class BattleRunningState : BattleState
                   $"位置 {guest.transform.position:F3}");
     }
     
-    private static void TriggerDodge(BattleCharacter character, int moveX, int moveZ)
+    private void TriggerDodge(BattleCharacter character, int moveX, int moveZ)
     {
         Transform root = character.transform;
         Vector3 worldMove = new Vector3(moveX, 0f, moveZ) / 127f;

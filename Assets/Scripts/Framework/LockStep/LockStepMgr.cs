@@ -3,12 +3,10 @@ using System.Collections.Generic;
 using GameVs.Battle.Protocol;
 using Google.Protobuf;
 using UnityEngine;
-using UnityEngine.Events;
 
 public class LockStepMgr : BaseMgr<LockStepMgr>
 {
     private LockStepMgr() { }
-    
     #region 配置
     //配置
     public int FrameRate = 20;
@@ -16,7 +14,10 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     
     private float _inputElapsed;
     private uint _nextInputFrame;
-
+    
+    private const uint DodgeFrameCount = 10;
+    private const float DodgeDistance = 0.62f;
+    
     //核心状态
     private uint _currentFrame = 0;
     private float _frameTimer = 0;
@@ -24,16 +25,14 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     private Dictionary<int, PlayerInput> _localInputCache = new Dictionary<int, PlayerInput>();
     private Dictionary<uint, FrameData> _frameBuffer = new Dictionary<uint, FrameData>();
     private GameState _currentGameState;
-    private UnityAction<FrameData> _applyFrame;
     
     //玩家配置
     public int localPlayerId;
     public int totalPlayer = 2;
     #endregion
-
+    
     #region 逻辑层
-
-    public void StartBattle(Guid battleId,UnityAction<FrameData> applyFrame)
+    public void StartBattle(Guid battleId)
     {
         _battleId = battleId;
         _currentFrame = 0;
@@ -46,10 +45,11 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         _currentGameState = new GameState();
         _currentGameState.FrameIndex = 0;
         _currentGameState.BattleId = battleId.ToString("D");
-
-        _applyFrame += applyFrame;
+        
+        MonoMgr.Instance.AddUpdateEvent(Update);
+        MonoMgr.Instance.AddFixedUpdateEvent(FixedUpdate);
     }
-
+    
     private void Update()
     {
         //表现层更新
@@ -66,11 +66,18 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     {
         if (_battleId == Guid.Empty)
             return;
-
+        
         _inputElapsed += deltaTime;
-
+        
         while (_inputElapsed >= FrameTime)
         {
+            uint pendingFrames = (_nextInputFrame - 1) - _currentFrame;
+            if (pendingFrames >= 2)
+            {
+                _inputElapsed = FrameTime;
+                return;
+            }
+            
             _inputElapsed -= FrameTime;
             SendLocalInput(collectInput());
         }
@@ -78,6 +85,14 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     
     private void LogicFixedUpdate()
     {
+        if (_currentFrame == 0)
+        {
+            if (HasAllPlayerInput(1))
+                TickLogicFrame();
+            
+            return;
+        }
+        
         _frameTimer += Time.fixedDeltaTime;
         while (_frameTimer >= FrameTime)
         {
@@ -95,6 +110,8 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         uint targetFrame = _currentFrame + 1;
         
         //1.等待所有玩家输入到齐
+        if (!HasAllPlayerInput(targetFrame))
+            return;
         
         //2.获取当前帧输入
         FrameData frameData = _frameBuffer[targetFrame];
@@ -112,9 +129,11 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     public void StopBattle()
     {
         _battleId = Guid.Empty;
-        _applyFrame = null;
         _frameBuffer.Clear();
         _localInputCache.Clear();
+        
+        MonoMgr.Instance.RemoveUpdateEvent(Update);
+        MonoMgr.Instance.RemoveFixedUpdateEvent(FixedUpdate);
     }
     #endregion
     
@@ -134,11 +153,71 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     /// 执行游戏逻辑(纯确定性，禁止使用Unity API)
     /// </summary>
     /// <param name="data"></param>
-    private void ExecuteLogic(FrameData frameData)
+    private void ExecuteLogic(FrameData frame)
     {
-        _applyFrame?.Invoke(frameData);
-        //更新帧索引
-        _currentGameState.FrameIndex = frameData.FrameIndex;
+        const float distancePerFrame = 0.1f;
+
+        foreach (var entry in frame.Inputs)
+        {
+            PlayerInput input = entry.Value;
+            PlayerState state = _currentGameState.Players[entry.Key];
+
+            if (input.DodgePressed && state.DodgeFramesLeft == 0)
+            {
+                state.DodgeDirection = GetDodgeDirection(state, input);
+                state.DodgeFramesLeft = DodgeFrameCount;
+            }
+
+            if (state.DodgeFramesLeft > 0)
+            {
+                AdvanceDodge(state);
+                continue;
+            }
+
+            state.X += input.MoveX / 127f * distancePerFrame;
+            state.Z += input.MoveZ / 127f * distancePerFrame;
+        }
+    }
+    
+    private static void AdvanceDodge(PlayerState state)
+    {
+        float forwardX = state.ForwardX;
+        float forwardZ = state.ForwardZ;
+        
+        var (directionX, directionZ) = state.DodgeDirection switch
+        {
+            DodgeDirection.Forward  => (forwardX, forwardZ),
+            DodgeDirection.Backward => (-forwardX, -forwardZ),
+            DodgeDirection.Left     => (-forwardZ, forwardX),
+            DodgeDirection.Right    => (forwardZ, -forwardX),
+            _                       => (0f, 0f)
+        };
+        
+        float step = DodgeDistance / DodgeFrameCount;
+        state.X += directionX * step;
+        state.Z += directionZ * step;
+        state.DodgeFramesLeft--;
+        
+        if (state.DodgeFramesLeft == 0)
+            state.DodgeDirection = DodgeDirection.Unspecified;
+    }
+    
+    private static DodgeDirection GetDodgeDirection(
+        PlayerState state, PlayerInput input)
+    {
+        float moveX = input.MoveX / 127f;
+        float moveZ = input.MoveZ / 127f;
+        
+        float localForward = moveX * state.ForwardX + moveZ * state.ForwardZ;
+        float localRight = moveX * state.ForwardZ - moveZ * state.ForwardX;
+        
+        if (localRight * localRight + localForward * localForward < 0.01f)
+            return DodgeDirection.Backward;
+        
+        if (Math.Abs(localRight) > Math.Abs(localForward))
+            return localRight > 0f ? DodgeDirection.Right : DodgeDirection.Left;
+        
+        return localForward > 0f ? DodgeDirection.Forward : DodgeDirection.Backward;
     }
     
     /// <summary>
@@ -149,9 +228,19 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     {
         input.PlayerId = localPlayerId;
         input.FrameIndex = _nextInputFrame++;
-
+        
         _localInputCache[input.PlayerId] = input;
         NetworkSendInput(input);
+    }
+    
+    /// <summary>
+    /// 添加玩家状态
+    /// </summary>
+    /// <param name="playerId"></param>
+    /// <param name="state"></param>
+    public void RegisterPlayer(int playerId, PlayerState state)
+    {
+        _currentGameState.Players.Add(playerId, state);
     }
     #endregion
     
@@ -161,21 +250,31 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     /// </summary>
     private void UpdatePresentation()
     {
-        //表现层平滑追赶Vector3.Lerp()
+        var battle = BattleMgr.Instance;
         
-        foreach (var player in _currentGameState.Players)
+        var host = battle.IsRoomHost
+            ? battle.LocalCharacter
+            : battle.OpponentCharacter;
+        
+        var guest = battle.IsRoomHost
+            ? battle.OpponentCharacter
+            : battle.LocalCharacter;
+        
+        ApplyPlayerPosition(1, host);
+        ApplyPlayerPosition(2, guest);
+    }
+    
+    private void ApplyPlayerPosition(int playerId, GameObject role)
+    {
+        if (role == null ||
+            !_currentGameState.Players.TryGetValue(playerId, out var state))
         {
-            //查找场景中的对象
-            GameObject role = GameObject.Find($"Player_{player.Key}");
-            if (role != null)
-            {
-                role.transform.position = new Vector3(
-                    player.Value.X,
-                    player.Value.Y,
-                    player.Value.Z
-                );
-            }
+            return;
         }
+        
+        Vector3 target = new Vector3(state.X, state.Y, state.Z);
+        
+        role.transform.position = target;
     }
     #endregion
     
@@ -185,10 +284,10 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         var message = new BattleClientMessage { Input = input };
         NetWorkMgr._kcpAPI.Send(message.ToByteArray());
     }
-
+    
     public void NetworkReceiveInput(FrameData frameData)
     {
-        if (_applyFrame == null || frameData == null)
+        if (frameData == null)
             return;
         
         if (!Guid.TryParse(frameData.BattleId, out var battleId) ||
@@ -207,13 +306,7 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
             return;
         }
         
-        if (!_frameBuffer.TryAdd(frameIndex, frameData))
-            return;
-        
-        while (_applyFrame != null && HasAllPlayerInput(_currentFrame + 1))
-        {
-            TickLogicFrame();
-        }
+        _frameBuffer.TryAdd(frameIndex, frameData);
     }
     #endregion
 }

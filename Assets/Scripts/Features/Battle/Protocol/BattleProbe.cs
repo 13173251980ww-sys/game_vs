@@ -40,26 +40,33 @@ namespace GameVs.Battle.Protocol {
             "bmRleBgCIAEoDRI1CgZpbnB1dHMYAyADKAsyJS5nYW1lX3ZzLmJhdHRsZS5G",
             "cmFtZURhdGEuSW5wdXRzRW50cnkaSgoLSW5wdXRzRW50cnkSCwoDa2V5GAEg",
             "ASgFEioKBXZhbHVlGAIgASgLMhsuZ2FtZV92cy5iYXR0bGUuUGxheWVySW5w",
-            "dXQ6AjgBIkkKC1BsYXllclN0YXRlEgoKAmhwGAEgASgFEgkKAXgYAiABKAIS",
-            "CQoBeRgDIAEoAhIJCgF6GAQgASgCEg0KBXNwZWVkGAUgASgFIrkBCglHYW1l",
-            "U3RhdGUSEQoJYmF0dGxlX2lkGAEgASgJEhMKC2ZyYW1lX2luZGV4GAIgASgN",
-            "EjcKB3BsYXllcnMYAyADKAsyJi5nYW1lX3ZzLmJhdHRsZS5HYW1lU3RhdGUu",
-            "UGxheWVyc0VudHJ5GksKDFBsYXllcnNFbnRyeRILCgNrZXkYASABKAUSKgoF",
-            "dmFsdWUYAiABKAsyGy5nYW1lX3ZzLmJhdHRsZS5QbGF5ZXJTdGF0ZToCOAEi",
-            "gAEKE0JhdHRsZVNlcnZlck1lc3NhZ2USLAoFc3RhcnQYASABKAsyGy5nYW1l",
-            "X3ZzLmJhdHRsZS5CYXR0bGVTdGFydEgAEioKBWZyYW1lGAMgASgLMhkuZ2Ft",
-            "ZV92cy5iYXR0bGUuRnJhbWVEYXRhSABCCQoHcGF5bG9hZEoECAIQA0IZqgIW",
-            "R2FtZVZzLkJhdHRsZS5Qcm90b2NvbGIGcHJvdG8z"));
+            "dXQ6AjgBIsMBCgtQbGF5ZXJTdGF0ZRIKCgJocBgBIAEoBRIJCgF4GAIgASgC",
+            "EgkKAXkYAyABKAISCQoBehgEIAEoAhINCgVzcGVlZBgFIAEoBRIRCglmb3J3",
+            "YXJkX3gYBiABKAISEQoJZm9yd2FyZF96GAcgASgCEhkKEWRvZGdlX2ZyYW1l",
+            "c19sZWZ0GAggASgNEjcKD2RvZGdlX2RpcmVjdGlvbhgJIAEoDjIeLmdhbWVf",
+            "dnMuYmF0dGxlLkRvZGdlRGlyZWN0aW9uIrkBCglHYW1lU3RhdGUSEQoJYmF0",
+            "dGxlX2lkGAEgASgJEhMKC2ZyYW1lX2luZGV4GAIgASgNEjcKB3BsYXllcnMY",
+            "AyADKAsyJi5nYW1lX3ZzLmJhdHRsZS5HYW1lU3RhdGUuUGxheWVyc0VudHJ5",
+            "GksKDFBsYXllcnNFbnRyeRILCgNrZXkYASABKAUSKgoFdmFsdWUYAiABKAsy",
+            "Gy5nYW1lX3ZzLmJhdHRsZS5QbGF5ZXJTdGF0ZToCOAEigAEKE0JhdHRsZVNl",
+            "cnZlck1lc3NhZ2USLAoFc3RhcnQYASABKAsyGy5nYW1lX3ZzLmJhdHRsZS5C",
+            "YXR0bGVTdGFydEgAEioKBWZyYW1lGAMgASgLMhkuZ2FtZV92cy5iYXR0bGUu",
+            "RnJhbWVEYXRhSABCCQoHcGF5bG9hZEoECAIQAyqhAQoORG9kZ2VEaXJlY3Rp",
+            "b24SHwobRE9ER0VfRElSRUNUSU9OX1VOU1BFQ0lGSUVEEAASGwoXRE9ER0Vf",
+            "RElSRUNUSU9OX0ZPUldBUkQQARIcChhET0RHRV9ESVJFQ1RJT05fQkFDS1dB",
+            "UkQQAhIYChRET0RHRV9ESVJFQ1RJT05fTEVGVBADEhkKFURPREdFX0RJUkVD",
+            "VElPTl9SSUdIVBAEQhmqAhZHYW1lVnMuQmF0dGxlLlByb3RvY29sYgZwcm90",
+            "bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
-          new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
+          new pbr::GeneratedClrTypeInfo(new[] {typeof(global::GameVs.Battle.Protocol.DodgeDirection), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.BattleJoin), global::GameVs.Battle.Protocol.BattleJoin.Parser, new[]{ "BattleId", "IsRoomHost" }, new[]{ "IsRoomHost" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.BattleReady), global::GameVs.Battle.Protocol.BattleReady.Parser, new[]{ "BattleId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.BattleStart), global::GameVs.Battle.Protocol.BattleStart.Parser, new[]{ "BattleId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.PlayerInput), global::GameVs.Battle.Protocol.PlayerInput.Parser, new[]{ "FrameIndex", "MoveX", "MoveZ", "DodgePressed", "AttackPressed", "FireballPressed", "FireballReleased", "PlayerId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.BattleClientMessage), global::GameVs.Battle.Protocol.BattleClientMessage.Parser, new[]{ "Join", "Ready", "Input" }, new[]{ "Payload" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.FrameData), global::GameVs.Battle.Protocol.FrameData.Parser, new[]{ "BattleId", "FrameIndex", "Inputs" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
-            new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.PlayerState), global::GameVs.Battle.Protocol.PlayerState.Parser, new[]{ "Hp", "X", "Y", "Z", "Speed" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.PlayerState), global::GameVs.Battle.Protocol.PlayerState.Parser, new[]{ "Hp", "X", "Y", "Z", "Speed", "ForwardX", "ForwardZ", "DodgeFramesLeft", "DodgeDirection" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.GameState), global::GameVs.Battle.Protocol.GameState.Parser, new[]{ "BattleId", "FrameIndex", "Players" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
             new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.BattleServerMessage), global::GameVs.Battle.Protocol.BattleServerMessage.Parser, new[]{ "Start", "Frame" }, new[]{ "Payload" }, null, null, null)
           }));
@@ -67,6 +74,17 @@ namespace GameVs.Battle.Protocol {
     #endregion
 
   }
+  #region Enums
+  public enum DodgeDirection {
+    [pbr::OriginalName("DODGE_DIRECTION_UNSPECIFIED")] Unspecified = 0,
+    [pbr::OriginalName("DODGE_DIRECTION_FORWARD")] Forward = 1,
+    [pbr::OriginalName("DODGE_DIRECTION_BACKWARD")] Backward = 2,
+    [pbr::OriginalName("DODGE_DIRECTION_LEFT")] Left = 3,
+    [pbr::OriginalName("DODGE_DIRECTION_RIGHT")] Right = 4,
+  }
+
+  #endregion
+
   #region Messages
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class BattleJoin : pb::IMessage<BattleJoin>
@@ -1821,6 +1839,10 @@ namespace GameVs.Battle.Protocol {
       y_ = other.y_;
       z_ = other.z_;
       speed_ = other.speed_;
+      forwardX_ = other.forwardX_;
+      forwardZ_ = other.forwardZ_;
+      dodgeFramesLeft_ = other.dodgeFramesLeft_;
+      dodgeDirection_ = other.dodgeDirection_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1890,6 +1912,54 @@ namespace GameVs.Battle.Protocol {
       }
     }
 
+    /// <summary>Field number for the "forward_x" field.</summary>
+    public const int ForwardXFieldNumber = 6;
+    private float forwardX_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float ForwardX {
+      get { return forwardX_; }
+      set {
+        forwardX_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "forward_z" field.</summary>
+    public const int ForwardZFieldNumber = 7;
+    private float forwardZ_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float ForwardZ {
+      get { return forwardZ_; }
+      set {
+        forwardZ_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "dodge_frames_left" field.</summary>
+    public const int DodgeFramesLeftFieldNumber = 8;
+    private uint dodgeFramesLeft_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint DodgeFramesLeft {
+      get { return dodgeFramesLeft_; }
+      set {
+        dodgeFramesLeft_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "dodge_direction" field.</summary>
+    public const int DodgeDirectionFieldNumber = 9;
+    private global::GameVs.Battle.Protocol.DodgeDirection dodgeDirection_ = global::GameVs.Battle.Protocol.DodgeDirection.Unspecified;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::GameVs.Battle.Protocol.DodgeDirection DodgeDirection {
+      get { return dodgeDirection_; }
+      set {
+        dodgeDirection_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1910,6 +1980,10 @@ namespace GameVs.Battle.Protocol {
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Y, other.Y)) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Z, other.Z)) return false;
       if (Speed != other.Speed) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(ForwardX, other.ForwardX)) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(ForwardZ, other.ForwardZ)) return false;
+      if (DodgeFramesLeft != other.DodgeFramesLeft) return false;
+      if (DodgeDirection != other.DodgeDirection) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1922,6 +1996,10 @@ namespace GameVs.Battle.Protocol {
       if (Y != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Y);
       if (Z != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Z);
       if (Speed != 0) hash ^= Speed.GetHashCode();
+      if (ForwardX != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(ForwardX);
+      if (ForwardZ != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(ForwardZ);
+      if (DodgeFramesLeft != 0) hash ^= DodgeFramesLeft.GetHashCode();
+      if (DodgeDirection != global::GameVs.Battle.Protocol.DodgeDirection.Unspecified) hash ^= DodgeDirection.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1960,6 +2038,22 @@ namespace GameVs.Battle.Protocol {
         output.WriteRawTag(40);
         output.WriteInt32(Speed);
       }
+      if (ForwardX != 0F) {
+        output.WriteRawTag(53);
+        output.WriteFloat(ForwardX);
+      }
+      if (ForwardZ != 0F) {
+        output.WriteRawTag(61);
+        output.WriteFloat(ForwardZ);
+      }
+      if (DodgeFramesLeft != 0) {
+        output.WriteRawTag(64);
+        output.WriteUInt32(DodgeFramesLeft);
+      }
+      if (DodgeDirection != global::GameVs.Battle.Protocol.DodgeDirection.Unspecified) {
+        output.WriteRawTag(72);
+        output.WriteEnum((int) DodgeDirection);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1990,6 +2084,22 @@ namespace GameVs.Battle.Protocol {
         output.WriteRawTag(40);
         output.WriteInt32(Speed);
       }
+      if (ForwardX != 0F) {
+        output.WriteRawTag(53);
+        output.WriteFloat(ForwardX);
+      }
+      if (ForwardZ != 0F) {
+        output.WriteRawTag(61);
+        output.WriteFloat(ForwardZ);
+      }
+      if (DodgeFramesLeft != 0) {
+        output.WriteRawTag(64);
+        output.WriteUInt32(DodgeFramesLeft);
+      }
+      if (DodgeDirection != global::GameVs.Battle.Protocol.DodgeDirection.Unspecified) {
+        output.WriteRawTag(72);
+        output.WriteEnum((int) DodgeDirection);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -2014,6 +2124,18 @@ namespace GameVs.Battle.Protocol {
       }
       if (Speed != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(Speed);
+      }
+      if (ForwardX != 0F) {
+        size += 1 + 4;
+      }
+      if (ForwardZ != 0F) {
+        size += 1 + 4;
+      }
+      if (DodgeFramesLeft != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(DodgeFramesLeft);
+      }
+      if (DodgeDirection != global::GameVs.Battle.Protocol.DodgeDirection.Unspecified) {
+        size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) DodgeDirection);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -2041,6 +2163,18 @@ namespace GameVs.Battle.Protocol {
       }
       if (other.Speed != 0) {
         Speed = other.Speed;
+      }
+      if (other.ForwardX != 0F) {
+        ForwardX = other.ForwardX;
+      }
+      if (other.ForwardZ != 0F) {
+        ForwardZ = other.ForwardZ;
+      }
+      if (other.DodgeFramesLeft != 0) {
+        DodgeFramesLeft = other.DodgeFramesLeft;
+      }
+      if (other.DodgeDirection != global::GameVs.Battle.Protocol.DodgeDirection.Unspecified) {
+        DodgeDirection = other.DodgeDirection;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -2081,6 +2215,22 @@ namespace GameVs.Battle.Protocol {
             Speed = input.ReadInt32();
             break;
           }
+          case 53: {
+            ForwardX = input.ReadFloat();
+            break;
+          }
+          case 61: {
+            ForwardZ = input.ReadFloat();
+            break;
+          }
+          case 64: {
+            DodgeFramesLeft = input.ReadUInt32();
+            break;
+          }
+          case 72: {
+            DodgeDirection = (global::GameVs.Battle.Protocol.DodgeDirection) input.ReadEnum();
+            break;
+          }
         }
       }
     #endif
@@ -2118,6 +2268,22 @@ namespace GameVs.Battle.Protocol {
           }
           case 40: {
             Speed = input.ReadInt32();
+            break;
+          }
+          case 53: {
+            ForwardX = input.ReadFloat();
+            break;
+          }
+          case 61: {
+            ForwardZ = input.ReadFloat();
+            break;
+          }
+          case 64: {
+            DodgeFramesLeft = input.ReadUInt32();
+            break;
+          }
+          case 72: {
+            DodgeDirection = (global::GameVs.Battle.Protocol.DodgeDirection) input.ReadEnum();
             break;
           }
         }
