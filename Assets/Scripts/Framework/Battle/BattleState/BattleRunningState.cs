@@ -70,15 +70,18 @@ public class BattleRunningState : BattleState
         Vector3 forward = Vector3.ProjectOnPlane(
             -role.transform.forward, Vector3.up).normalized;
 
-        return new PlayerState
+        var health = role.GetComponent<BattleHealth>();
+        var state = new PlayerState
         {
             X = position.x,
             Y = position.y,
             Z = position.z,
-            Hp = role.GetComponent<BattleHealth>().CurrentHp,
+            Hp = health.CurrentHp,
             ForwardX = forward.x,
             ForwardZ = forward.z
         };
+        health.BindState(state);
+        return state;
     }
     
     public void ApplyBattleFrame(FrameData frame)

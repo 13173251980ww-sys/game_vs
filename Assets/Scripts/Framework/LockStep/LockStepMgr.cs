@@ -121,6 +121,16 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         
         //3.执行确定性逻辑
         ExecuteLogic(frameData);
+        SyncBattlePositions();
+
+        var battle = BattleMgr.Instance;
+        var host = battle.IsRoomHost ? battle.LocalCharacter : battle.OpponentCharacter;
+        var guest = battle.IsRoomHost ? battle.OpponentCharacter : battle.LocalCharacter;
+        
+        var hostState = _currentGameState.Players[1];
+        var guestState = _currentGameState.Players[2];
+        DoHitCheck(hostState, guestState, host, guest);
+        DoHitCheck(guestState, hostState, guest, host); 
         
         //4.帧计数+1
         _currentFrame = targetFrame;
@@ -142,6 +152,24 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     }
     
     //闪避
+    private static DodgeDirection GetDodgeDirection(
+        PlayerState state, PlayerInput input)
+    {
+        float moveX = input.MoveX / 127f;
+        float moveZ = input.MoveZ / 127f;
+        
+        float localForward = moveX * state.ForwardX + moveZ * state.ForwardZ;
+        float localRight = moveX * state.ForwardZ - moveZ * state.ForwardX;
+        
+        if (localRight * localRight + localForward * localForward < 0.01f)
+            return DodgeDirection.Backward;
+        
+        if (Math.Abs(localRight) > Math.Abs(localForward))
+            return localRight > 0f ? DodgeDirection.Right : DodgeDirection.Left;
+        
+        return localForward > 0f ? DodgeDirection.Forward : DodgeDirection.Backward;
+    }
+    
     private static void AdvanceDodge(PlayerState state)
     {
         float forwardX = state.ForwardX;
@@ -166,13 +194,18 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     }
     
     //攻击
-    private static readonly int[] AttackEndFrames = { 7, 10, 18 };
+    private static readonly (int HitFrame, int EndFrame)[] AttackTimings =
+    {
+        (3, 7),
+        (4, 10),
+        (8, 18)
+    };
     private static void UpdateAttack(PlayerState state, PlayerInput input)
     {
         if (state.AttackIndex > 0)
         {
             state.ElapsedAttackFrames++;
-            int endFrame = AttackEndFrames[state.AttackIndex - 1];
+            int endFrame = AttackTimings[state.AttackIndex - 1].EndFrame;
 
             if (state.ElapsedAttackFrames >= endFrame)
             {
@@ -199,13 +232,44 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
             state.ElapsedAttackFrames = 0;
             return;
         }
-
+        
         int nextIndex = state.AttackIndex + state.AttackQueue.Count + 1;
-        if (nextIndex <= AttackEndFrames.Length)
+        if (nextIndex <= AttackTimings.Length)
             state.AttackQueue.Add(nextIndex);
     }
-    
-    
+    private static readonly Bounds AttackBounds = new Bounds(
+        new Vector3(0f, 1.22f, -0.39f),
+        new Vector3(0.60f, 0.32f, 0.50f)
+    );
+
+    private void DoHitCheck(PlayerState attackerState, PlayerState targetState, GameObject attacker, GameObject opponent)
+    {
+        if (attackerState.AttackIndex == 0)
+            return;
+        
+        int hitFrame = AttackTimings[attackerState.AttackIndex - 1].HitFrame;
+        if (attackerState.ElapsedAttackFrames != hitFrame)
+            return;
+        
+        Transform root = attacker.transform;
+        Collider[] hits = Physics.OverlapBox(
+            root.TransformPoint(AttackBounds.center),
+            AttackBounds.extents,
+            root.rotation,
+            1 << LayerMask.NameToLayer("Enemy"),
+            QueryTriggerInteraction.Ignore);
+        
+        foreach (var hit in hits)
+        {
+            var health = hit.GetComponentInParent<BattleHealth>();
+            if (health == null || health.gameObject != opponent)
+                continue;
+            
+            int damage = attacker.GetComponent<BattleCharacter>().AttackPower;
+            targetState.Hp = Mathf.Max(0, targetState.Hp - damage);
+            break;
+        }
+    }
     #endregion
     
     #region 核心工具方法
@@ -257,24 +321,6 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         }
     }
     
-    private static DodgeDirection GetDodgeDirection(
-        PlayerState state, PlayerInput input)
-    {
-        float moveX = input.MoveX / 127f;
-        float moveZ = input.MoveZ / 127f;
-        
-        float localForward = moveX * state.ForwardX + moveZ * state.ForwardZ;
-        float localRight = moveX * state.ForwardZ - moveZ * state.ForwardX;
-        
-        if (localRight * localRight + localForward * localForward < 0.01f)
-            return DodgeDirection.Backward;
-        
-        if (Math.Abs(localRight) > Math.Abs(localForward))
-            return localRight > 0f ? DodgeDirection.Right : DodgeDirection.Left;
-        
-        return localForward > 0f ? DodgeDirection.Forward : DodgeDirection.Backward;
-    }
-    
     /// <summary>
     /// 本地玩家输入收集
     /// </summary>
@@ -297,12 +343,31 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     {
         _currentGameState.Players.Add(playerId, state);
     }
+    
+    //同步位置
+    private void SyncBattlePositions()
+    {
+        var battle = BattleMgr.Instance;
+        var host = battle.IsRoomHost ? battle.LocalCharacter : battle.OpponentCharacter;
+        var guest = battle.IsRoomHost ? battle.OpponentCharacter : battle.LocalCharacter;
+
+        SyncPlayerRoot(1, host);
+        SyncPlayerRoot(2, guest);
+        Physics.SyncTransforms();
+    }
+    
+    private void SyncPlayerRoot(int playerId, GameObject role)
+    {
+        var state = _currentGameState.Players[playerId];
+        Transform model = role.GetComponent<BattleCharacter>().Animator.transform;
+
+        Vector3 previousModelPosition = model.position;
+        role.transform.position = new Vector3(state.X, state.Y, state.Z);
+        model.position = previousModelPosition;
+    }
     #endregion
     
     #region 表现层(表现与逻辑分离)
-    /// <summary>
-    /// 逻辑与表现层分离
-    /// </summary>
     private void UpdatePresentation()
     {
         var battle = BattleMgr.Instance;
@@ -332,6 +397,20 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         
         role.transform.position = Vector3.Lerp(role.transform.position, target, 35f * Time.deltaTime);
         ApplyMoveAnimation(role, state);
+    }
+    
+    //移动和闪避动画
+    private void PresentActionAnimations(int previousHostAttack, int previousGuestAttack)
+    {
+        var battle = BattleMgr.Instance;
+        var host = battle.IsRoomHost ? battle.LocalCharacter : battle.OpponentCharacter;
+        var guest = battle.IsRoomHost ? battle.OpponentCharacter : battle.LocalCharacter;
+
+        ApplyDodgeAnimation(1, host);
+        ApplyDodgeAnimation(2, guest);
+
+        ApplyAttackAnimation(1, host, previousHostAttack);
+        ApplyAttackAnimation(2, guest, previousGuestAttack);
     }
     
     //移动动画
@@ -378,7 +457,7 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         if (role == null ||
             !_currentGameState.Players.TryGetValue(playerId, out var state))
             return;
-
+        
         if (state.AttackIndex > 0 && state.ElapsedAttackFrames == 0)
         {
             var animator = role.GetComponent<BattleCharacter>().Animator;
@@ -389,19 +468,6 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
             var animator = role.GetComponent<BattleCharacter>().Animator;
             animator.CrossFadeInFixedTime("Base Layer.Idle", 0.05f, 0);
         }
-    }
-    
-    private void PresentActionAnimations(int previousHostAttack, int previousGuestAttack)
-    {
-        var battle = BattleMgr.Instance;
-        var host = battle.IsRoomHost ? battle.LocalCharacter : battle.OpponentCharacter;
-        var guest = battle.IsRoomHost ? battle.OpponentCharacter : battle.LocalCharacter;
-
-        ApplyDodgeAnimation(1, host);
-        ApplyDodgeAnimation(2, guest);
-
-        ApplyAttackAnimation(1, host, previousHostAttack);
-        ApplyAttackAnimation(2, guest, previousGuestAttack);
     }
     #endregion
     
