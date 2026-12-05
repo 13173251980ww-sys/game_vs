@@ -274,7 +274,7 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         
         Vector3 target = new Vector3(state.X, state.Y, state.Z);
         
-        role.transform.position = target;
+        role.transform.position = Vector3.Lerp(role.transform.position, target, 35f * Time.deltaTime);
     }
     #endregion
     
