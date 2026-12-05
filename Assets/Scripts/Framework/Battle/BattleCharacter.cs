@@ -2,11 +2,9 @@
 
 public class BattleCharacter: MonoBehaviour
 {
-    [SerializeField] private float maxMoveSpeed = 4f;
     private CharacterState _currentState;
     private GameObject _chargeBall;
     private Vector3 _chargeBallBaseScale;
-    public float MaxMoveSpeed => maxMoveSpeed;
     public Vector2 MoveInput { get; set; }
     public Animator Animator { get; private set; }
     public CharacterController Controller { get; private set; }

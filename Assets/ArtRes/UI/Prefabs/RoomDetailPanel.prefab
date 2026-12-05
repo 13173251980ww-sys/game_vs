@@ -1912,9 +1912,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 910000000000000015}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0d0b652f32a2cc243917e4028fa0f046, type: 3}
+  m_Script: {fileID: 11500000, guid: cb4b9019283849d281d5852a7dc999f4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Dropdown
+  m_EditorClassIdentifier: Assembly-CSharp::RoomCharacterDropdown
   m_Navigation:
     m_Mode: 3
     m_WrapAround: 0
@@ -2790,9 +2790,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 910000000000001015}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0d0b652f32a2cc243917e4028fa0f046, type: 3}
+  m_Script: {fileID: 11500000, guid: cb4b9019283849d281d5852a7dc999f4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Dropdown
+  m_EditorClassIdentifier: Assembly-CSharp::RoomCharacterDropdown
   m_Navigation:
     m_Mode: 3
     m_WrapAround: 0
