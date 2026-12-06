@@ -4,17 +4,20 @@ using GameVs.Battle.Protocol;
 using Google.Protobuf;
 
 public class BattlePreparingState : BattleState
-{
-    private int _createdCharacterCount;
-    private bool _joinSent;
-    private bool _battlePanelReady;
-    
+{ 
     public BattlePreparingState(BattleMgr battle) : base(battle) { }
+
+    #region 配置
+    private int _createdCharacterCount;//已创建的角色数量
+    private bool _joinSent;//是否加入
+    private bool _battlePanelReady;//是否就绪
+    #endregion
     
     public override void Enter()
     {
         _createdCharacterCount = 0;
         
+        //连接KCP服务器
         NetWorkMgr._kcpAPI.Connect(() =>
         {
             var join = new BattleJoin
@@ -53,13 +56,19 @@ public class BattlePreparingState : BattleState
             battle.HostCharacterId,
             "HostSpawnPoint",
             battle.IsRoomHost);
-
+        
         SpawnCharacter(
             battle.GuestCharacterId,
             "GuestSpawnPoint",
             !battle.IsRoomHost);
     }
     
+    /// <summary>
+    /// 创建角色
+    /// </summary>
+    /// <param name="characterId">人物ID</param>
+    /// <param name="spawnName">位置名字</param>
+    /// <param name="isLocalPlayer">是否是本地玩家</param>
     private void SpawnCharacter(
         int characterId,
         string spawnName,
@@ -86,19 +95,18 @@ public class BattlePreparingState : BattleState
                     position,
                     rotation);
                 
-                var health = character.AddComponent<BattleHealth>();
-                health.Initialize(config.maxHp);
-                Debug.Log($"{character.name} 初始血量 {health.CurrentHp}/{health.MaxHp}");
+                if (!character.TryGetComponent<BattleCharacter>(out var battleCharacter))
+                    battleCharacter = character.AddComponent<BattleCharacter>();
+
+                battleCharacter.InitializeHealth(config.maxHp);
+                battleCharacter.InitializeAttackPower(config.attackPower);
+                Debug.Log($"{character.name} 初始血量 {battleCharacter.CurrentHp}/{battleCharacter.MaxHp}");
                 
+                //注册角色
                 battle.RegisterCharacter(
                     character,
                     prefab,
                     isLocalPlayer);
-                
-                if (!character.TryGetComponent<BattleCharacter>(out var battleCharacter))
-                    battleCharacter = character.AddComponent<BattleCharacter>();
-
-                battleCharacter.InitializeAttackPower(config.attackPower);
                 
                 if (isLocalPlayer)
                 {
@@ -115,6 +123,9 @@ public class BattlePreparingState : BattleState
             });
     }
     
+    /// <summary>
+    /// 角色创建回调
+    /// </summary>
     private void OnCharacterPrepared()
     {
         _createdCharacterCount++;
@@ -133,9 +144,9 @@ public class BattlePreparingState : BattleState
                     return;
 
                 panel.SetBattleInfo(
-                    battle.LocalCharacter.GetComponent<BattleHealth>(),
+                    battle.LocalCharacter.GetComponent<BattleCharacter>(),
                     battle.Catalog.FindById(localCharacterId),
-                    battle.OpponentCharacter.GetComponent<BattleHealth>(),
+                    battle.OpponentCharacter.GetComponent<BattleCharacter>(),
                     battle.Catalog.FindById(opponentCharacterId));
 
                 UIMgr.Instance.HidePanel<MainPanel>();
@@ -147,41 +158,35 @@ public class BattlePreparingState : BattleState
             });
     }
     
+    /// <summary>
+    /// 检测是否在开局时收到返回房间
+    /// </summary>
+    /// <param name="deltaTime"></param>
     public override void Tick(float deltaTime)
     {
         if (_battlePanelReady && battle.IsReturnPending)
-            battle.CompletePreparation();
+            CompletePreparation();
     }
     
-    private void TrySendBattleReady()
-    {
-        if (!_joinSent || !_battlePanelReady)
-            return;
-
-        var message = new BattleClientMessage
-        {
-            Ready = new BattleReady
-            {
-                BattleId = battle.BattleId.ToString("D")
-            }
-        };
-
-        NetWorkMgr._kcpAPI.Send(message.ToByteArray());
-    }
-    
+    /// <summary>
+    /// 处理收到的KCP信息
+    /// </summary>
+    /// <param name="data">收到的byte信息</param>
     private void OnBattleServerMessage(System.ArraySegment<byte> data)
     {
         var message = BattleServerMessage.Parser.ParseFrom(data.Array, data.Offset, data.Count);
         string battleId = battle.BattleId.ToString("D");
-
+        
+        //收到帧数据后，交给帧同步管理器处理
         if (message.PayloadCase == BattleServerMessage.PayloadOneofCase.Frame)
         {
             if (battle.CurrentState is BattleRunningState)
                 LockStepMgr.Instance.NetworkReceiveInput(message.Frame);
-
+            
             return;
         }
-
+        
+        //收到开始信号后切换到Running状态
         if (message.PayloadCase != BattleServerMessage.PayloadOneofCase.Start)
             return;
 
@@ -189,8 +194,37 @@ public class BattlePreparingState : BattleState
 
         if (battle.CurrentState != this || start.BattleId != battleId)
             return;
+        
+        CompletePreparation();
+    }
+    
+    /// <summary>
+    /// 发送就绪帧
+    /// </summary>
+    private void TrySendBattleReady()
+    {
+        if (!_joinSent || !_battlePanelReady)
+            return;
+        
+        var message = new BattleClientMessage
+        {
+            Ready = new BattleReady
+            {
+                BattleId = battle.BattleId.ToString("D")
+            }
+        };
+        
+        NetWorkMgr._kcpAPI.Send(message.ToByteArray());
+    }
 
-        Debug.Log($"收到开局消息，对局 {start.BattleId}");
-        battle.CompletePreparation();
+    /// <summary>
+    /// 结束准备状态(离开/运行)
+    /// </summary>
+    private void CompletePreparation()
+    {
+        if (battle.IsReturnPending)
+            battle.ChangeState(new BattleExitingState(battle));
+        else
+            battle.ChangeState(new BattleRunningState(battle));
     }
 }

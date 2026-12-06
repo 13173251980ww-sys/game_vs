@@ -5,6 +5,7 @@ using System;
 public class BattleMgr : BaseMgr<BattleMgr>
 {
     private BattleMgr() { }
+    #region 配置
     private BattleState _currentState;
     private bool _returnAfterPreparing;
     private readonly List<GameObject> _modelPrefabs = new();
@@ -18,18 +19,17 @@ public class BattleMgr : BaseMgr<BattleMgr>
     internal bool IsReturnPending => _returnAfterPreparing;
     public int RoomId { get; private set; }
     public Guid BattleId { get; private set; }
+    #endregion
     
-    public void ChangeState(BattleState nextState)
-    {
-        if (_currentState == nextState)
-            return;
-        
-        _currentState?.Exit();
-        _currentState = nextState;
-        _currentState?.Enter();
-    }
-    
-    //准备
+    /// <summary>
+    /// 初始化战斗，加载战斗场景并进入BattlePreparingState
+    /// </summary>
+    /// <param name="roomId">房间ID</param>
+    /// <param name="battleId">战斗ID</param>
+    /// <param name="hostCharacterId">房主所选角色ID</param>
+    /// <param name="guestCharacterId">客人所选角色ID</param>
+    /// <param name="characterCatalog">角色配置类</param>
+    /// <param name="isRoomHost">本地角色标志位</param>
     public void PrepareBattle(
         int roomId, Guid battleId, int hostCharacterId, int guestCharacterId,
         CharacterCatalog characterCatalog, bool isRoomHost)
@@ -55,15 +55,21 @@ public class BattleMgr : BaseMgr<BattleMgr>
             ChangeState(new BattlePreparingState(this));
         });
     }
-
-    public void CompletePreparation()
+    
+    /// <summary>
+    /// 切换战斗状态机状态
+    /// </summary>
+    /// <param name="nextState"></param>
+    public void ChangeState(BattleState nextState)
     {
-        if (_returnAfterPreparing)
-            ChangeState(new BattleExitingState(this));
-        else
-            ChangeState(new BattleRunningState(this));
+        if (_currentState == nextState)
+            return;
+        
+        _currentState?.Exit();
+        _currentState = nextState;
+        _currentState?.Enter();
     }
-
+    
     public void ReturnToRoom(int roomId, Guid battleId)
     {
         if (battleId == Guid.Empty || RoomId != roomId || BattleId != battleId ||
@@ -75,10 +81,10 @@ public class BattleMgr : BaseMgr<BattleMgr>
             _returnAfterPreparing = true;
             return;
         }
-
+        
         ChangeState(new BattleExitingState(this));
     }
-
+    
     public void CheckBattleAfterReconnect()
     {
         if (BattleId == Guid.Empty || _currentState is BattleExitingState)
@@ -96,6 +102,12 @@ public class BattleMgr : BaseMgr<BattleMgr>
         });
     }
     
+    /// <summary>
+    /// 注册角色
+    /// </summary>
+    /// <param name="character">角色</param>
+    /// <param name="modelPrefab">角色模型预制体</param>
+    /// <param name="isLocalPlayer">是否是本地玩家</param>
     public void RegisterCharacter(
         GameObject character,
         GameObject modelPrefab,
@@ -115,6 +127,9 @@ public class BattleMgr : BaseMgr<BattleMgr>
         _currentState?.Tick(Time.deltaTime);
     }
     
+    /// <summary>
+    /// 重置战斗状态
+    /// </summary>
     public void ReleaseBattleCharacters()
     {
         MonoMgr.Instance.RemoveUpdateEvent(UpdateState);

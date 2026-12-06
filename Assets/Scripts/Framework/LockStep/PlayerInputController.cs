@@ -45,11 +45,6 @@ public class PlayerInputController : MonoBehaviour
         Vector3 cameraRight = Vector3.Cross(Vector3.up, cameraForward);
         _worldMove = cameraRight * move.x + cameraForward * move.y;
 
-        Transform root = _character.transform;
-        _character.MoveInput = new Vector2(
-            Vector3.Dot(_worldMove, -root.right),
-            Vector3.Dot(_worldMove, -root.forward));
-        
         _dodgePending |= _dodge.WasPressedThisFrame();
         _attackPending |= _attack.WasPressedThisFrame();
         _fireballPressedPending |= _fireball.WasPressedThisFrame();
@@ -77,10 +72,6 @@ public class PlayerInputController : MonoBehaviour
     public void StopCollecting()
     {
         enabled = false;
-
-        if (_character != null)
-            _character.MoveInput = Vector2.zero;
-
         ClearPendingInput();
     }
 

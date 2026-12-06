@@ -18,6 +18,12 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     private const uint DodgeFrameCount = 10;
     private const int DodgeDistanceUnits = 6_200;
     private const int MoveInputLimit = 127;
+    private const uint FireballStartFrames = 8;
+    private const uint MaxFireballChargeFrames = 40;
+    private const uint FireballLaunchFrame = 4;
+    private const uint FireballReleaseFrames = 15;
+    private const int FireballSpawnHeightUnits = 12_200;
+    private const int FireballSpawnForwardUnits = 5_000;
     private BattleCollision _collision;
     
     //核心状态
@@ -58,6 +64,9 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     
     private void Update()
     {
+        if (_battleId == Guid.Empty)
+            return;
+
         //表现层更新
         UpdatePresentation();
     }
@@ -124,24 +133,35 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         
         int previousHostAttack = _currentGameState.Players[1].AttackIndex;
         int previousGuestAttack = _currentGameState.Players[2].AttackIndex;
+        FireballPhase previousHostFireballPhase = _currentGameState.Players[1].FireballPhase;
+        FireballPhase previousGuestFireballPhase = _currentGameState.Players[2].FireballPhase;
         
         var battle = BattleMgr.Instance;
         var host = battle.IsRoomHost ? battle.LocalCharacter : battle.OpponentCharacter;
         var guest = battle.IsRoomHost ? battle.OpponentCharacter : battle.LocalCharacter;
+        var hostCharacter = host.GetComponent<BattleCharacter>();
+        var guestCharacter = guest.GetComponent<BattleCharacter>();
+        int hostAttackPower = hostCharacter.AttackPower;
+        int guestAttackPower = guestCharacter.AttackPower;
         
         //3.执行本帧移动和碰撞
-        ExecuteLogic(frameData);
+        ExecuteLogic(frameData, hostAttackPower, guestAttackPower);
         SyncBattlePositions(host, guest);
         
         var hostState = _currentGameState.Players[1];
         var guestState = _currentGameState.Players[2];
-        DoHitCheck(hostState, guestState, host, guest);
-        DoHitCheck(guestState, hostState, guest, host); 
-        
+        DoHitCheck(hostState, guestState, hostAttackPower);
+        DoHitCheck(guestState, hostState, guestAttackPower);
+        hostCharacter.SyncHpFromState();
+        guestCharacter.SyncHpFromState();
+
         //4.帧计数+1
         _currentFrame = targetFrame;
+        _currentGameState.FrameIndex = targetFrame;
         
-        PresentActionAnimations(previousHostAttack, previousGuestAttack);
+        PresentActionAnimations(
+            previousHostAttack, previousGuestAttack,
+            previousHostFireballPhase, previousGuestFireballPhase);
         
         //5.释放缓存(优化内存)
         _frameBuffer.Remove(targetFrame);
@@ -156,9 +176,10 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         
         MonoMgr.Instance.RemoveUpdateEvent(Update);
         MonoMgr.Instance.RemoveFixedUpdateEvent(FixedUpdate);
+        ClearFireballVisuals();
     }
-    
-    //闪避
+
+    #region 闪避
     private static DodgeDirection GetDodgeDirection(
         PlayerState state, int moveX, int moveZ)
     {
@@ -198,8 +219,9 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         if (state.DodgeFramesLeft == 0)
             state.DodgeDirection = DodgeDirection.Unspecified;
     }
-    
-    //攻击
+    #endregion
+
+    #region 攻击
     private static readonly (int HitFrame, int EndFrame)[] AttackTimings =
     {
         (3, 7),
@@ -244,7 +266,7 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
             state.AttackQueue.Add(nextIndex);
     }
     
-    private void DoHitCheck(PlayerState attackerState, PlayerState targetState, GameObject attacker, GameObject opponent)
+    private void DoHitCheck(PlayerState attackerState, PlayerState targetState, int attackPower)
     {
         if (attackerState.AttackIndex == 0)
             return;
@@ -256,10 +278,135 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         if (!_collision.IsInAttackRange(attackerState, targetState))
             return;
 
-        int damage = attacker.GetComponent<BattleCharacter>().AttackPower;
-        targetState.Hp = Mathf.Max(0, targetState.Hp - damage);
-        opponent.GetComponent<BattleHealth>().SyncHpFromState();
+        targetState.Hp = Math.Max(0, targetState.Hp - attackPower);
     }
+    #endregion
+
+    #region 技能
+    private static void UpdateFireball(PlayerState state, PlayerInput input, int attackPower)
+    {
+        switch (state.FireballPhase)
+        {
+            case FireballPhase.Release:
+                state.FireballPhaseFrames++;
+                if (state.FireballPhaseFrames < FireballReleaseFrames)
+                    return;
+
+                SetFireballPhase(state, FireballPhase.Idle);
+                state.FireballChargeFrames = 0;
+                state.FireballReleaseRequested = false;
+                state.FireballDamage = 0;
+                break;
+
+            case FireballPhase.Start:
+            case FireballPhase.Charge:
+                state.FireballPhaseFrames++;
+                if (!state.FireballReleaseRequested && state.FireballChargeFrames < MaxFireballChargeFrames)
+                    state.FireballChargeFrames++;
+
+                if (state.FireballPhase == FireballPhase.Start && state.FireballPhaseFrames == FireballStartFrames)
+                {
+                    SetFireballPhase(state, state.FireballReleaseRequested
+                        ? FireballPhase.Release
+                        : FireballPhase.Charge);
+                }
+                break;
+        }
+
+        if (state.FireballPhase == FireballPhase.Idle)
+        {
+            if (!input.FireballPressed || input.AttackPressed || state.AttackIndex != 0)
+                return;
+
+            SetFireballPhase(state, FireballPhase.Start);
+        }
+
+        if (!input.FireballReleased || state.FireballReleaseRequested)
+            return;
+
+        state.FireballReleaseRequested = true;
+        state.FireballDamage = CalculateFireballDamage(attackPower, state.FireballChargeFrames);
+        if (state.FireballPhase == FireballPhase.Charge)
+            SetFireballPhase(state, FireballPhase.Release);
+    }
+
+    private static void SetFireballPhase(PlayerState state, FireballPhase phase)
+    {
+        state.FireballPhase = phase;
+        state.FireballPhaseFrames = 0;
+    }
+
+    private static int CalculateFireballDamage(int attackPower, uint chargeFrames)
+    {
+        long numerator = attackPower * (MaxFireballChargeFrames + (long)chargeFrames);
+        long damage = Math.DivRem(numerator, MaxFireballChargeFrames, out long remainder);
+        long doubledRemainder = remainder * 2;
+
+        if (doubledRemainder > MaxFireballChargeFrames ||
+            (doubledRemainder == MaxFireballChargeFrames && damage % 2 != 0))
+        {
+            damage++;
+        }
+
+        return (int)Math.Min(damage, int.MaxValue);
+    }
+    
+    private void TrySpawnFireball(int playerId, PlayerState state, uint frameIndex)
+    {
+        if (state.FireballPhase != FireballPhase.Release || state.FireballPhaseFrames != FireballLaunchFrame)
+            return;
+        
+        int offsetX = (int)((long)state.ForwardXUnits * FireballSpawnForwardUnits / FixedPoint.UnitsPerMeter);
+        int offsetZ = (int)((long)state.ForwardZUnits * FireballSpawnForwardUnits / FixedPoint.UnitsPerMeter);
+
+        _currentGameState.Fireballs.Add(new FireballState
+        {
+            OwnerPlayerId = playerId,
+            LaunchFrame = frameIndex,
+            PositionXUnits = state.PositionXUnits + offsetX,
+            PositionYUnits = state.PositionYUnits + FireballSpawnHeightUnits,
+            PositionZUnits = state.PositionZUnits + offsetZ,
+            ForwardXUnits = state.ForwardXUnits,
+            ForwardZUnits = state.ForwardZUnits,
+            Damage = state.FireballDamage,
+            ChargeFrames = state.FireballChargeFrames
+        });
+    }
+
+    private void AdvanceFireballs(uint frameIndex, PlayerState host, PlayerState guest)
+    {
+        const int distancePerFrameUnits = 3_000;
+        const uint lifetimeFrames = 40;
+        const int baseRadiusUnits = 500;
+        var fireballs = _currentGameState.Fireballs;
+        
+        for (int i = fireballs.Count - 1; i >= 0; i--)
+        {
+            var fireball = fireballs[i];
+            int stepX = (int)(
+                (long)fireball.ForwardXUnits * distancePerFrameUnits / FixedPoint.UnitsPerMeter);
+            int stepZ = (int)(
+                (long)fireball.ForwardZUnits * distancePerFrameUnits / FixedPoint.UnitsPerMeter);
+
+            var target = fireball.OwnerPlayerId == 1 ? guest : host;
+            int radiusUnits = baseRadiusUnits + (int)(
+                (long)baseRadiusUnits * fireball.ChargeFrames / MaxFireballChargeFrames);
+            if (_collision.IsFireballHit(fireball, new Vector2Int(stepX, stepZ), target, radiusUnits))
+            {
+                target.Hp = Math.Max(0, target.Hp - fireball.Damage);
+                fireballs.RemoveAt(i);
+                continue;
+            }
+
+            fireball.PositionXUnits += stepX;
+            fireball.PositionZUnits += stepZ;
+            
+            if (frameIndex - fireball.LaunchFrame >= lifetimeFrames)
+                fireballs.RemoveAt(i);
+        }
+    }
+    #endregion
+
     #endregion
     
     #region 核心工具方法
@@ -277,7 +424,7 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     /// <summary>
     /// 推进战斗状态并处理场景和角色碰撞。
     /// </summary>
-    private void ExecuteLogic(FrameData frame)
+    private void ExecuteLogic(FrameData frame, int hostAttackPower, int guestAttackPower)
     {
         const int distancePerFrameUnits = 1_000;
         var host = _currentGameState.Players[1];
@@ -292,7 +439,8 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
             int moveX = Math.Clamp(input.MoveX, -MoveInputLimit, MoveInputLimit);
             int moveZ = Math.Clamp(input.MoveZ, -MoveInputLimit, MoveInputLimit);
 
-            if (input.DodgePressed && state.DodgeFramesLeft == 0 && state.AttackIndex == 0)
+            bool wasCasting = state.FireballPhase != FireballPhase.Idle;
+            if (input.DodgePressed && state.DodgeFramesLeft == 0 && state.AttackIndex == 0 && !wasCasting)
             {
                 state.DodgeDirection = GetDodgeDirection(state, moveX, moveZ);
                 state.DodgeFramesLeft = DodgeFrameCount;
@@ -306,7 +454,14 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
                 continue;
             }
             
-            UpdateAttack(state, input);
+            if (!wasCasting)
+                UpdateAttack(state, input);
+
+            int attackPower = entry.Key == 1 ? hostAttackPower : guestAttackPower;
+            UpdateFireball(state, input, attackPower);
+
+            if (wasCasting && state.FireballPhase == FireballPhase.Idle && input.AttackPressed)
+                UpdateAttack(state, input);
 
             state.MoveX = moveX;
             state.MoveZ = moveZ;
@@ -322,6 +477,10 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         host.PositionZUnits = hostPosition.y;
         guest.PositionXUnits = guestPosition.x;
         guest.PositionZUnits = guestPosition.y;
+
+        AdvanceFireballs(frame.FrameIndex, host, guest);
+        TrySpawnFireball(1, host, frame.FrameIndex);
+        TrySpawnFireball(2, guest, frame.FrameIndex);
     }
     
     /// <summary>
@@ -349,6 +508,7 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     #endregion
     
     #region 表现层(表现与逻辑分离)
+    #region 总更新
     private void UpdatePresentation()
     {
         var battle = BattleMgr.Instance;
@@ -363,9 +523,29 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         
         ApplyPlayerPosition(1, host);
         ApplyPlayerPosition(2, guest);
+        UpdateFireballPresentation(host, guest);
     }
     
-    //同步位置
+    private void PresentActionAnimations(
+        int previousHostAttack, int previousGuestAttack,
+        FireballPhase previousHostFireballPhase, FireballPhase previousGuestFireballPhase)
+    {
+        var battle = BattleMgr.Instance;
+        var host = battle.IsRoomHost ? battle.LocalCharacter : battle.OpponentCharacter;
+        var guest = battle.IsRoomHost ? battle.OpponentCharacter : battle.LocalCharacter;
+
+        ApplyDodgeAnimation(1, host);
+        ApplyDodgeAnimation(2, guest);
+
+        ApplyAttackAnimation(1, host, previousHostAttack);
+        ApplyAttackAnimation(2, guest, previousGuestAttack);
+
+        ApplyFireballAnimation(1, host, previousHostFireballPhase);
+        ApplyFireballAnimation(2, guest, previousGuestFireballPhase);
+    }
+    #endregion
+    
+    #region 同步模型根节点坐标
     private void SyncBattlePositions(GameObject host, GameObject guest)
     {
         SyncPlayerRoot(1, host);
@@ -384,8 +564,9 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
             FixedPoint.ToMeters(state.PositionZUnits));
         model.position = previousModelPosition;
     }
+    #endregion
     
-    //位移
+    #region 插值计算模型相对于根节点的坐标
     private void ApplyPlayerPosition(int playerId, GameObject role)
     {
         if (role == null ||
@@ -398,21 +579,96 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         model.localPosition = Vector3.Lerp(model.localPosition, Vector3.zero, 35f * Time.deltaTime);
         ApplyMoveAnimation(role, state);
     }
+    #endregion
     
-    //移动和闪避动画
-    private void PresentActionAnimations(int previousHostAttack, int previousGuestAttack)
+    #region 插值计算火球坐标
+    private readonly Dictionary<(int OwnerPlayerId, uint LaunchFrame), Transform> _fireballVisuals = new();
+    private readonly HashSet<(int OwnerPlayerId, uint LaunchFrame)> _activeFireballIds = new();
+    private readonly List<(int OwnerPlayerId, uint LaunchFrame)> _expiredFireballIds = new();
+
+    private void UpdateFireballPresentation(GameObject host, GameObject guest)
+    {
+        ApplyChargeBallPresentation(1, host);
+        ApplyChargeBallPresentation(2, guest);
+
+        _activeFireballIds.Clear();
+        foreach (var fireball in _currentGameState.Fireballs)
+        {
+            var id = (fireball.OwnerPlayerId, fireball.LaunchFrame);
+            _activeFireballIds.Add(id);
+
+            Vector3 targetPosition = new Vector3(
+                FixedPoint.ToMeters(fireball.PositionXUnits),
+                FixedPoint.ToMeters(fireball.PositionYUnits),
+                FixedPoint.ToMeters(fireball.PositionZUnits));
+
+            if (_fireballVisuals.TryGetValue(id, out var visual) && visual != null)
+            {
+                visual.position = Vector3.Lerp(visual.position, targetPosition, 35f * Time.deltaTime);
+                continue;
+            }
+
+            var owner = fireball.OwnerPlayerId == 1 ? host : guest;
+            if (owner == null || !owner.TryGetComponent<BattleCharacter>(out var character))
+                continue;
+
+            float chargeRatio = fireball.ChargeFrames / (float)MaxFireballChargeFrames;
+            visual = character.CreateFireballVisual(targetPosition, chargeRatio);
+            if (visual != null)
+                _fireballVisuals[id] = visual;
+        }
+
+        _expiredFireballIds.Clear();
+        foreach (var entry in _fireballVisuals)
+        {
+            if (_activeFireballIds.Contains(entry.Key))
+                continue;
+
+            if (entry.Value != null)
+                UnityEngine.Object.Destroy(entry.Value.gameObject);
+            _expiredFireballIds.Add(entry.Key);
+        }
+
+        foreach (var id in _expiredFireballIds)
+            _fireballVisuals.Remove(id);
+    }
+
+    private void ApplyChargeBallPresentation(int playerId, GameObject role)
+    {
+        if (role == null ||
+            !role.TryGetComponent<BattleCharacter>(out var character) ||
+            !_currentGameState.Players.TryGetValue(playerId, out var state))
+        {
+            return;
+        }
+
+        bool visible = state.FireballPhase != FireballPhase.Idle &&
+            (state.FireballPhase != FireballPhase.Release || state.FireballPhaseFrames < FireballLaunchFrame);
+        float chargeRatio = state.FireballChargeFrames / (float)MaxFireballChargeFrames;
+        character.PresentChargeBall(visible, chargeRatio);
+    }
+
+    private void ClearFireballVisuals()
     {
         var battle = BattleMgr.Instance;
-        var host = battle.IsRoomHost ? battle.LocalCharacter : battle.OpponentCharacter;
-        var guest = battle.IsRoomHost ? battle.OpponentCharacter : battle.LocalCharacter;
+        if (battle.LocalCharacter != null && battle.LocalCharacter.TryGetComponent<BattleCharacter>(out var local))
+            local.PresentChargeBall(false, 0f);
+        if (battle.OpponentCharacter != null && battle.OpponentCharacter.TryGetComponent<BattleCharacter>(out var opponent))
+            opponent.PresentChargeBall(false, 0f);
 
-        ApplyDodgeAnimation(1, host);
-        ApplyDodgeAnimation(2, guest);
+        foreach (var visual in _fireballVisuals.Values)
+        {
+            if (visual != null)
+                UnityEngine.Object.Destroy(visual.gameObject);
+        }
 
-        ApplyAttackAnimation(1, host, previousHostAttack);
-        ApplyAttackAnimation(2, guest, previousGuestAttack);
+        _fireballVisuals.Clear();
+        _activeFireballIds.Clear();
+        _expiredFireballIds.Clear();
     }
+    #endregion
     
+    #region 更新动画
     //移动动画
     private void ApplyMoveAnimation(GameObject role, PlayerState state)
     {
@@ -427,7 +683,6 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         animator.SetFloat("VSpeed", localMove.y);
         animator.SetFloat("Speed", localMove.magnitude);
     }
-    
     //闪避动画
     private void ApplyDodgeAnimation(int playerId, GameObject role)
     {
@@ -450,12 +705,12 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         if (animationName != null)
             role.GetComponent<BattleCharacter>().Animator.CrossFadeInFixedTime(animationName, 0.05f, 0);
     }
-    
     //攻击动画
     private void ApplyAttackAnimation(int playerId, GameObject role, int previousAttackIndex)
     {
         if (role == null ||
-            !_currentGameState.Players.TryGetValue(playerId, out var state))
+            !_currentGameState.Players.TryGetValue(playerId, out var state) ||
+            state.FireballPhase != FireballPhase.Idle)
             return;
         
         if (state.AttackIndex > 0 && state.ElapsedAttackFrames == 0)
@@ -469,6 +724,29 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
             animator.CrossFadeInFixedTime("Base Layer.Idle", 0.05f, 0);
         }
     }
+    //火球动画
+    private void ApplyFireballAnimation(int playerId, GameObject role, FireballPhase previousPhase)
+    {
+        if (role == null ||
+            !_currentGameState.Players.TryGetValue(playerId, out var state) ||
+            state.FireballPhase == previousPhase)
+        {
+            return;
+        }
+
+        string animationName = state.FireballPhase switch
+        {
+            FireballPhase.Start => "Base Layer.Fireball_Start",
+            FireballPhase.Charge => "Base Layer.Fireball_ChargeLoop",
+            FireballPhase.Release => "Base Layer.Fireball_Release",
+            FireballPhase.Idle when state.AttackIndex == 0 && state.DodgeFramesLeft == 0 => "Base Layer.Idle",
+            _ => null
+        };
+
+        if (animationName != null)
+            role.GetComponent<BattleCharacter>().Animator.CrossFadeInFixedTime(animationName, 0.05f, 0);
+    }
+    #endregion
     #endregion
     
     #region 网络层

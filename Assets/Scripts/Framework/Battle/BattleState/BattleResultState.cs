@@ -2,8 +2,9 @@
 
 public class BattleResultState : BattleState
 {
+    //战斗结果
     private readonly BattleOutcome _reportedOutcome;
-
+    
     public BattleResultState(BattleMgr battle, BattleOutcome outcome) : base(battle)
     {
         _reportedOutcome = outcome;
@@ -26,6 +27,7 @@ public class BattleResultState : BattleState
             });
     }
 
+    #region 战斗结算
     private void SubmitSettlement(BattleResultPopup popup)
     {
         popup.SetResult("结算中…", null);
@@ -94,7 +96,8 @@ public class BattleResultState : BattleState
                     popup.SetReturnInteractable(true);
             });
     }
-
+    #endregion
+    
     public override void Exit()
     {
         UIMgr.Instance.HidePanel<BattleResultPopup>();

@@ -169,4 +169,41 @@ public class BattleCollision
         return gapX * gapX + gapY * gapY + gapZ * gapZ <= radius * radius;
     }
     #endregion
+
+    #region 火球碰撞检测
+    public bool IsFireballHit(FireballState fireball, Vector2Int step, PlayerState target, int fireballRadiusUnits)
+    {
+        long radius = HurtRadius + (long)fireballRadiusUnits;
+        long height = (long)fireball.PositionYUnits - target.PositionYUnits - HurtCenterHeight;
+        long gapY = Math.Max(0L, Math.Abs(height) - HurtHalfSegment);
+        if (gapY > radius)
+            return false;
+
+        long dx = (long)target.PositionXUnits - fireball.PositionXUnits;
+        long dz = (long)target.PositionZUnits - fireball.PositionZUnits;
+        long stepX = step.x;
+        long stepZ = step.y;
+        if (dx < Math.Min(0L, stepX) - radius || dx > Math.Max(0L, stepX) + radius ||
+            dz < Math.Min(0L, stepZ) - radius || dz > Math.Max(0L, stepZ) + radius)
+        {
+            return false;
+        }
+
+        long horizontalRadiusSquared = radius * radius - gapY * gapY;
+        long projection = dx * stepX + dz * stepZ;
+        if (projection <= 0)
+            return dx * dx + dz * dz <= horizontalRadiusSquared;
+
+        long stepSquared = stepX * stepX + stepZ * stepZ;
+        if (projection >= stepSquared)
+        {
+            long endDx = dx - stepX;
+            long endDz = dz - stepZ;
+            return endDx * endDx + endDz * endDz <= horizontalRadiusSquared;
+        }
+        
+        long cross = dx * stepZ - dz * stepX;
+        return cross * cross <= horizontalRadiusSquared * stepSquared;
+    }
+    #endregion
 }

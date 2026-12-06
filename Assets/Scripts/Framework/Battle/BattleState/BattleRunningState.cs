@@ -1,49 +1,52 @@
-﻿using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 using GameVs.Battle.Protocol;
 
 public class BattleRunningState : BattleState
 {
+    public BattleRunningState(BattleMgr battle) : base(battle) { }
+    
+    #region 配置
     private const int HostPlayerId = 1;
     private const int GuestPlayerId = 2;
     
-    private BattleHealth _localHealth;
-    private BattleHealth _opponentHealth;
-    
-    private const float InputFrameInterval = 0.05f;
-    
-    private readonly List<FireballProjectile> _fireballs = new();
-    
-    public BattleRunningState(BattleMgr battle) : base(battle) { }
+    private BattleCharacter _localCharacter;
+    private BattleCharacter _opponentCharacter;
     
     private PlayerInputController _inputController;
+    #endregion
+    
+    /// <summary>
+    /// 开启输入采集和帧处理
+    /// </summary>
     public override void Enter()
     {
-        _localHealth = battle.LocalCharacter.GetComponent<BattleHealth>();
-        _opponentHealth = battle.OpponentCharacter.GetComponent<BattleHealth>();
+        _localCharacter = battle.LocalCharacter.GetComponent<BattleCharacter>();
+        _opponentCharacter = battle.OpponentCharacter.GetComponent<BattleCharacter>();
         
         var lockStep = LockStepMgr.Instance;
         lockStep.localPlayerId = battle.IsRoomHost ? HostPlayerId : GuestPlayerId;
         lockStep.StartBattle(battle.BattleId);
         
-        var host = battle.IsRoomHost ? battle.LocalCharacter : battle.OpponentCharacter;
-        var guest = battle.IsRoomHost ? battle.OpponentCharacter : battle.LocalCharacter;
+        var host = battle.IsRoomHost ? _localCharacter : _opponentCharacter;
+        var guest = battle.IsRoomHost ? _opponentCharacter : _localCharacter;
         
         lockStep.RegisterPlayer(HostPlayerId, CreateInitialPlayerState(host));
         lockStep.RegisterPlayer(GuestPlayerId, CreateInitialPlayerState(guest));
         
-        var character = battle.LocalCharacter.GetComponent<BattleCharacter>();
+        if (!_localCharacter.TryGetComponent(out _inputController))
+            _inputController = _localCharacter.gameObject.AddComponent<PlayerInputController>();
         
-        if (!character.TryGetComponent(out _inputController))
-            _inputController = character.gameObject.AddComponent<PlayerInputController>();
-        
-        _inputController.StartCollecting(character, Camera.main.transform);
+        _inputController.StartCollecting(_localCharacter, Camera.main.transform);
     }
     
+    /// <summary>
+    /// 根据血量判断胜负
+    /// </summary>
+    /// <param name="deltaTime"></param>
     public override void Tick(float deltaTime)
     {
-        bool localDefeated = _localHealth.CurrentHp <= 0;
-        bool opponentDefeated = _opponentHealth.CurrentHp <= 0;
+        bool localDefeated = _localCharacter.CurrentHp <= 0;
+        bool opponentDefeated = _opponentCharacter.CurrentHp <= 0;
         
         if (localDefeated || opponentDefeated)
         {
@@ -57,6 +60,9 @@ public class BattleRunningState : BattleState
         }
     }
     
+    /// <summary>
+    /// 关闭输入采集和帧处理
+    /// </summary>
     public override void Exit()
     {
         if (_inputController != null)
@@ -64,43 +70,28 @@ public class BattleRunningState : BattleState
         LockStepMgr.Instance.StopBattle();
     }
     
-    private static PlayerState CreateInitialPlayerState(GameObject role)
+    /// <summary>
+    /// 初始化玩家状态
+    /// </summary>
+    /// <param name="character">玩家</param>
+    /// <returns></returns>
+    private static PlayerState CreateInitialPlayerState(BattleCharacter character)
     {
-        Vector3 position = role.transform.position;
+        Vector3 position = character.transform.position;
         Vector3 forward = Vector3.ProjectOnPlane(
-            -role.transform.forward, Vector3.up).normalized;
+            -character.transform.forward, Vector3.up).normalized;
         
-        var health = role.GetComponent<BattleHealth>();
         var state = new PlayerState
         {
-            Hp = health.CurrentHp,
+            Hp = character.CurrentHp,
             PositionXUnits = checked((int)FixedPoint.ToUnits(position.x)),
             PositionYUnits = checked((int)FixedPoint.ToUnits(position.y)),
             PositionZUnits = checked((int)FixedPoint.ToUnits(position.z)),
             ForwardXUnits = checked((int)FixedPoint.ToUnits(forward.x)),
             ForwardZUnits = checked((int)FixedPoint.ToUnits(forward.z))
         };
-        health.BindState(state);
+        character.BindState(state);
         return state;
     }
     
-    private void TriggerDodge(BattleCharacter character, int moveX, int moveZ)
-    {
-        Transform root = character.transform;
-        Vector3 worldMove = new Vector3(moveX, 0f, moveZ) / 127f;
-        
-        character.MoveInput = new Vector2(
-            Vector3.Dot(worldMove, -root.right),
-            Vector3.Dot(worldMove, -root.forward));
-        
-        character.Dodge();
-    }
-    
-    public void RegisterFireball(FireballProjectile fireball)
-    {
-        _fireballs.RemoveAll(item => item == null);
-        _fireballs.Add(fireball);
-        
-        Debug.Log($"登记火球，场上火球数：{_fireballs.Count}");
-    }
 }

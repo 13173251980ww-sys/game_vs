@@ -40,7 +40,7 @@ namespace GameVs.Battle.Protocol {
             "bmRleBgCIAEoDRI1CgZpbnB1dHMYAyADKAsyJS5nYW1lX3ZzLmJhdHRsZS5G",
             "cmFtZURhdGEuSW5wdXRzRW50cnkaSgoLSW5wdXRzRW50cnkSCwoDa2V5GAEg",
             "ASgFEioKBXZhbHVlGAIgASgLMhsuZ2FtZV92cy5iYXR0bGUuUGxheWVySW5w",
-            "dXQ6AjgBIo0DCgtQbGF5ZXJTdGF0ZRIKCgJocBgBIAEoBRIYChBwb3NpdGlv",
+            "dXQ6AjgBIsAECgtQbGF5ZXJTdGF0ZRIKCgJocBgBIAEoBRIYChBwb3NpdGlv",
             "bl94X3VuaXRzGAIgASgREhgKEHBvc2l0aW9uX3lfdW5pdHMYAyABKBESGAoQ",
             "cG9zaXRpb25fel91bml0cxgEIAEoERIXCg9mb3J3YXJkX3hfdW5pdHMYBSAB",
             "KBESFwoPZm9yd2FyZF96X3VuaXRzGAYgASgREg0KBXNwZWVkGAcgASgFEg4K",
@@ -49,29 +49,43 @@ namespace GameVs.Battle.Protocol {
             "IAEoDRI3Cg9kb2RnZV9kaXJlY3Rpb24YDSABKA4yHi5nYW1lX3ZzLmJhdHRs",
             "ZS5Eb2RnZURpcmVjdGlvbhIUCgxhdHRhY2tfaW5kZXgYDiABKAUSHQoVZWxh",
             "cHNlZF9hdHRhY2tfZnJhbWVzGA8gASgFEhQKDGF0dGFja19xdWV1ZRgQIAMo",
-            "BSK5AQoJR2FtZVN0YXRlEhEKCWJhdHRsZV9pZBgBIAEoCRITCgtmcmFtZV9p",
-            "bmRleBgCIAEoDRI3CgdwbGF5ZXJzGAMgAygLMiYuZ2FtZV92cy5iYXR0bGUu",
-            "R2FtZVN0YXRlLlBsYXllcnNFbnRyeRpLCgxQbGF5ZXJzRW50cnkSCwoDa2V5",
-            "GAEgASgFEioKBXZhbHVlGAIgASgLMhsuZ2FtZV92cy5iYXR0bGUuUGxheWVy",
-            "U3RhdGU6AjgBIoABChNCYXR0bGVTZXJ2ZXJNZXNzYWdlEiwKBXN0YXJ0GAEg",
-            "ASgLMhsuZ2FtZV92cy5iYXR0bGUuQmF0dGxlU3RhcnRIABIqCgVmcmFtZRgD",
-            "IAEoCzIZLmdhbWVfdnMuYmF0dGxlLkZyYW1lRGF0YUgAQgkKB3BheWxvYWRK",
-            "BAgCEAMqoQEKDkRvZGdlRGlyZWN0aW9uEh8KG0RPREdFX0RJUkVDVElPTl9V",
-            "TlNQRUNJRklFRBAAEhsKF0RPREdFX0RJUkVDVElPTl9GT1JXQVJEEAESHAoY",
-            "RE9ER0VfRElSRUNUSU9OX0JBQ0tXQVJEEAISGAoURE9ER0VfRElSRUNUSU9O",
-            "X0xFRlQQAxIZChVET0RHRV9ESVJFQ1RJT05fUklHSFQQBEIZqgIWR2FtZVZz",
-            "LkJhdHRsZS5Qcm90b2NvbGIGcHJvdG8z"));
+            "BRI1Cg5maXJlYmFsbF9waGFzZRgRIAEoDjIdLmdhbWVfdnMuYmF0dGxlLkZp",
+            "cmViYWxsUGhhc2USHQoVZmlyZWJhbGxfcGhhc2VfZnJhbWVzGBIgASgNEh4K",
+            "FmZpcmViYWxsX2NoYXJnZV9mcmFtZXMYEyABKA0SIgoaZmlyZWJhbGxfcmVs",
+            "ZWFzZV9yZXF1ZXN0ZWQYFCABKAgSFwoPZmlyZWJhbGxfZGFtYWdlGBUgASgF",
+            "IuUBCg1GaXJlYmFsbFN0YXRlEhcKD293bmVyX3BsYXllcl9pZBgBIAEoBRIU",
+            "CgxsYXVuY2hfZnJhbWUYAiABKA0SGAoQcG9zaXRpb25feF91bml0cxgDIAEo",
+            "ERIYChBwb3NpdGlvbl95X3VuaXRzGAQgASgREhgKEHBvc2l0aW9uX3pfdW5p",
+            "dHMYBSABKBESFwoPZm9yd2FyZF94X3VuaXRzGAYgASgREhcKD2ZvcndhcmRf",
+            "el91bml0cxgHIAEoERIOCgZkYW1hZ2UYCCABKAUSFQoNY2hhcmdlX2ZyYW1l",
+            "cxgJIAEoDSLrAQoJR2FtZVN0YXRlEhEKCWJhdHRsZV9pZBgBIAEoCRITCgtm",
+            "cmFtZV9pbmRleBgCIAEoDRI3CgdwbGF5ZXJzGAMgAygLMiYuZ2FtZV92cy5i",
+            "YXR0bGUuR2FtZVN0YXRlLlBsYXllcnNFbnRyeRIwCglmaXJlYmFsbHMYBCAD",
+            "KAsyHS5nYW1lX3ZzLmJhdHRsZS5GaXJlYmFsbFN0YXRlGksKDFBsYXllcnNF",
+            "bnRyeRILCgNrZXkYASABKAUSKgoFdmFsdWUYAiABKAsyGy5nYW1lX3ZzLmJh",
+            "dHRsZS5QbGF5ZXJTdGF0ZToCOAEigAEKE0JhdHRsZVNlcnZlck1lc3NhZ2US",
+            "LAoFc3RhcnQYASABKAsyGy5nYW1lX3ZzLmJhdHRsZS5CYXR0bGVTdGFydEgA",
+            "EioKBWZyYW1lGAMgASgLMhkuZ2FtZV92cy5iYXR0bGUuRnJhbWVEYXRhSABC",
+            "CQoHcGF5bG9hZEoECAIQAyqhAQoORG9kZ2VEaXJlY3Rpb24SHwobRE9ER0Vf",
+            "RElSRUNUSU9OX1VOU1BFQ0lGSUVEEAASGwoXRE9ER0VfRElSRUNUSU9OX0ZP",
+            "UldBUkQQARIcChhET0RHRV9ESVJFQ1RJT05fQkFDS1dBUkQQAhIYChRET0RH",
+            "RV9ESVJFQ1RJT05fTEVGVBADEhkKFURPREdFX0RJUkVDVElPTl9SSUdIVBAE",
+            "KnkKDUZpcmViYWxsUGhhc2USFwoTRklSRUJBTExfUEhBU0VfSURMRRAAEhgK",
+            "FEZJUkVCQUxMX1BIQVNFX1NUQVJUEAESGQoVRklSRUJBTExfUEhBU0VfQ0hB",
+            "UkdFEAISGgoWRklSRUJBTExfUEhBU0VfUkVMRUFTRRADQhmqAhZHYW1lVnMu",
+            "QmF0dGxlLlByb3RvY29sYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
-          new pbr::GeneratedClrTypeInfo(new[] {typeof(global::GameVs.Battle.Protocol.DodgeDirection), }, null, new pbr::GeneratedClrTypeInfo[] {
+          new pbr::GeneratedClrTypeInfo(new[] {typeof(global::GameVs.Battle.Protocol.DodgeDirection), typeof(global::GameVs.Battle.Protocol.FireballPhase), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.BattleJoin), global::GameVs.Battle.Protocol.BattleJoin.Parser, new[]{ "BattleId", "IsRoomHost" }, new[]{ "IsRoomHost" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.BattleReady), global::GameVs.Battle.Protocol.BattleReady.Parser, new[]{ "BattleId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.BattleStart), global::GameVs.Battle.Protocol.BattleStart.Parser, new[]{ "BattleId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.PlayerInput), global::GameVs.Battle.Protocol.PlayerInput.Parser, new[]{ "FrameIndex", "MoveX", "MoveZ", "DodgePressed", "AttackPressed", "FireballPressed", "FireballReleased", "PlayerId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.BattleClientMessage), global::GameVs.Battle.Protocol.BattleClientMessage.Parser, new[]{ "Join", "Ready", "Input" }, new[]{ "Payload" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.FrameData), global::GameVs.Battle.Protocol.FrameData.Parser, new[]{ "BattleId", "FrameIndex", "Inputs" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
-            new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.PlayerState), global::GameVs.Battle.Protocol.PlayerState.Parser, new[]{ "Hp", "PositionXUnits", "PositionYUnits", "PositionZUnits", "ForwardXUnits", "ForwardZUnits", "Speed", "MoveX", "MoveZ", "ForwardX", "ForwardZ", "DodgeFramesLeft", "DodgeDirection", "AttackIndex", "ElapsedAttackFrames", "AttackQueue" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.GameState), global::GameVs.Battle.Protocol.GameState.Parser, new[]{ "BattleId", "FrameIndex", "Players" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
+            new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.PlayerState), global::GameVs.Battle.Protocol.PlayerState.Parser, new[]{ "Hp", "PositionXUnits", "PositionYUnits", "PositionZUnits", "ForwardXUnits", "ForwardZUnits", "Speed", "MoveX", "MoveZ", "ForwardX", "ForwardZ", "DodgeFramesLeft", "DodgeDirection", "AttackIndex", "ElapsedAttackFrames", "AttackQueue", "FireballPhase", "FireballPhaseFrames", "FireballChargeFrames", "FireballReleaseRequested", "FireballDamage" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.FireballState), global::GameVs.Battle.Protocol.FireballState.Parser, new[]{ "OwnerPlayerId", "LaunchFrame", "PositionXUnits", "PositionYUnits", "PositionZUnits", "ForwardXUnits", "ForwardZUnits", "Damage", "ChargeFrames" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.GameState), global::GameVs.Battle.Protocol.GameState.Parser, new[]{ "BattleId", "FrameIndex", "Players", "Fireballs" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
             new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.BattleServerMessage), global::GameVs.Battle.Protocol.BattleServerMessage.Parser, new[]{ "Start", "Frame" }, new[]{ "Payload" }, null, null, null)
           }));
     }
@@ -85,6 +99,13 @@ namespace GameVs.Battle.Protocol {
     [pbr::OriginalName("DODGE_DIRECTION_BACKWARD")] Backward = 2,
     [pbr::OriginalName("DODGE_DIRECTION_LEFT")] Left = 3,
     [pbr::OriginalName("DODGE_DIRECTION_RIGHT")] Right = 4,
+  }
+
+  public enum FireballPhase {
+    [pbr::OriginalName("FIREBALL_PHASE_IDLE")] Idle = 0,
+    [pbr::OriginalName("FIREBALL_PHASE_START")] Start = 1,
+    [pbr::OriginalName("FIREBALL_PHASE_CHARGE")] Charge = 2,
+    [pbr::OriginalName("FIREBALL_PHASE_RELEASE")] Release = 3,
   }
 
   #endregion
@@ -1854,6 +1875,11 @@ namespace GameVs.Battle.Protocol {
       attackIndex_ = other.attackIndex_;
       elapsedAttackFrames_ = other.elapsedAttackFrames_;
       attackQueue_ = other.attackQueue_.Clone();
+      fireballPhase_ = other.fireballPhase_;
+      fireballPhaseFrames_ = other.fireballPhaseFrames_;
+      fireballChargeFrames_ = other.fireballChargeFrames_;
+      fireballReleaseRequested_ = other.fireballReleaseRequested_;
+      fireballDamage_ = other.fireballDamage_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -2054,6 +2080,66 @@ namespace GameVs.Battle.Protocol {
       get { return attackQueue_; }
     }
 
+    /// <summary>Field number for the "fireball_phase" field.</summary>
+    public const int FireballPhaseFieldNumber = 17;
+    private global::GameVs.Battle.Protocol.FireballPhase fireballPhase_ = global::GameVs.Battle.Protocol.FireballPhase.Idle;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::GameVs.Battle.Protocol.FireballPhase FireballPhase {
+      get { return fireballPhase_; }
+      set {
+        fireballPhase_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "fireball_phase_frames" field.</summary>
+    public const int FireballPhaseFramesFieldNumber = 18;
+    private uint fireballPhaseFrames_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint FireballPhaseFrames {
+      get { return fireballPhaseFrames_; }
+      set {
+        fireballPhaseFrames_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "fireball_charge_frames" field.</summary>
+    public const int FireballChargeFramesFieldNumber = 19;
+    private uint fireballChargeFrames_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint FireballChargeFrames {
+      get { return fireballChargeFrames_; }
+      set {
+        fireballChargeFrames_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "fireball_release_requested" field.</summary>
+    public const int FireballReleaseRequestedFieldNumber = 20;
+    private bool fireballReleaseRequested_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool FireballReleaseRequested {
+      get { return fireballReleaseRequested_; }
+      set {
+        fireballReleaseRequested_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "fireball_damage" field.</summary>
+    public const int FireballDamageFieldNumber = 21;
+    private int fireballDamage_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int FireballDamage {
+      get { return fireballDamage_; }
+      set {
+        fireballDamage_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -2085,6 +2171,11 @@ namespace GameVs.Battle.Protocol {
       if (AttackIndex != other.AttackIndex) return false;
       if (ElapsedAttackFrames != other.ElapsedAttackFrames) return false;
       if(!attackQueue_.Equals(other.attackQueue_)) return false;
+      if (FireballPhase != other.FireballPhase) return false;
+      if (FireballPhaseFrames != other.FireballPhaseFrames) return false;
+      if (FireballChargeFrames != other.FireballChargeFrames) return false;
+      if (FireballReleaseRequested != other.FireballReleaseRequested) return false;
+      if (FireballDamage != other.FireballDamage) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -2108,6 +2199,11 @@ namespace GameVs.Battle.Protocol {
       if (AttackIndex != 0) hash ^= AttackIndex.GetHashCode();
       if (ElapsedAttackFrames != 0) hash ^= ElapsedAttackFrames.GetHashCode();
       hash ^= attackQueue_.GetHashCode();
+      if (FireballPhase != global::GameVs.Battle.Protocol.FireballPhase.Idle) hash ^= FireballPhase.GetHashCode();
+      if (FireballPhaseFrames != 0) hash ^= FireballPhaseFrames.GetHashCode();
+      if (FireballChargeFrames != 0) hash ^= FireballChargeFrames.GetHashCode();
+      if (FireballReleaseRequested != false) hash ^= FireballReleaseRequested.GetHashCode();
+      if (FireballDamage != 0) hash ^= FireballDamage.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -2187,6 +2283,26 @@ namespace GameVs.Battle.Protocol {
         output.WriteInt32(ElapsedAttackFrames);
       }
       attackQueue_.WriteTo(output, _repeated_attackQueue_codec);
+      if (FireballPhase != global::GameVs.Battle.Protocol.FireballPhase.Idle) {
+        output.WriteRawTag(136, 1);
+        output.WriteEnum((int) FireballPhase);
+      }
+      if (FireballPhaseFrames != 0) {
+        output.WriteRawTag(144, 1);
+        output.WriteUInt32(FireballPhaseFrames);
+      }
+      if (FireballChargeFrames != 0) {
+        output.WriteRawTag(152, 1);
+        output.WriteUInt32(FireballChargeFrames);
+      }
+      if (FireballReleaseRequested != false) {
+        output.WriteRawTag(160, 1);
+        output.WriteBool(FireballReleaseRequested);
+      }
+      if (FireballDamage != 0) {
+        output.WriteRawTag(168, 1);
+        output.WriteInt32(FireballDamage);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -2258,6 +2374,26 @@ namespace GameVs.Battle.Protocol {
         output.WriteInt32(ElapsedAttackFrames);
       }
       attackQueue_.WriteTo(ref output, _repeated_attackQueue_codec);
+      if (FireballPhase != global::GameVs.Battle.Protocol.FireballPhase.Idle) {
+        output.WriteRawTag(136, 1);
+        output.WriteEnum((int) FireballPhase);
+      }
+      if (FireballPhaseFrames != 0) {
+        output.WriteRawTag(144, 1);
+        output.WriteUInt32(FireballPhaseFrames);
+      }
+      if (FireballChargeFrames != 0) {
+        output.WriteRawTag(152, 1);
+        output.WriteUInt32(FireballChargeFrames);
+      }
+      if (FireballReleaseRequested != false) {
+        output.WriteRawTag(160, 1);
+        output.WriteBool(FireballReleaseRequested);
+      }
+      if (FireballDamage != 0) {
+        output.WriteRawTag(168, 1);
+        output.WriteInt32(FireballDamage);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -2314,6 +2450,21 @@ namespace GameVs.Battle.Protocol {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(ElapsedAttackFrames);
       }
       size += attackQueue_.CalculateSize(_repeated_attackQueue_codec);
+      if (FireballPhase != global::GameVs.Battle.Protocol.FireballPhase.Idle) {
+        size += 2 + pb::CodedOutputStream.ComputeEnumSize((int) FireballPhase);
+      }
+      if (FireballPhaseFrames != 0) {
+        size += 2 + pb::CodedOutputStream.ComputeUInt32Size(FireballPhaseFrames);
+      }
+      if (FireballChargeFrames != 0) {
+        size += 2 + pb::CodedOutputStream.ComputeUInt32Size(FireballChargeFrames);
+      }
+      if (FireballReleaseRequested != false) {
+        size += 2 + 1;
+      }
+      if (FireballDamage != 0) {
+        size += 2 + pb::CodedOutputStream.ComputeInt32Size(FireballDamage);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -2372,6 +2523,21 @@ namespace GameVs.Battle.Protocol {
         ElapsedAttackFrames = other.ElapsedAttackFrames;
       }
       attackQueue_.Add(other.attackQueue_);
+      if (other.FireballPhase != global::GameVs.Battle.Protocol.FireballPhase.Idle) {
+        FireballPhase = other.FireballPhase;
+      }
+      if (other.FireballPhaseFrames != 0) {
+        FireballPhaseFrames = other.FireballPhaseFrames;
+      }
+      if (other.FireballChargeFrames != 0) {
+        FireballChargeFrames = other.FireballChargeFrames;
+      }
+      if (other.FireballReleaseRequested != false) {
+        FireballReleaseRequested = other.FireballReleaseRequested;
+      }
+      if (other.FireballDamage != 0) {
+        FireballDamage = other.FireballDamage;
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -2454,6 +2620,26 @@ namespace GameVs.Battle.Protocol {
           case 130:
           case 128: {
             attackQueue_.AddEntriesFrom(input, _repeated_attackQueue_codec);
+            break;
+          }
+          case 136: {
+            FireballPhase = (global::GameVs.Battle.Protocol.FireballPhase) input.ReadEnum();
+            break;
+          }
+          case 144: {
+            FireballPhaseFrames = input.ReadUInt32();
+            break;
+          }
+          case 152: {
+            FireballChargeFrames = input.ReadUInt32();
+            break;
+          }
+          case 160: {
+            FireballReleaseRequested = input.ReadBool();
+            break;
+          }
+          case 168: {
+            FireballDamage = input.ReadInt32();
             break;
           }
         }
@@ -2540,6 +2726,520 @@ namespace GameVs.Battle.Protocol {
             attackQueue_.AddEntriesFrom(ref input, _repeated_attackQueue_codec);
             break;
           }
+          case 136: {
+            FireballPhase = (global::GameVs.Battle.Protocol.FireballPhase) input.ReadEnum();
+            break;
+          }
+          case 144: {
+            FireballPhaseFrames = input.ReadUInt32();
+            break;
+          }
+          case 152: {
+            FireballChargeFrames = input.ReadUInt32();
+            break;
+          }
+          case 160: {
+            FireballReleaseRequested = input.ReadBool();
+            break;
+          }
+          case 168: {
+            FireballDamage = input.ReadInt32();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class FireballState : pb::IMessage<FireballState>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<FireballState> _parser = new pb::MessageParser<FireballState>(() => new FireballState());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<FireballState> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::GameVs.Battle.Protocol.BattleProbeReflection.Descriptor.MessageTypes[7]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public FireballState() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public FireballState(FireballState other) : this() {
+      ownerPlayerId_ = other.ownerPlayerId_;
+      launchFrame_ = other.launchFrame_;
+      positionXUnits_ = other.positionXUnits_;
+      positionYUnits_ = other.positionYUnits_;
+      positionZUnits_ = other.positionZUnits_;
+      forwardXUnits_ = other.forwardXUnits_;
+      forwardZUnits_ = other.forwardZUnits_;
+      damage_ = other.damage_;
+      chargeFrames_ = other.chargeFrames_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public FireballState Clone() {
+      return new FireballState(this);
+    }
+
+    /// <summary>Field number for the "owner_player_id" field.</summary>
+    public const int OwnerPlayerIdFieldNumber = 1;
+    private int ownerPlayerId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int OwnerPlayerId {
+      get { return ownerPlayerId_; }
+      set {
+        ownerPlayerId_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "launch_frame" field.</summary>
+    public const int LaunchFrameFieldNumber = 2;
+    private uint launchFrame_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint LaunchFrame {
+      get { return launchFrame_; }
+      set {
+        launchFrame_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "position_x_units" field.</summary>
+    public const int PositionXUnitsFieldNumber = 3;
+    private int positionXUnits_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int PositionXUnits {
+      get { return positionXUnits_; }
+      set {
+        positionXUnits_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "position_y_units" field.</summary>
+    public const int PositionYUnitsFieldNumber = 4;
+    private int positionYUnits_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int PositionYUnits {
+      get { return positionYUnits_; }
+      set {
+        positionYUnits_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "position_z_units" field.</summary>
+    public const int PositionZUnitsFieldNumber = 5;
+    private int positionZUnits_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int PositionZUnits {
+      get { return positionZUnits_; }
+      set {
+        positionZUnits_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "forward_x_units" field.</summary>
+    public const int ForwardXUnitsFieldNumber = 6;
+    private int forwardXUnits_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int ForwardXUnits {
+      get { return forwardXUnits_; }
+      set {
+        forwardXUnits_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "forward_z_units" field.</summary>
+    public const int ForwardZUnitsFieldNumber = 7;
+    private int forwardZUnits_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int ForwardZUnits {
+      get { return forwardZUnits_; }
+      set {
+        forwardZUnits_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "damage" field.</summary>
+    public const int DamageFieldNumber = 8;
+    private int damage_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int Damage {
+      get { return damage_; }
+      set {
+        damage_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "charge_frames" field.</summary>
+    public const int ChargeFramesFieldNumber = 9;
+    private uint chargeFrames_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint ChargeFrames {
+      get { return chargeFrames_; }
+      set {
+        chargeFrames_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as FireballState);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(FireballState other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (OwnerPlayerId != other.OwnerPlayerId) return false;
+      if (LaunchFrame != other.LaunchFrame) return false;
+      if (PositionXUnits != other.PositionXUnits) return false;
+      if (PositionYUnits != other.PositionYUnits) return false;
+      if (PositionZUnits != other.PositionZUnits) return false;
+      if (ForwardXUnits != other.ForwardXUnits) return false;
+      if (ForwardZUnits != other.ForwardZUnits) return false;
+      if (Damage != other.Damage) return false;
+      if (ChargeFrames != other.ChargeFrames) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (OwnerPlayerId != 0) hash ^= OwnerPlayerId.GetHashCode();
+      if (LaunchFrame != 0) hash ^= LaunchFrame.GetHashCode();
+      if (PositionXUnits != 0) hash ^= PositionXUnits.GetHashCode();
+      if (PositionYUnits != 0) hash ^= PositionYUnits.GetHashCode();
+      if (PositionZUnits != 0) hash ^= PositionZUnits.GetHashCode();
+      if (ForwardXUnits != 0) hash ^= ForwardXUnits.GetHashCode();
+      if (ForwardZUnits != 0) hash ^= ForwardZUnits.GetHashCode();
+      if (Damage != 0) hash ^= Damage.GetHashCode();
+      if (ChargeFrames != 0) hash ^= ChargeFrames.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (OwnerPlayerId != 0) {
+        output.WriteRawTag(8);
+        output.WriteInt32(OwnerPlayerId);
+      }
+      if (LaunchFrame != 0) {
+        output.WriteRawTag(16);
+        output.WriteUInt32(LaunchFrame);
+      }
+      if (PositionXUnits != 0) {
+        output.WriteRawTag(24);
+        output.WriteSInt32(PositionXUnits);
+      }
+      if (PositionYUnits != 0) {
+        output.WriteRawTag(32);
+        output.WriteSInt32(PositionYUnits);
+      }
+      if (PositionZUnits != 0) {
+        output.WriteRawTag(40);
+        output.WriteSInt32(PositionZUnits);
+      }
+      if (ForwardXUnits != 0) {
+        output.WriteRawTag(48);
+        output.WriteSInt32(ForwardXUnits);
+      }
+      if (ForwardZUnits != 0) {
+        output.WriteRawTag(56);
+        output.WriteSInt32(ForwardZUnits);
+      }
+      if (Damage != 0) {
+        output.WriteRawTag(64);
+        output.WriteInt32(Damage);
+      }
+      if (ChargeFrames != 0) {
+        output.WriteRawTag(72);
+        output.WriteUInt32(ChargeFrames);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (OwnerPlayerId != 0) {
+        output.WriteRawTag(8);
+        output.WriteInt32(OwnerPlayerId);
+      }
+      if (LaunchFrame != 0) {
+        output.WriteRawTag(16);
+        output.WriteUInt32(LaunchFrame);
+      }
+      if (PositionXUnits != 0) {
+        output.WriteRawTag(24);
+        output.WriteSInt32(PositionXUnits);
+      }
+      if (PositionYUnits != 0) {
+        output.WriteRawTag(32);
+        output.WriteSInt32(PositionYUnits);
+      }
+      if (PositionZUnits != 0) {
+        output.WriteRawTag(40);
+        output.WriteSInt32(PositionZUnits);
+      }
+      if (ForwardXUnits != 0) {
+        output.WriteRawTag(48);
+        output.WriteSInt32(ForwardXUnits);
+      }
+      if (ForwardZUnits != 0) {
+        output.WriteRawTag(56);
+        output.WriteSInt32(ForwardZUnits);
+      }
+      if (Damage != 0) {
+        output.WriteRawTag(64);
+        output.WriteInt32(Damage);
+      }
+      if (ChargeFrames != 0) {
+        output.WriteRawTag(72);
+        output.WriteUInt32(ChargeFrames);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (OwnerPlayerId != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(OwnerPlayerId);
+      }
+      if (LaunchFrame != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(LaunchFrame);
+      }
+      if (PositionXUnits != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeSInt32Size(PositionXUnits);
+      }
+      if (PositionYUnits != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeSInt32Size(PositionYUnits);
+      }
+      if (PositionZUnits != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeSInt32Size(PositionZUnits);
+      }
+      if (ForwardXUnits != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeSInt32Size(ForwardXUnits);
+      }
+      if (ForwardZUnits != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeSInt32Size(ForwardZUnits);
+      }
+      if (Damage != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Damage);
+      }
+      if (ChargeFrames != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(ChargeFrames);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(FireballState other) {
+      if (other == null) {
+        return;
+      }
+      if (other.OwnerPlayerId != 0) {
+        OwnerPlayerId = other.OwnerPlayerId;
+      }
+      if (other.LaunchFrame != 0) {
+        LaunchFrame = other.LaunchFrame;
+      }
+      if (other.PositionXUnits != 0) {
+        PositionXUnits = other.PositionXUnits;
+      }
+      if (other.PositionYUnits != 0) {
+        PositionYUnits = other.PositionYUnits;
+      }
+      if (other.PositionZUnits != 0) {
+        PositionZUnits = other.PositionZUnits;
+      }
+      if (other.ForwardXUnits != 0) {
+        ForwardXUnits = other.ForwardXUnits;
+      }
+      if (other.ForwardZUnits != 0) {
+        ForwardZUnits = other.ForwardZUnits;
+      }
+      if (other.Damage != 0) {
+        Damage = other.Damage;
+      }
+      if (other.ChargeFrames != 0) {
+        ChargeFrames = other.ChargeFrames;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            OwnerPlayerId = input.ReadInt32();
+            break;
+          }
+          case 16: {
+            LaunchFrame = input.ReadUInt32();
+            break;
+          }
+          case 24: {
+            PositionXUnits = input.ReadSInt32();
+            break;
+          }
+          case 32: {
+            PositionYUnits = input.ReadSInt32();
+            break;
+          }
+          case 40: {
+            PositionZUnits = input.ReadSInt32();
+            break;
+          }
+          case 48: {
+            ForwardXUnits = input.ReadSInt32();
+            break;
+          }
+          case 56: {
+            ForwardZUnits = input.ReadSInt32();
+            break;
+          }
+          case 64: {
+            Damage = input.ReadInt32();
+            break;
+          }
+          case 72: {
+            ChargeFrames = input.ReadUInt32();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            OwnerPlayerId = input.ReadInt32();
+            break;
+          }
+          case 16: {
+            LaunchFrame = input.ReadUInt32();
+            break;
+          }
+          case 24: {
+            PositionXUnits = input.ReadSInt32();
+            break;
+          }
+          case 32: {
+            PositionYUnits = input.ReadSInt32();
+            break;
+          }
+          case 40: {
+            PositionZUnits = input.ReadSInt32();
+            break;
+          }
+          case 48: {
+            ForwardXUnits = input.ReadSInt32();
+            break;
+          }
+          case 56: {
+            ForwardZUnits = input.ReadSInt32();
+            break;
+          }
+          case 64: {
+            Damage = input.ReadInt32();
+            break;
+          }
+          case 72: {
+            ChargeFrames = input.ReadUInt32();
+            break;
+          }
         }
       }
     }
@@ -2562,7 +3262,7 @@ namespace GameVs.Battle.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::GameVs.Battle.Protocol.BattleProbeReflection.Descriptor.MessageTypes[7]; }
+      get { return global::GameVs.Battle.Protocol.BattleProbeReflection.Descriptor.MessageTypes[8]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2585,6 +3285,7 @@ namespace GameVs.Battle.Protocol {
       battleId_ = other.battleId_;
       frameIndex_ = other.frameIndex_;
       players_ = other.players_.Clone();
+      fireballs_ = other.fireballs_.Clone();
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -2629,6 +3330,17 @@ namespace GameVs.Battle.Protocol {
       get { return players_; }
     }
 
+    /// <summary>Field number for the "fireballs" field.</summary>
+    public const int FireballsFieldNumber = 4;
+    private static readonly pb::FieldCodec<global::GameVs.Battle.Protocol.FireballState> _repeated_fireballs_codec
+        = pb::FieldCodec.ForMessage(34, global::GameVs.Battle.Protocol.FireballState.Parser);
+    private readonly pbc::RepeatedField<global::GameVs.Battle.Protocol.FireballState> fireballs_ = new pbc::RepeatedField<global::GameVs.Battle.Protocol.FireballState>();
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<global::GameVs.Battle.Protocol.FireballState> Fireballs {
+      get { return fireballs_; }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -2647,6 +3359,7 @@ namespace GameVs.Battle.Protocol {
       if (BattleId != other.BattleId) return false;
       if (FrameIndex != other.FrameIndex) return false;
       if (!Players.Equals(other.Players)) return false;
+      if(!fireballs_.Equals(other.fireballs_)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -2657,6 +3370,7 @@ namespace GameVs.Battle.Protocol {
       if (BattleId.Length != 0) hash ^= BattleId.GetHashCode();
       if (FrameIndex != 0) hash ^= FrameIndex.GetHashCode();
       hash ^= Players.GetHashCode();
+      hash ^= fireballs_.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -2684,6 +3398,7 @@ namespace GameVs.Battle.Protocol {
         output.WriteUInt32(FrameIndex);
       }
       players_.WriteTo(output, _map_players_codec);
+      fireballs_.WriteTo(output, _repeated_fireballs_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -2703,6 +3418,7 @@ namespace GameVs.Battle.Protocol {
         output.WriteUInt32(FrameIndex);
       }
       players_.WriteTo(ref output, _map_players_codec);
+      fireballs_.WriteTo(ref output, _repeated_fireballs_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -2720,6 +3436,7 @@ namespace GameVs.Battle.Protocol {
         size += 1 + pb::CodedOutputStream.ComputeUInt32Size(FrameIndex);
       }
       size += players_.CalculateSize(_map_players_codec);
+      size += fireballs_.CalculateSize(_repeated_fireballs_codec);
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -2739,6 +3456,7 @@ namespace GameVs.Battle.Protocol {
         FrameIndex = other.FrameIndex;
       }
       players_.MergeFrom(other.players_);
+      fireballs_.Add(other.fireballs_);
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -2768,6 +3486,10 @@ namespace GameVs.Battle.Protocol {
           }
           case 26: {
             players_.AddEntriesFrom(input, _map_players_codec);
+            break;
+          }
+          case 34: {
+            fireballs_.AddEntriesFrom(input, _repeated_fireballs_codec);
             break;
           }
         }
@@ -2801,6 +3523,10 @@ namespace GameVs.Battle.Protocol {
             players_.AddEntriesFrom(ref input, _map_players_codec);
             break;
           }
+          case 34: {
+            fireballs_.AddEntriesFrom(ref input, _repeated_fireballs_codec);
+            break;
+          }
         }
       }
     }
@@ -2823,7 +3549,7 @@ namespace GameVs.Battle.Protocol {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::GameVs.Battle.Protocol.BattleProbeReflection.Descriptor.MessageTypes[8]; }
+      get { return global::GameVs.Battle.Protocol.BattleProbeReflection.Descriptor.MessageTypes[9]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

@@ -5,12 +5,13 @@ public class BattleExitingState : BattleState
 {
     public BattleExitingState(BattleMgr battle) : base(battle) { }
 
+    /// <summary>
+    /// 返回主场景并初始化面板
+    /// </summary>
     public override void Enter()
     {
         int roomId = battle.RoomId;
         UIMgr.Instance.HidePanel<BattlePanel>();
-        UIMgr.Instance.HidePanel<RoomPanel>();
-        UIMgr.Instance.HidePanel<RoomDetailPanel>();
 
         SceneMgr.Instance.LoadSceneAsync("MainScene", () =>
         {
@@ -31,8 +32,8 @@ public class BattleExitingState : BattleState
                         E_UILayer.Middle,
                         panel =>
                         {
-                            battle.ChangeState(null);
                             panel.SetRoomInfo(response);
+                            battle.ChangeState(null);
                         });
                 },
                 _ => battle.ChangeState(null));
