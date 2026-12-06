@@ -1,119 +1,140 @@
-﻿
-using UnityEngine;
+﻿using UnityEngine;
 using System;
 using GameVs.Battle.Protocol;
+using static FixedPoint;
 
 public class BattleCollision
 {
     #region 移动碰撞检测
-    private const float WallClearance = 0.01f;
-    private const int ArenaCollisionMask = 1 << 0; 
-    
-    private readonly CharacterController _hostController;
-    private readonly CharacterController _guestController;
-    private readonly float _minPlayerDistance;
-    
+    private const int ArenaAxisLimit = 79_839;
+    private const int ArenaDiagonalLimit = 112_910;
+    private const int WallClearance = 100;
+    private const int SqrtTwoRoundedUp = 14_143;
+
+    private readonly int _hostRadius;
+    private readonly int _guestRadius;
+
     public BattleCollision(CharacterController hostController, CharacterController guestController)
     {
-        _hostController = hostController;
-        _guestController = guestController;
-        _minPlayerDistance = GetBodyRadius(hostController) + GetBodyRadius(guestController);
+        _hostRadius = GetBodyRadius(hostController);
+        _guestRadius = GetBodyRadius(guestController);
     }
-    
-    public (Vector2 Host, Vector2 Guest) ResolveMovement(
-        Vector2 hostStart, Vector3 hostDestination,
-        Vector2 guestStart, Vector3 guestDestination)
+
+    public (Vector2Int Host, Vector2Int Guest) ResolveMovement(
+        Vector2Int hostStart, Vector2Int hostDestination,
+        Vector2Int guestStart, Vector2Int guestDestination)
     {
-        //限制双方各自的穿墙位移
-        Vector2 hostEnd = ConstrainArenaMovement(_hostController, hostDestination.y, hostStart,
-            new Vector2(hostDestination.x, hostDestination.z));
-        Vector2 guestEnd = ConstrainArenaMovement(_guestController, guestDestination.y, guestStart,
-            new Vector2(guestDestination.x, guestDestination.z));
-        
-        //处理两名角色互相阻挡
+        Vector2Int hostOrigin = ConstrainArenaPosition(hostStart.x, hostStart.y, _hostRadius);
+        Vector2Int guestOrigin = ConstrainArenaPosition(guestStart.x, guestStart.y, _guestRadius);
+        Vector2Int hostEnd = ConstrainArenaPosition(hostDestination.x, hostDestination.y, _hostRadius);
+        Vector2Int guestEnd = ConstrainArenaPosition(guestDestination.x, guestDestination.y, _guestRadius);
+
         var (hostPosition, guestPosition) = ResolvePlayerContact(
-            hostStart, guestStart, hostEnd, guestEnd, _minPlayerDistance);
-        
-        //复查角色碰撞会不会把人挤到墙里
-        if (SweepArena(_hostController, hostDestination.y, hostEnd, hostPosition - hostEnd, out _) ||
-            SweepArena(_guestController, guestDestination.y, guestEnd, guestPosition - guestEnd, out _))
+            hostOrigin, guestOrigin, hostEnd, guestEnd, _hostRadius + _guestRadius);
+
+        // 双方原地停住，避免互挡修正把角色推过墙。
+        if (ConstrainArenaPosition(hostPosition.x, hostPosition.y, _hostRadius) != hostPosition ||
+            ConstrainArenaPosition(guestPosition.x, guestPosition.y, _guestRadius) != guestPosition)
         {
-            return (hostStart, guestStart);
+            return (hostOrigin, guestOrigin);
         }
 
         return (hostPosition, guestPosition);
     }
-    
-    private static Vector2 ConstrainArenaMovement(CharacterController controller, float height, Vector2 start, Vector2 end)
-    {
-        //计算计划位移
-        Vector2 movement = end - start;
-        
-        //如果没有撞墙，直接返回end
-        if (!SweepArena(controller, height, start, movement, out var wall))
-            return end;
-        
-        //如果撞了，计算停墙点
-        Vector2 direction = movement.normalized;
-        Vector2 stopped = start + direction * Mathf.Max(0f, wall.distance - WallClearance);
-        Vector2 remaining = direction * (movement.magnitude - wall.distance);
-        Vector2 normal = new Vector2(wall.normal.x, wall.normal.z).normalized;
-        Vector2 slide = remaining - normal * Vector2.Dot(remaining, normal);
-        if (SweepArena(controller, height, stopped, slide, out var nextWall))
-            slide = slide.normalized * Mathf.Max(0f, nextWall.distance - WallClearance);
 
-        return stopped + slide;
-    }
-    
-    private static bool SweepArena(CharacterController controller, float height, Vector2 start, Vector2 movement,
-        out RaycastHit hit)
+    private static Vector2Int ConstrainArenaPosition(long x, long z, int radius)
     {
-        hit = default;
-        float distance = movement.magnitude;
-        if (distance < 0.00001f)
-            return false;
-        
-        float radius = GetBodyRadius(controller);
-        Vector3 scale = controller.transform.lossyScale;
-        float halfSegment = Mathf.Max(0f, controller.height * Mathf.Abs(scale.y) * 0.5f - radius - WallClearance);
-        Vector3 center = new Vector3(start.x, height, start.y) + controller.transform.TransformVector(controller.center);
-        Vector3 axis = Vector3.up * halfSegment;
-        Vector3 direction = new Vector3(movement.x, 0f, movement.y) / distance;
-        return Physics.CapsuleCast(center - axis, center + axis, radius, direction, out hit,
-            distance, ArenaCollisionMask, QueryTriggerInteraction.Ignore);
+        int margin = radius + WallClearance;
+        int axisLimit = ArenaAxisLimit - margin;
+        int diagonalMargin = (int)(((long)margin * SqrtTwoRoundedUp + UnitsPerMeter - 1) / UnitsPerMeter);
+        int diagonalLimit = ArenaDiagonalLimit - diagonalMargin;
+
+        int centerX = (int)Math.Min(Math.Abs(x), axisLimit);
+        int centerZ = (int)Math.Min(Math.Abs(z), axisLimit);
+        int excess = centerX + centerZ - diagonalLimit;
+        if (excess > 0)
+        {
+            // 斜墙的两个轴等量修正。遇到奇数时，额外的一单位固定分给 X。
+            centerX -= (excess + 1) / 2;
+            centerZ -= excess / 2;
+        }
+
+        return new Vector2Int(Math.Sign(x) * centerX, Math.Sign(z) * centerZ);
     }
 
-    private static float GetBodyRadius(CharacterController controller)
+    private static int GetBodyRadius(CharacterController controller)
     {
         Vector3 scale = controller.transform.lossyScale;
-        return controller.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
+        long horizontalScale = Math.Max(Math.Abs(ToUnits(scale.x)), Math.Abs(ToUnits(scale.z)));
+        return (int)((ToUnits(controller.radius) * horizontalScale + UnitsPerMeter - 1) / UnitsPerMeter);
     }
 
-    private static (Vector2 Host, Vector2 Guest) ResolvePlayerContact(
-        Vector2 hostStart, Vector2 guestStart, Vector2 hostEnd, Vector2 guestEnd, float minDistance)
+    private static (Vector2Int Host, Vector2Int Guest) ResolvePlayerContact(
+        Vector2Int hostStart, Vector2Int guestStart, Vector2Int hostEnd, Vector2Int guestEnd, int minDistance)
     {
-        Vector2 separation = guestStart - hostStart;
-        float distance = separation.magnitude;
-        Vector2 normal = distance > 0f ? separation / distance : Vector2.right;
-        float overlap = minDistance - Vector2.Dot(guestEnd - hostEnd, normal);
-        if (overlap <= 0f)
+        Vector2Int separation = guestStart - hostStart;
+        long lengthSquared = Dot(separation, separation);
+        if (hostEnd == hostStart && guestEnd == guestStart && lengthSquared >= (long)minDistance * minDistance)
             return (hostEnd, guestEnd);
 
-        float hostInward = Mathf.Max(0f, Vector2.Dot(hostEnd - hostStart, normal));
-        float guestInward = Mathf.Max(0f, Vector2.Dot(guestStart - guestEnd, normal));
-        float totalInward = hostInward + guestInward;
-        float hostShare = totalInward > 0f ? hostInward / totalInward : 0.5f;
-        hostEnd -= normal * (overlap * hostShare);
-        guestEnd += normal * (overlap * (1f - hostShare));
-        return (hostEnd, guestEnd);
+        if (separation == Vector2Int.zero)
+        {
+            separation = Vector2Int.right;
+            lengthSquared = 1;
+        }
+
+        long overlap = minDistance * RoundedUpLength(separation, lengthSquared) -
+            Dot(guestEnd - hostEnd, separation);
+        if (overlap <= 0)
+            return (hostEnd, guestEnd);
+
+        // 沿双方起点的连线修正。分量向外取整，使修正不会留下重叠。
+        var correction = new Vector2Int(
+            RoundAwayFromZero(separation.x * overlap, lengthSquared),
+            RoundAwayFromZero(separation.y * overlap, lengthSquared));
+
+        long hostInward = Math.Max(0L, Dot(hostEnd - hostStart, separation));
+        long guestInward = Math.Max(0L, Dot(guestStart - guestEnd, separation));
+        long totalInward = hostInward + guestInward;
+        Vector2Int hostCorrection = totalInward > 0
+            ? new Vector2Int((int)(correction.x * hostInward / totalInward),
+                (int)(correction.y * hostInward / totalInward))
+            : new Vector2Int(correction.x / 2, correction.y / 2);
+
+        return (hostEnd - hostCorrection, guestEnd + (correction - hostCorrection));
     }
-    
+
+    private static long Dot(Vector2Int a, Vector2Int b)
+    {
+        return (long)a.x * b.x + (long)a.y * b.y;
+    }
+
+    private static long RoundedUpLength(Vector2Int vector, long lengthSquared)
+    {
+        long x = Math.Abs((long)vector.x);
+        long z = Math.Abs((long)vector.y);
+        long lower = Math.Max(x, z);
+        long upper = x + z;
+        while (lower < upper)
+        {
+            long middle = (lower + upper) / 2;
+            if (middle * middle < lengthSquared)
+                lower = middle + 1;
+            else
+                upper = middle;
+        }
+
+        return lower;
+    }
+
+    private static int RoundAwayFromZero(long numerator, long denominator)
+    {
+        return (int)(Math.Sign(numerator) * ((Math.Abs(numerator) + denominator - 1) / denominator));
+    }
 
     #endregion
     
-    
     #region 攻击范围检测
-    private const int UnitsPerMeter = 10_000;
     private const int AttackCenterHeight = 12_200;
     private const int AttackCenterForward = 3_900;
     private const int AttackHalfWidth = 3_000;
@@ -127,15 +148,15 @@ public class BattleCollision
     
     public bool IsInAttackRange(PlayerState attacker, PlayerState target)
     {
-        long dx = ToUnits(target.X) - ToUnits(attacker.X);
-        long dz = ToUnits(target.Z) - ToUnits(attacker.Z);
-        long forwardX = ToUnits(attacker.ForwardX);
-        long forwardZ = ToUnits(attacker.ForwardZ);
+        long dx = (long)target.PositionXUnits - attacker.PositionXUnits;
+        long dz = (long)target.PositionZUnits - attacker.PositionZUnits;
+        long forwardX = attacker.ForwardXUnits;
+        long forwardZ = attacker.ForwardZUnits;
 
         //投影后保留乘积的精度，拳框尺寸和胶囊半径也放到同一个比例
         long side = dx * forwardZ - dz * forwardX;
         long front = dx * forwardX + dz * forwardZ - AttackCenterForward * UnitsPerMeter;
-        long height = ToUnits(target.Y) + HurtCenterHeight - ToUnits(attacker.Y) - AttackCenterHeight;
+        long height = (long)target.PositionYUnits + HurtCenterHeight - attacker.PositionYUnits - AttackCenterHeight;
 
         // 求胶囊轴线到拳框的最短距离，距离不超过半径就命中。
         long gapX = Math.Max(0L, Math.Abs(side) - AttackHalfWidth * UnitsPerMeter);
@@ -146,11 +167,6 @@ public class BattleCollision
             return false;
 
         return gapX * gapX + gapY * gapY + gapZ * gapZ <= radius * radius;
-    }
-    
-    private static long ToUnits(float value)
-    {
-        return (long)Math.Round((double)value * UnitsPerMeter, MidpointRounding.AwayFromZero);
     }
     #endregion
 }

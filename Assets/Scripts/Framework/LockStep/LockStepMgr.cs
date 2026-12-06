@@ -16,7 +16,8 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     private uint _nextInputFrame;
     
     private const uint DodgeFrameCount = 10;
-    private const float DodgeDistance = 0.62f;
+    private const int DodgeDistanceUnits = 6_200;
+    private const int MoveInputLimit = 127;
     private BattleCollision _collision;
     
     //核心状态
@@ -159,27 +160,26 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     
     //闪避
     private static DodgeDirection GetDodgeDirection(
-        PlayerState state, PlayerInput input)
+        PlayerState state, int moveX, int moveZ)
     {
-        float moveX = input.MoveX / 127f;
-        float moveZ = input.MoveZ / 127f;
-        
-        float localForward = moveX * state.ForwardX + moveZ * state.ForwardZ;
-        float localRight = moveX * state.ForwardZ - moveZ * state.ForwardX;
-        
-        if (localRight * localRight + localForward * localForward < 0.01f)
+        long localForward = (long)moveX * state.ForwardXUnits + (long)moveZ * state.ForwardZUnits;
+        long localRight = (long)moveX * state.ForwardZUnits - (long)moveZ * state.ForwardXUnits;
+
+        // 摇杆幅度小于 0.1 时后闪。投影保留摇杆和定点朝向的比例。
+        const long deadZone = (long)MoveInputLimit * FixedPoint.UnitsPerMeter / 10;
+        if (localRight * localRight + localForward * localForward < deadZone * deadZone)
             return DodgeDirection.Backward;
         
         if (Math.Abs(localRight) > Math.Abs(localForward))
-            return localRight > 0f ? DodgeDirection.Right : DodgeDirection.Left;
+            return localRight > 0 ? DodgeDirection.Right : DodgeDirection.Left;
         
-        return localForward > 0f ? DodgeDirection.Forward : DodgeDirection.Backward;
+        return localForward > 0 ? DodgeDirection.Forward : DodgeDirection.Backward;
     }
     
     private static void AdvanceDodge(PlayerState state)
     {
-        float forwardX = state.ForwardX;
-        float forwardZ = state.ForwardZ;
+        int forwardX = state.ForwardXUnits;
+        int forwardZ = state.ForwardZUnits;
         
         var (directionX, directionZ) = state.DodgeDirection switch
         {
@@ -187,12 +187,12 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
             DodgeDirection.Backward => (-forwardX, -forwardZ),
             DodgeDirection.Left     => (-forwardZ, forwardX),
             DodgeDirection.Right    => (forwardZ, -forwardX),
-            _                       => (0f, 0f)
+            _                       => (0, 0)
         };
         
-        float step = DodgeDistance / DodgeFrameCount;
-        state.X += directionX * step;
-        state.Z += directionZ * step;
+        const long step = (long)DodgeDistanceUnits / DodgeFrameCount;
+        state.PositionXUnits += (int)(directionX * step / FixedPoint.UnitsPerMeter);
+        state.PositionZUnits += (int)(directionZ * step / FixedPoint.UnitsPerMeter);
         state.DodgeFramesLeft--;
         
         if (state.DodgeFramesLeft == 0)
@@ -279,20 +279,22 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     /// </summary>
     private void ExecuteLogic(FrameData frame)
     {
-        const float distancePerFrame = 0.1f;
+        const int distancePerFrameUnits = 1_000;
         var host = _currentGameState.Players[1];
         var guest = _currentGameState.Players[2];
-        Vector2 hostStart = new Vector2(host.X, host.Z);
-        Vector2 guestStart = new Vector2(guest.X, guest.Z);
+        Vector2Int hostStart = new Vector2Int(host.PositionXUnits, host.PositionZUnits);
+        Vector2Int guestStart = new Vector2Int(guest.PositionXUnits, guest.PositionZUnits);
 
         foreach (var entry in frame.Inputs)
         {
             PlayerInput input = entry.Value;
             PlayerState state = _currentGameState.Players[entry.Key];
+            int moveX = Math.Clamp(input.MoveX, -MoveInputLimit, MoveInputLimit);
+            int moveZ = Math.Clamp(input.MoveZ, -MoveInputLimit, MoveInputLimit);
 
             if (input.DodgePressed && state.DodgeFramesLeft == 0 && state.AttackIndex == 0)
             {
-                state.DodgeDirection = GetDodgeDirection(state, input);
+                state.DodgeDirection = GetDodgeDirection(state, moveX, moveZ);
                 state.DodgeFramesLeft = DodgeFrameCount;
             }
 
@@ -306,20 +308,20 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
             
             UpdateAttack(state, input);
 
-            state.MoveX = input.MoveX;
-            state.MoveZ = input.MoveZ;
+            state.MoveX = moveX;
+            state.MoveZ = moveZ;
 
-            state.X += state.MoveX / 127f * distancePerFrame;
-            state.Z += state.MoveZ / 127f * distancePerFrame;
+            state.PositionXUnits += moveX * distancePerFrameUnits / MoveInputLimit;
+            state.PositionZUnits += moveZ * distancePerFrameUnits / MoveInputLimit;
         }
 
         var (hostPosition, guestPosition) = _collision.ResolveMovement(
-            hostStart, new Vector3(host.X, host.Y, host.Z),
-            guestStart, new Vector3(guest.X, guest.Y, guest.Z));
-        host.X = hostPosition.x;
-        host.Z = hostPosition.y;
-        guest.X = guestPosition.x;
-        guest.Z = guestPosition.y;
+            hostStart, new Vector2Int(host.PositionXUnits, host.PositionZUnits),
+            guestStart, new Vector2Int(guest.PositionXUnits, guest.PositionZUnits));
+        host.PositionXUnits = hostPosition.x;
+        host.PositionZUnits = hostPosition.y;
+        guest.PositionXUnits = guestPosition.x;
+        guest.PositionZUnits = guestPosition.y;
     }
     
     /// <summary>
@@ -376,7 +378,10 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         Transform model = role.GetComponent<BattleCharacter>().Animator.transform;
 
         Vector3 previousModelPosition = model.position;
-        role.transform.position = new Vector3(state.X, state.Y, state.Z);
+        role.transform.position = new Vector3(
+            FixedPoint.ToMeters(state.PositionXUnits),
+            FixedPoint.ToMeters(state.PositionYUnits),
+            FixedPoint.ToMeters(state.PositionZUnits));
         model.position = previousModelPosition;
     }
     

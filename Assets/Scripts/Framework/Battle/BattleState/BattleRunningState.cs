@@ -21,22 +21,22 @@ public class BattleRunningState : BattleState
     {
         _localHealth = battle.LocalCharacter.GetComponent<BattleHealth>();
         _opponentHealth = battle.OpponentCharacter.GetComponent<BattleHealth>();
-
+        
         var lockStep = LockStepMgr.Instance;
         lockStep.localPlayerId = battle.IsRoomHost ? HostPlayerId : GuestPlayerId;
         lockStep.StartBattle(battle.BattleId);
         
         var host = battle.IsRoomHost ? battle.LocalCharacter : battle.OpponentCharacter;
         var guest = battle.IsRoomHost ? battle.OpponentCharacter : battle.LocalCharacter;
-
+        
         lockStep.RegisterPlayer(HostPlayerId, CreateInitialPlayerState(host));
         lockStep.RegisterPlayer(GuestPlayerId, CreateInitialPlayerState(guest));
         
         var character = battle.LocalCharacter.GetComponent<BattleCharacter>();
-
+        
         if (!character.TryGetComponent(out _inputController))
             _inputController = character.gameObject.AddComponent<PlayerInputController>();
-
+        
         _inputController.StartCollecting(character, Camera.main.transform);
     }
     
@@ -69,16 +69,16 @@ public class BattleRunningState : BattleState
         Vector3 position = role.transform.position;
         Vector3 forward = Vector3.ProjectOnPlane(
             -role.transform.forward, Vector3.up).normalized;
-
+        
         var health = role.GetComponent<BattleHealth>();
         var state = new PlayerState
         {
-            X = position.x,
-            Y = position.y,
-            Z = position.z,
             Hp = health.CurrentHp,
-            ForwardX = forward.x,
-            ForwardZ = forward.z
+            PositionXUnits = checked((int)FixedPoint.ToUnits(position.x)),
+            PositionYUnits = checked((int)FixedPoint.ToUnits(position.y)),
+            PositionZUnits = checked((int)FixedPoint.ToUnits(position.z)),
+            ForwardXUnits = checked((int)FixedPoint.ToUnits(forward.x)),
+            ForwardZUnits = checked((int)FixedPoint.ToUnits(forward.z))
         };
         health.BindState(state);
         return state;
@@ -100,7 +100,7 @@ public class BattleRunningState : BattleState
     {
         _fireballs.RemoveAll(item => item == null);
         _fireballs.Add(fireball);
-
+        
         Debug.Log($"登记火球，场上火球数：{_fireballs.Count}");
     }
 }

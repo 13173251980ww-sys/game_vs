@@ -40,25 +40,27 @@ namespace GameVs.Battle.Protocol {
             "bmRleBgCIAEoDRI1CgZpbnB1dHMYAyADKAsyJS5nYW1lX3ZzLmJhdHRsZS5G",
             "cmFtZURhdGEuSW5wdXRzRW50cnkaSgoLSW5wdXRzRW50cnkSCwoDa2V5GAEg",
             "ASgFEioKBXZhbHVlGAIgASgLMhsuZ2FtZV92cy5iYXR0bGUuUGxheWVySW5w",
-            "dXQ6AjgBIq4CCgtQbGF5ZXJTdGF0ZRIKCgJocBgBIAEoBRIJCgF4GAIgASgC",
-            "EgkKAXkYAyABKAISCQoBehgEIAEoAhINCgVzcGVlZBgFIAEoBRIRCglmb3J3",
-            "YXJkX3gYBiABKAISEQoJZm9yd2FyZF96GAcgASgCEhkKEWRvZGdlX2ZyYW1l",
-            "c19sZWZ0GAggASgNEjcKD2RvZGdlX2RpcmVjdGlvbhgJIAEoDjIeLmdhbWVf",
-            "dnMuYmF0dGxlLkRvZGdlRGlyZWN0aW9uEg4KBm1vdmVfeBgKIAEoERIOCgZt",
-            "b3ZlX3oYCyABKBESFAoMYXR0YWNrX2luZGV4GAwgASgFEh0KFWVsYXBzZWRf",
-            "YXR0YWNrX2ZyYW1lcxgNIAEoBRIUCgxhdHRhY2tfcXVldWUYDiADKAUiuQEK",
-            "CUdhbWVTdGF0ZRIRCgliYXR0bGVfaWQYASABKAkSEwoLZnJhbWVfaW5kZXgY",
-            "AiABKA0SNwoHcGxheWVycxgDIAMoCzImLmdhbWVfdnMuYmF0dGxlLkdhbWVT",
-            "dGF0ZS5QbGF5ZXJzRW50cnkaSwoMUGxheWVyc0VudHJ5EgsKA2tleRgBIAEo",
-            "BRIqCgV2YWx1ZRgCIAEoCzIbLmdhbWVfdnMuYmF0dGxlLlBsYXllclN0YXRl",
-            "OgI4ASKAAQoTQmF0dGxlU2VydmVyTWVzc2FnZRIsCgVzdGFydBgBIAEoCzIb",
-            "LmdhbWVfdnMuYmF0dGxlLkJhdHRsZVN0YXJ0SAASKgoFZnJhbWUYAyABKAsy",
-            "GS5nYW1lX3ZzLmJhdHRsZS5GcmFtZURhdGFIAEIJCgdwYXlsb2FkSgQIAhAD",
-            "KqEBCg5Eb2RnZURpcmVjdGlvbhIfChtET0RHRV9ESVJFQ1RJT05fVU5TUEVD",
-            "SUZJRUQQABIbChdET0RHRV9ESVJFQ1RJT05fRk9SV0FSRBABEhwKGERPREdF",
-            "X0RJUkVDVElPTl9CQUNLV0FSRBACEhgKFERPREdFX0RJUkVDVElPTl9MRUZU",
-            "EAMSGQoVRE9ER0VfRElSRUNUSU9OX1JJR0hUEARCGaoCFkdhbWVWcy5CYXR0",
-            "bGUuUHJvdG9jb2xiBnByb3RvMw=="));
+            "dXQ6AjgBIo0DCgtQbGF5ZXJTdGF0ZRIKCgJocBgBIAEoBRIYChBwb3NpdGlv",
+            "bl94X3VuaXRzGAIgASgREhgKEHBvc2l0aW9uX3lfdW5pdHMYAyABKBESGAoQ",
+            "cG9zaXRpb25fel91bml0cxgEIAEoERIXCg9mb3J3YXJkX3hfdW5pdHMYBSAB",
+            "KBESFwoPZm9yd2FyZF96X3VuaXRzGAYgASgREg0KBXNwZWVkGAcgASgFEg4K",
+            "Bm1vdmVfeBgIIAEoERIOCgZtb3ZlX3oYCSABKBESEQoJZm9yd2FyZF94GAog",
+            "ASgCEhEKCWZvcndhcmRfehgLIAEoAhIZChFkb2RnZV9mcmFtZXNfbGVmdBgM",
+            "IAEoDRI3Cg9kb2RnZV9kaXJlY3Rpb24YDSABKA4yHi5nYW1lX3ZzLmJhdHRs",
+            "ZS5Eb2RnZURpcmVjdGlvbhIUCgxhdHRhY2tfaW5kZXgYDiABKAUSHQoVZWxh",
+            "cHNlZF9hdHRhY2tfZnJhbWVzGA8gASgFEhQKDGF0dGFja19xdWV1ZRgQIAMo",
+            "BSK5AQoJR2FtZVN0YXRlEhEKCWJhdHRsZV9pZBgBIAEoCRITCgtmcmFtZV9p",
+            "bmRleBgCIAEoDRI3CgdwbGF5ZXJzGAMgAygLMiYuZ2FtZV92cy5iYXR0bGUu",
+            "R2FtZVN0YXRlLlBsYXllcnNFbnRyeRpLCgxQbGF5ZXJzRW50cnkSCwoDa2V5",
+            "GAEgASgFEioKBXZhbHVlGAIgASgLMhsuZ2FtZV92cy5iYXR0bGUuUGxheWVy",
+            "U3RhdGU6AjgBIoABChNCYXR0bGVTZXJ2ZXJNZXNzYWdlEiwKBXN0YXJ0GAEg",
+            "ASgLMhsuZ2FtZV92cy5iYXR0bGUuQmF0dGxlU3RhcnRIABIqCgVmcmFtZRgD",
+            "IAEoCzIZLmdhbWVfdnMuYmF0dGxlLkZyYW1lRGF0YUgAQgkKB3BheWxvYWRK",
+            "BAgCEAMqoQEKDkRvZGdlRGlyZWN0aW9uEh8KG0RPREdFX0RJUkVDVElPTl9V",
+            "TlNQRUNJRklFRBAAEhsKF0RPREdFX0RJUkVDVElPTl9GT1JXQVJEEAESHAoY",
+            "RE9ER0VfRElSRUNUSU9OX0JBQ0tXQVJEEAISGAoURE9ER0VfRElSRUNUSU9O",
+            "X0xFRlQQAxIZChVET0RHRV9ESVJFQ1RJT05fUklHSFQQBEIZqgIWR2FtZVZz",
+            "LkJhdHRsZS5Qcm90b2NvbGIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::GameVs.Battle.Protocol.DodgeDirection), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -68,7 +70,7 @@ namespace GameVs.Battle.Protocol {
             new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.PlayerInput), global::GameVs.Battle.Protocol.PlayerInput.Parser, new[]{ "FrameIndex", "MoveX", "MoveZ", "DodgePressed", "AttackPressed", "FireballPressed", "FireballReleased", "PlayerId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.BattleClientMessage), global::GameVs.Battle.Protocol.BattleClientMessage.Parser, new[]{ "Join", "Ready", "Input" }, new[]{ "Payload" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.FrameData), global::GameVs.Battle.Protocol.FrameData.Parser, new[]{ "BattleId", "FrameIndex", "Inputs" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
-            new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.PlayerState), global::GameVs.Battle.Protocol.PlayerState.Parser, new[]{ "Hp", "X", "Y", "Z", "Speed", "ForwardX", "ForwardZ", "DodgeFramesLeft", "DodgeDirection", "MoveX", "MoveZ", "AttackIndex", "ElapsedAttackFrames", "AttackQueue" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.PlayerState), global::GameVs.Battle.Protocol.PlayerState.Parser, new[]{ "Hp", "PositionXUnits", "PositionYUnits", "PositionZUnits", "ForwardXUnits", "ForwardZUnits", "Speed", "MoveX", "MoveZ", "ForwardX", "ForwardZ", "DodgeFramesLeft", "DodgeDirection", "AttackIndex", "ElapsedAttackFrames", "AttackQueue" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.GameState), global::GameVs.Battle.Protocol.GameState.Parser, new[]{ "BattleId", "FrameIndex", "Players" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
             new pbr::GeneratedClrTypeInfo(typeof(global::GameVs.Battle.Protocol.BattleServerMessage), global::GameVs.Battle.Protocol.BattleServerMessage.Parser, new[]{ "Start", "Frame" }, new[]{ "Payload" }, null, null, null)
           }));
@@ -1837,16 +1839,18 @@ namespace GameVs.Battle.Protocol {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public PlayerState(PlayerState other) : this() {
       hp_ = other.hp_;
-      x_ = other.x_;
-      y_ = other.y_;
-      z_ = other.z_;
+      positionXUnits_ = other.positionXUnits_;
+      positionYUnits_ = other.positionYUnits_;
+      positionZUnits_ = other.positionZUnits_;
+      forwardXUnits_ = other.forwardXUnits_;
+      forwardZUnits_ = other.forwardZUnits_;
       speed_ = other.speed_;
+      moveX_ = other.moveX_;
+      moveZ_ = other.moveZ_;
       forwardX_ = other.forwardX_;
       forwardZ_ = other.forwardZ_;
       dodgeFramesLeft_ = other.dodgeFramesLeft_;
       dodgeDirection_ = other.dodgeDirection_;
-      moveX_ = other.moveX_;
-      moveZ_ = other.moveZ_;
       attackIndex_ = other.attackIndex_;
       elapsedAttackFrames_ = other.elapsedAttackFrames_;
       attackQueue_ = other.attackQueue_.Clone();
@@ -1871,44 +1875,68 @@ namespace GameVs.Battle.Protocol {
       }
     }
 
-    /// <summary>Field number for the "x" field.</summary>
-    public const int XFieldNumber = 2;
-    private float x_;
+    /// <summary>Field number for the "position_x_units" field.</summary>
+    public const int PositionXUnitsFieldNumber = 2;
+    private int positionXUnits_;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public float X {
-      get { return x_; }
+    public int PositionXUnits {
+      get { return positionXUnits_; }
       set {
-        x_ = value;
+        positionXUnits_ = value;
       }
     }
 
-    /// <summary>Field number for the "y" field.</summary>
-    public const int YFieldNumber = 3;
-    private float y_;
+    /// <summary>Field number for the "position_y_units" field.</summary>
+    public const int PositionYUnitsFieldNumber = 3;
+    private int positionYUnits_;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public float Y {
-      get { return y_; }
+    public int PositionYUnits {
+      get { return positionYUnits_; }
       set {
-        y_ = value;
+        positionYUnits_ = value;
       }
     }
 
-    /// <summary>Field number for the "z" field.</summary>
-    public const int ZFieldNumber = 4;
-    private float z_;
+    /// <summary>Field number for the "position_z_units" field.</summary>
+    public const int PositionZUnitsFieldNumber = 4;
+    private int positionZUnits_;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public float Z {
-      get { return z_; }
+    public int PositionZUnits {
+      get { return positionZUnits_; }
       set {
-        z_ = value;
+        positionZUnits_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "forward_x_units" field.</summary>
+    public const int ForwardXUnitsFieldNumber = 5;
+    private int forwardXUnits_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int ForwardXUnits {
+      get { return forwardXUnits_; }
+      set {
+        forwardXUnits_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "forward_z_units" field.</summary>
+    public const int ForwardZUnitsFieldNumber = 6;
+    private int forwardZUnits_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int ForwardZUnits {
+      get { return forwardZUnits_; }
+      set {
+        forwardZUnits_ = value;
       }
     }
 
     /// <summary>Field number for the "speed" field.</summary>
-    public const int SpeedFieldNumber = 5;
+    public const int SpeedFieldNumber = 7;
     private int speed_;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -1919,56 +1947,8 @@ namespace GameVs.Battle.Protocol {
       }
     }
 
-    /// <summary>Field number for the "forward_x" field.</summary>
-    public const int ForwardXFieldNumber = 6;
-    private float forwardX_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public float ForwardX {
-      get { return forwardX_; }
-      set {
-        forwardX_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "forward_z" field.</summary>
-    public const int ForwardZFieldNumber = 7;
-    private float forwardZ_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public float ForwardZ {
-      get { return forwardZ_; }
-      set {
-        forwardZ_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "dodge_frames_left" field.</summary>
-    public const int DodgeFramesLeftFieldNumber = 8;
-    private uint dodgeFramesLeft_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public uint DodgeFramesLeft {
-      get { return dodgeFramesLeft_; }
-      set {
-        dodgeFramesLeft_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "dodge_direction" field.</summary>
-    public const int DodgeDirectionFieldNumber = 9;
-    private global::GameVs.Battle.Protocol.DodgeDirection dodgeDirection_ = global::GameVs.Battle.Protocol.DodgeDirection.Unspecified;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public global::GameVs.Battle.Protocol.DodgeDirection DodgeDirection {
-      get { return dodgeDirection_; }
-      set {
-        dodgeDirection_ = value;
-      }
-    }
-
     /// <summary>Field number for the "move_x" field.</summary>
-    public const int MoveXFieldNumber = 10;
+    public const int MoveXFieldNumber = 8;
     private int moveX_;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -1980,7 +1960,7 @@ namespace GameVs.Battle.Protocol {
     }
 
     /// <summary>Field number for the "move_z" field.</summary>
-    public const int MoveZFieldNumber = 11;
+    public const int MoveZFieldNumber = 9;
     private int moveZ_;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -1991,8 +1971,56 @@ namespace GameVs.Battle.Protocol {
       }
     }
 
+    /// <summary>Field number for the "forward_x" field.</summary>
+    public const int ForwardXFieldNumber = 10;
+    private float forwardX_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float ForwardX {
+      get { return forwardX_; }
+      set {
+        forwardX_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "forward_z" field.</summary>
+    public const int ForwardZFieldNumber = 11;
+    private float forwardZ_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float ForwardZ {
+      get { return forwardZ_; }
+      set {
+        forwardZ_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "dodge_frames_left" field.</summary>
+    public const int DodgeFramesLeftFieldNumber = 12;
+    private uint dodgeFramesLeft_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint DodgeFramesLeft {
+      get { return dodgeFramesLeft_; }
+      set {
+        dodgeFramesLeft_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "dodge_direction" field.</summary>
+    public const int DodgeDirectionFieldNumber = 13;
+    private global::GameVs.Battle.Protocol.DodgeDirection dodgeDirection_ = global::GameVs.Battle.Protocol.DodgeDirection.Unspecified;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::GameVs.Battle.Protocol.DodgeDirection DodgeDirection {
+      get { return dodgeDirection_; }
+      set {
+        dodgeDirection_ = value;
+      }
+    }
+
     /// <summary>Field number for the "attack_index" field.</summary>
-    public const int AttackIndexFieldNumber = 12;
+    public const int AttackIndexFieldNumber = 14;
     private int attackIndex_;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -2004,7 +2032,7 @@ namespace GameVs.Battle.Protocol {
     }
 
     /// <summary>Field number for the "elapsed_attack_frames" field.</summary>
-    public const int ElapsedAttackFramesFieldNumber = 13;
+    public const int ElapsedAttackFramesFieldNumber = 15;
     private int elapsedAttackFrames_;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -2016,9 +2044,9 @@ namespace GameVs.Battle.Protocol {
     }
 
     /// <summary>Field number for the "attack_queue" field.</summary>
-    public const int AttackQueueFieldNumber = 14;
+    public const int AttackQueueFieldNumber = 16;
     private static readonly pb::FieldCodec<int> _repeated_attackQueue_codec
-        = pb::FieldCodec.ForInt32(114);
+        = pb::FieldCodec.ForInt32(130);
     private readonly pbc::RepeatedField<int> attackQueue_ = new pbc::RepeatedField<int>();
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -2042,16 +2070,18 @@ namespace GameVs.Battle.Protocol {
         return true;
       }
       if (Hp != other.Hp) return false;
-      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(X, other.X)) return false;
-      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Y, other.Y)) return false;
-      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Z, other.Z)) return false;
+      if (PositionXUnits != other.PositionXUnits) return false;
+      if (PositionYUnits != other.PositionYUnits) return false;
+      if (PositionZUnits != other.PositionZUnits) return false;
+      if (ForwardXUnits != other.ForwardXUnits) return false;
+      if (ForwardZUnits != other.ForwardZUnits) return false;
       if (Speed != other.Speed) return false;
+      if (MoveX != other.MoveX) return false;
+      if (MoveZ != other.MoveZ) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(ForwardX, other.ForwardX)) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(ForwardZ, other.ForwardZ)) return false;
       if (DodgeFramesLeft != other.DodgeFramesLeft) return false;
       if (DodgeDirection != other.DodgeDirection) return false;
-      if (MoveX != other.MoveX) return false;
-      if (MoveZ != other.MoveZ) return false;
       if (AttackIndex != other.AttackIndex) return false;
       if (ElapsedAttackFrames != other.ElapsedAttackFrames) return false;
       if(!attackQueue_.Equals(other.attackQueue_)) return false;
@@ -2063,16 +2093,18 @@ namespace GameVs.Battle.Protocol {
     public override int GetHashCode() {
       int hash = 1;
       if (Hp != 0) hash ^= Hp.GetHashCode();
-      if (X != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(X);
-      if (Y != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Y);
-      if (Z != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Z);
+      if (PositionXUnits != 0) hash ^= PositionXUnits.GetHashCode();
+      if (PositionYUnits != 0) hash ^= PositionYUnits.GetHashCode();
+      if (PositionZUnits != 0) hash ^= PositionZUnits.GetHashCode();
+      if (ForwardXUnits != 0) hash ^= ForwardXUnits.GetHashCode();
+      if (ForwardZUnits != 0) hash ^= ForwardZUnits.GetHashCode();
       if (Speed != 0) hash ^= Speed.GetHashCode();
+      if (MoveX != 0) hash ^= MoveX.GetHashCode();
+      if (MoveZ != 0) hash ^= MoveZ.GetHashCode();
       if (ForwardX != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(ForwardX);
       if (ForwardZ != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(ForwardZ);
       if (DodgeFramesLeft != 0) hash ^= DodgeFramesLeft.GetHashCode();
       if (DodgeDirection != global::GameVs.Battle.Protocol.DodgeDirection.Unspecified) hash ^= DodgeDirection.GetHashCode();
-      if (MoveX != 0) hash ^= MoveX.GetHashCode();
-      if (MoveZ != 0) hash ^= MoveZ.GetHashCode();
       if (AttackIndex != 0) hash ^= AttackIndex.GetHashCode();
       if (ElapsedAttackFrames != 0) hash ^= ElapsedAttackFrames.GetHashCode();
       hash ^= attackQueue_.GetHashCode();
@@ -2098,52 +2130,60 @@ namespace GameVs.Battle.Protocol {
         output.WriteRawTag(8);
         output.WriteInt32(Hp);
       }
-      if (X != 0F) {
-        output.WriteRawTag(21);
-        output.WriteFloat(X);
+      if (PositionXUnits != 0) {
+        output.WriteRawTag(16);
+        output.WriteSInt32(PositionXUnits);
       }
-      if (Y != 0F) {
-        output.WriteRawTag(29);
-        output.WriteFloat(Y);
+      if (PositionYUnits != 0) {
+        output.WriteRawTag(24);
+        output.WriteSInt32(PositionYUnits);
       }
-      if (Z != 0F) {
-        output.WriteRawTag(37);
-        output.WriteFloat(Z);
+      if (PositionZUnits != 0) {
+        output.WriteRawTag(32);
+        output.WriteSInt32(PositionZUnits);
+      }
+      if (ForwardXUnits != 0) {
+        output.WriteRawTag(40);
+        output.WriteSInt32(ForwardXUnits);
+      }
+      if (ForwardZUnits != 0) {
+        output.WriteRawTag(48);
+        output.WriteSInt32(ForwardZUnits);
       }
       if (Speed != 0) {
-        output.WriteRawTag(40);
+        output.WriteRawTag(56);
         output.WriteInt32(Speed);
       }
-      if (ForwardX != 0F) {
-        output.WriteRawTag(53);
-        output.WriteFloat(ForwardX);
-      }
-      if (ForwardZ != 0F) {
-        output.WriteRawTag(61);
-        output.WriteFloat(ForwardZ);
-      }
-      if (DodgeFramesLeft != 0) {
-        output.WriteRawTag(64);
-        output.WriteUInt32(DodgeFramesLeft);
-      }
-      if (DodgeDirection != global::GameVs.Battle.Protocol.DodgeDirection.Unspecified) {
-        output.WriteRawTag(72);
-        output.WriteEnum((int) DodgeDirection);
-      }
       if (MoveX != 0) {
-        output.WriteRawTag(80);
+        output.WriteRawTag(64);
         output.WriteSInt32(MoveX);
       }
       if (MoveZ != 0) {
-        output.WriteRawTag(88);
+        output.WriteRawTag(72);
         output.WriteSInt32(MoveZ);
       }
-      if (AttackIndex != 0) {
+      if (ForwardX != 0F) {
+        output.WriteRawTag(85);
+        output.WriteFloat(ForwardX);
+      }
+      if (ForwardZ != 0F) {
+        output.WriteRawTag(93);
+        output.WriteFloat(ForwardZ);
+      }
+      if (DodgeFramesLeft != 0) {
         output.WriteRawTag(96);
+        output.WriteUInt32(DodgeFramesLeft);
+      }
+      if (DodgeDirection != global::GameVs.Battle.Protocol.DodgeDirection.Unspecified) {
+        output.WriteRawTag(104);
+        output.WriteEnum((int) DodgeDirection);
+      }
+      if (AttackIndex != 0) {
+        output.WriteRawTag(112);
         output.WriteInt32(AttackIndex);
       }
       if (ElapsedAttackFrames != 0) {
-        output.WriteRawTag(104);
+        output.WriteRawTag(120);
         output.WriteInt32(ElapsedAttackFrames);
       }
       attackQueue_.WriteTo(output, _repeated_attackQueue_codec);
@@ -2161,52 +2201,60 @@ namespace GameVs.Battle.Protocol {
         output.WriteRawTag(8);
         output.WriteInt32(Hp);
       }
-      if (X != 0F) {
-        output.WriteRawTag(21);
-        output.WriteFloat(X);
+      if (PositionXUnits != 0) {
+        output.WriteRawTag(16);
+        output.WriteSInt32(PositionXUnits);
       }
-      if (Y != 0F) {
-        output.WriteRawTag(29);
-        output.WriteFloat(Y);
+      if (PositionYUnits != 0) {
+        output.WriteRawTag(24);
+        output.WriteSInt32(PositionYUnits);
       }
-      if (Z != 0F) {
-        output.WriteRawTag(37);
-        output.WriteFloat(Z);
+      if (PositionZUnits != 0) {
+        output.WriteRawTag(32);
+        output.WriteSInt32(PositionZUnits);
+      }
+      if (ForwardXUnits != 0) {
+        output.WriteRawTag(40);
+        output.WriteSInt32(ForwardXUnits);
+      }
+      if (ForwardZUnits != 0) {
+        output.WriteRawTag(48);
+        output.WriteSInt32(ForwardZUnits);
       }
       if (Speed != 0) {
-        output.WriteRawTag(40);
+        output.WriteRawTag(56);
         output.WriteInt32(Speed);
       }
-      if (ForwardX != 0F) {
-        output.WriteRawTag(53);
-        output.WriteFloat(ForwardX);
-      }
-      if (ForwardZ != 0F) {
-        output.WriteRawTag(61);
-        output.WriteFloat(ForwardZ);
-      }
-      if (DodgeFramesLeft != 0) {
-        output.WriteRawTag(64);
-        output.WriteUInt32(DodgeFramesLeft);
-      }
-      if (DodgeDirection != global::GameVs.Battle.Protocol.DodgeDirection.Unspecified) {
-        output.WriteRawTag(72);
-        output.WriteEnum((int) DodgeDirection);
-      }
       if (MoveX != 0) {
-        output.WriteRawTag(80);
+        output.WriteRawTag(64);
         output.WriteSInt32(MoveX);
       }
       if (MoveZ != 0) {
-        output.WriteRawTag(88);
+        output.WriteRawTag(72);
         output.WriteSInt32(MoveZ);
       }
-      if (AttackIndex != 0) {
+      if (ForwardX != 0F) {
+        output.WriteRawTag(85);
+        output.WriteFloat(ForwardX);
+      }
+      if (ForwardZ != 0F) {
+        output.WriteRawTag(93);
+        output.WriteFloat(ForwardZ);
+      }
+      if (DodgeFramesLeft != 0) {
         output.WriteRawTag(96);
+        output.WriteUInt32(DodgeFramesLeft);
+      }
+      if (DodgeDirection != global::GameVs.Battle.Protocol.DodgeDirection.Unspecified) {
+        output.WriteRawTag(104);
+        output.WriteEnum((int) DodgeDirection);
+      }
+      if (AttackIndex != 0) {
+        output.WriteRawTag(112);
         output.WriteInt32(AttackIndex);
       }
       if (ElapsedAttackFrames != 0) {
-        output.WriteRawTag(104);
+        output.WriteRawTag(120);
         output.WriteInt32(ElapsedAttackFrames);
       }
       attackQueue_.WriteTo(ref output, _repeated_attackQueue_codec);
@@ -2223,17 +2271,29 @@ namespace GameVs.Battle.Protocol {
       if (Hp != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(Hp);
       }
-      if (X != 0F) {
-        size += 1 + 4;
+      if (PositionXUnits != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeSInt32Size(PositionXUnits);
       }
-      if (Y != 0F) {
-        size += 1 + 4;
+      if (PositionYUnits != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeSInt32Size(PositionYUnits);
       }
-      if (Z != 0F) {
-        size += 1 + 4;
+      if (PositionZUnits != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeSInt32Size(PositionZUnits);
+      }
+      if (ForwardXUnits != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeSInt32Size(ForwardXUnits);
+      }
+      if (ForwardZUnits != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeSInt32Size(ForwardZUnits);
       }
       if (Speed != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(Speed);
+      }
+      if (MoveX != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeSInt32Size(MoveX);
+      }
+      if (MoveZ != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeSInt32Size(MoveZ);
       }
       if (ForwardX != 0F) {
         size += 1 + 4;
@@ -2246,12 +2306,6 @@ namespace GameVs.Battle.Protocol {
       }
       if (DodgeDirection != global::GameVs.Battle.Protocol.DodgeDirection.Unspecified) {
         size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) DodgeDirection);
-      }
-      if (MoveX != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeSInt32Size(MoveX);
-      }
-      if (MoveZ != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeSInt32Size(MoveZ);
       }
       if (AttackIndex != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(AttackIndex);
@@ -2275,17 +2329,29 @@ namespace GameVs.Battle.Protocol {
       if (other.Hp != 0) {
         Hp = other.Hp;
       }
-      if (other.X != 0F) {
-        X = other.X;
+      if (other.PositionXUnits != 0) {
+        PositionXUnits = other.PositionXUnits;
       }
-      if (other.Y != 0F) {
-        Y = other.Y;
+      if (other.PositionYUnits != 0) {
+        PositionYUnits = other.PositionYUnits;
       }
-      if (other.Z != 0F) {
-        Z = other.Z;
+      if (other.PositionZUnits != 0) {
+        PositionZUnits = other.PositionZUnits;
+      }
+      if (other.ForwardXUnits != 0) {
+        ForwardXUnits = other.ForwardXUnits;
+      }
+      if (other.ForwardZUnits != 0) {
+        ForwardZUnits = other.ForwardZUnits;
       }
       if (other.Speed != 0) {
         Speed = other.Speed;
+      }
+      if (other.MoveX != 0) {
+        MoveX = other.MoveX;
+      }
+      if (other.MoveZ != 0) {
+        MoveZ = other.MoveZ;
       }
       if (other.ForwardX != 0F) {
         ForwardX = other.ForwardX;
@@ -2298,12 +2364,6 @@ namespace GameVs.Battle.Protocol {
       }
       if (other.DodgeDirection != global::GameVs.Battle.Protocol.DodgeDirection.Unspecified) {
         DodgeDirection = other.DodgeDirection;
-      }
-      if (other.MoveX != 0) {
-        MoveX = other.MoveX;
-      }
-      if (other.MoveZ != 0) {
-        MoveZ = other.MoveZ;
       }
       if (other.AttackIndex != 0) {
         AttackIndex = other.AttackIndex;
@@ -2335,56 +2395,64 @@ namespace GameVs.Battle.Protocol {
             Hp = input.ReadInt32();
             break;
           }
-          case 21: {
-            X = input.ReadFloat();
+          case 16: {
+            PositionXUnits = input.ReadSInt32();
             break;
           }
-          case 29: {
-            Y = input.ReadFloat();
+          case 24: {
+            PositionYUnits = input.ReadSInt32();
             break;
           }
-          case 37: {
-            Z = input.ReadFloat();
+          case 32: {
+            PositionZUnits = input.ReadSInt32();
             break;
           }
           case 40: {
+            ForwardXUnits = input.ReadSInt32();
+            break;
+          }
+          case 48: {
+            ForwardZUnits = input.ReadSInt32();
+            break;
+          }
+          case 56: {
             Speed = input.ReadInt32();
             break;
           }
-          case 53: {
-            ForwardX = input.ReadFloat();
-            break;
-          }
-          case 61: {
-            ForwardZ = input.ReadFloat();
-            break;
-          }
           case 64: {
-            DodgeFramesLeft = input.ReadUInt32();
-            break;
-          }
-          case 72: {
-            DodgeDirection = (global::GameVs.Battle.Protocol.DodgeDirection) input.ReadEnum();
-            break;
-          }
-          case 80: {
             MoveX = input.ReadSInt32();
             break;
           }
-          case 88: {
+          case 72: {
             MoveZ = input.ReadSInt32();
             break;
           }
+          case 85: {
+            ForwardX = input.ReadFloat();
+            break;
+          }
+          case 93: {
+            ForwardZ = input.ReadFloat();
+            break;
+          }
           case 96: {
-            AttackIndex = input.ReadInt32();
+            DodgeFramesLeft = input.ReadUInt32();
             break;
           }
           case 104: {
+            DodgeDirection = (global::GameVs.Battle.Protocol.DodgeDirection) input.ReadEnum();
+            break;
+          }
+          case 112: {
+            AttackIndex = input.ReadInt32();
+            break;
+          }
+          case 120: {
             ElapsedAttackFrames = input.ReadInt32();
             break;
           }
-          case 114:
-          case 112: {
+          case 130:
+          case 128: {
             attackQueue_.AddEntriesFrom(input, _repeated_attackQueue_codec);
             break;
           }
@@ -2411,56 +2479,64 @@ namespace GameVs.Battle.Protocol {
             Hp = input.ReadInt32();
             break;
           }
-          case 21: {
-            X = input.ReadFloat();
+          case 16: {
+            PositionXUnits = input.ReadSInt32();
             break;
           }
-          case 29: {
-            Y = input.ReadFloat();
+          case 24: {
+            PositionYUnits = input.ReadSInt32();
             break;
           }
-          case 37: {
-            Z = input.ReadFloat();
+          case 32: {
+            PositionZUnits = input.ReadSInt32();
             break;
           }
           case 40: {
+            ForwardXUnits = input.ReadSInt32();
+            break;
+          }
+          case 48: {
+            ForwardZUnits = input.ReadSInt32();
+            break;
+          }
+          case 56: {
             Speed = input.ReadInt32();
             break;
           }
-          case 53: {
-            ForwardX = input.ReadFloat();
-            break;
-          }
-          case 61: {
-            ForwardZ = input.ReadFloat();
-            break;
-          }
           case 64: {
-            DodgeFramesLeft = input.ReadUInt32();
-            break;
-          }
-          case 72: {
-            DodgeDirection = (global::GameVs.Battle.Protocol.DodgeDirection) input.ReadEnum();
-            break;
-          }
-          case 80: {
             MoveX = input.ReadSInt32();
             break;
           }
-          case 88: {
+          case 72: {
             MoveZ = input.ReadSInt32();
             break;
           }
+          case 85: {
+            ForwardX = input.ReadFloat();
+            break;
+          }
+          case 93: {
+            ForwardZ = input.ReadFloat();
+            break;
+          }
           case 96: {
-            AttackIndex = input.ReadInt32();
+            DodgeFramesLeft = input.ReadUInt32();
             break;
           }
           case 104: {
+            DodgeDirection = (global::GameVs.Battle.Protocol.DodgeDirection) input.ReadEnum();
+            break;
+          }
+          case 112: {
+            AttackIndex = input.ReadInt32();
+            break;
+          }
+          case 120: {
             ElapsedAttackFrames = input.ReadInt32();
             break;
           }
-          case 114:
-          case 112: {
+          case 130:
+          case 128: {
             attackQueue_.AddEntriesFrom(ref input, _repeated_attackQueue_codec);
             break;
           }
