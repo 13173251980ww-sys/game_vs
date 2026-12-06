@@ -107,7 +107,7 @@ public class BattlePreparingState : BattleState
                     if (mainCamera != null &&
                         mainCamera.TryGetComponent<BattleCamera>(out var cameraFollow))
                     {
-                        cameraFollow.Follow(character.transform);
+                        cameraFollow.Follow(battleCharacter);
                     }
                 }
 

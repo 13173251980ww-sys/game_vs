@@ -6,23 +6,25 @@ public class BattleCamera : MonoBehaviour
     [SerializeField] private float lookHeight = 1.2f;
     [SerializeField] private float lookAheadDistance = 1.5f;
     
-    private Transform _target;
+    private Transform _characterRoot;
+    private Transform _model;
     
-    public void Follow(Transform character)
+    public void Follow(BattleCharacter character)
     {
-        _target = character;
+        _characterRoot = character.transform;
+        _model = character.Animator.transform;
     }
 
     private void LateUpdate()
     {
-        if (_target == null)
+        if (_model == null)
             return;
 
-        transform.position = _target.position + _target.rotation * offset;
-
-        // Character models face along their local negative Z axis.
-        Vector3 lookPoint = _target.position + Vector3.up * lookHeight
-            - _target.forward * lookAheadDistance;
+        Vector3 followPosition = _model.position;
+        transform.position = followPosition + _characterRoot.rotation * offset;
+        
+        Vector3 lookPoint = followPosition + Vector3.up * lookHeight
+            - _characterRoot.forward * lookAheadDistance;
 
         transform.LookAt(lookPoint);
     }

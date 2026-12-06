@@ -17,6 +17,7 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     
     private const uint DodgeFrameCount = 10;
     private const float DodgeDistance = 0.62f;
+    private BattleCollision _collision;
     
     //核心状态
     private uint _currentFrame = 0;
@@ -34,6 +35,10 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     #region 逻辑层
     public void StartBattle(Guid battleId)
     {
+        var battle = BattleMgr.Instance;
+        var host = battle.IsRoomHost ? battle.LocalCharacter : battle.OpponentCharacter;
+        var guest = battle.IsRoomHost ? battle.OpponentCharacter : battle.LocalCharacter;
+        _collision = new BattleCollision(host.GetComponent<CharacterController>(), guest.GetComponent<CharacterController>());
         _battleId = battleId;
         _currentFrame = 0;
         _frameTimer = 0;
@@ -119,13 +124,13 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         int previousHostAttack = _currentGameState.Players[1].AttackIndex;
         int previousGuestAttack = _currentGameState.Players[2].AttackIndex;
         
-        //3.执行确定性逻辑
-        ExecuteLogic(frameData);
-        SyncBattlePositions();
-
         var battle = BattleMgr.Instance;
         var host = battle.IsRoomHost ? battle.LocalCharacter : battle.OpponentCharacter;
         var guest = battle.IsRoomHost ? battle.OpponentCharacter : battle.LocalCharacter;
+        
+        //3.执行本帧移动和碰撞
+        ExecuteLogic(frameData);
+        SyncBattlePositions(host, guest);
         
         var hostState = _currentGameState.Players[1];
         var guestState = _currentGameState.Players[2];
@@ -144,6 +149,7 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     public void StopBattle()
     {
         _battleId = Guid.Empty;
+        _collision = null;
         _frameBuffer.Clear();
         _localInputCache.Clear();
         
@@ -237,38 +243,22 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         if (nextIndex <= AttackTimings.Length)
             state.AttackQueue.Add(nextIndex);
     }
-    private static readonly Bounds AttackBounds = new Bounds(
-        new Vector3(0f, 1.22f, -0.39f),
-        new Vector3(0.60f, 0.32f, 0.50f)
-    );
-
+    
     private void DoHitCheck(PlayerState attackerState, PlayerState targetState, GameObject attacker, GameObject opponent)
     {
         if (attackerState.AttackIndex == 0)
             return;
-        
+
         int hitFrame = AttackTimings[attackerState.AttackIndex - 1].HitFrame;
         if (attackerState.ElapsedAttackFrames != hitFrame)
             return;
-        
-        Transform root = attacker.transform;
-        Collider[] hits = Physics.OverlapBox(
-            root.TransformPoint(AttackBounds.center),
-            AttackBounds.extents,
-            root.rotation,
-            1 << LayerMask.NameToLayer("Enemy"),
-            QueryTriggerInteraction.Ignore);
-        
-        foreach (var hit in hits)
-        {
-            var health = hit.GetComponentInParent<BattleHealth>();
-            if (health == null || health.gameObject != opponent)
-                continue;
-            
-            int damage = attacker.GetComponent<BattleCharacter>().AttackPower;
-            targetState.Hp = Mathf.Max(0, targetState.Hp - damage);
-            break;
-        }
+
+        if (!_collision.IsInAttackRange(attackerState, targetState))
+            return;
+
+        int damage = attacker.GetComponent<BattleCharacter>().AttackPower;
+        targetState.Hp = Mathf.Max(0, targetState.Hp - damage);
+        opponent.GetComponent<BattleHealth>().SyncHpFromState();
     }
     #endregion
     
@@ -285,12 +275,15 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     }
     
     /// <summary>
-    /// 执行游戏逻辑(纯确定性，禁止使用Unity API)
+    /// 推进战斗状态并处理场景和角色碰撞。
     /// </summary>
-    /// <param name="data"></param>
     private void ExecuteLogic(FrameData frame)
     {
         const float distancePerFrame = 0.1f;
+        var host = _currentGameState.Players[1];
+        var guest = _currentGameState.Players[2];
+        Vector2 hostStart = new Vector2(host.X, host.Z);
+        Vector2 guestStart = new Vector2(guest.X, guest.Z);
 
         foreach (var entry in frame.Inputs)
         {
@@ -319,6 +312,14 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
             state.X += state.MoveX / 127f * distancePerFrame;
             state.Z += state.MoveZ / 127f * distancePerFrame;
         }
+
+        var (hostPosition, guestPosition) = _collision.ResolveMovement(
+            hostStart, new Vector3(host.X, host.Y, host.Z),
+            guestStart, new Vector3(guest.X, guest.Y, guest.Z));
+        host.X = hostPosition.x;
+        host.Z = hostPosition.y;
+        guest.X = guestPosition.x;
+        guest.Z = guestPosition.y;
     }
     
     /// <summary>
@@ -343,28 +344,6 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     {
         _currentGameState.Players.Add(playerId, state);
     }
-    
-    //同步位置
-    private void SyncBattlePositions()
-    {
-        var battle = BattleMgr.Instance;
-        var host = battle.IsRoomHost ? battle.LocalCharacter : battle.OpponentCharacter;
-        var guest = battle.IsRoomHost ? battle.OpponentCharacter : battle.LocalCharacter;
-
-        SyncPlayerRoot(1, host);
-        SyncPlayerRoot(2, guest);
-        Physics.SyncTransforms();
-    }
-    
-    private void SyncPlayerRoot(int playerId, GameObject role)
-    {
-        var state = _currentGameState.Players[playerId];
-        Transform model = role.GetComponent<BattleCharacter>().Animator.transform;
-
-        Vector3 previousModelPosition = model.position;
-        role.transform.position = new Vector3(state.X, state.Y, state.Z);
-        model.position = previousModelPosition;
-    }
     #endregion
     
     #region 表现层(表现与逻辑分离)
@@ -384,6 +363,23 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         ApplyPlayerPosition(2, guest);
     }
     
+    //同步位置
+    private void SyncBattlePositions(GameObject host, GameObject guest)
+    {
+        SyncPlayerRoot(1, host);
+        SyncPlayerRoot(2, guest);
+    }
+    
+    private void SyncPlayerRoot(int playerId, GameObject role)
+    {
+        var state = _currentGameState.Players[playerId];
+        Transform model = role.GetComponent<BattleCharacter>().Animator.transform;
+
+        Vector3 previousModelPosition = model.position;
+        role.transform.position = new Vector3(state.X, state.Y, state.Z);
+        model.position = previousModelPosition;
+    }
+    
     //位移
     private void ApplyPlayerPosition(int playerId, GameObject role)
     {
@@ -393,9 +389,8 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
             return;
         }
         
-        Vector3 target = new Vector3(state.X, state.Y, state.Z);
-        
-        role.transform.position = Vector3.Lerp(role.transform.position, target, 35f * Time.deltaTime);
+        Transform model = role.GetComponent<BattleCharacter>().Animator.transform;
+        model.localPosition = Vector3.Lerp(model.localPosition, Vector3.zero, 35f * Time.deltaTime);
         ApplyMoveAnimation(role, state);
     }
     
