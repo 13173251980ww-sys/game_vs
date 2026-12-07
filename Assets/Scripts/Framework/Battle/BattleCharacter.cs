@@ -65,9 +65,11 @@ public class BattleCharacter : MonoBehaviour
     #endregion
 
     #region 技能
+    private static readonly int FireballChargeRatioId = Shader.PropertyToID("_ChargeRatio");
     private GameObject _chargeBall;
     private Vector3 _chargeBallBaseScale;
-    private Transform _chargeBallVisual;
+    private MeshRenderer _chargeBallVisual;
+    private MaterialPropertyBlock _fireballProperties;
     
     public void PresentChargeBall(bool visible, float chargeRatio)
     {
@@ -86,27 +88,31 @@ public class BattleCharacter : MonoBehaviour
                 return;
 
             Transform source = _chargeBall.transform;
-            _chargeBallVisual.SetParent(source.parent, false);
-            _chargeBallVisual.localPosition = source.localPosition;
+            _chargeBallVisual.transform.SetParent(source.parent, false);
+            _chargeBallVisual.transform.localPosition = source.localPosition;
         }
 
-        _chargeBallVisual.rotation = GetFireballRotation(-transform.forward);
-        _chargeBallVisual.localScale = _chargeBallBaseScale * GetFireballScale(chargeRatio);
+        Transform visual = _chargeBallVisual.transform;
+        visual.rotation = GetFireballRotation(-transform.forward);
+        visual.localScale = _chargeBallBaseScale * GetFireballScale(chargeRatio);
+        ApplyFireballCharge(_chargeBallVisual, chargeRatio);
         _chargeBallVisual.gameObject.SetActive(true);
     }
 
     public Transform CreateFireballVisual(Vector3 position, Vector3 direction, float chargeRatio)
     {
-        Transform visual = CreateFireballRenderer("FireballVisual");
-        if (visual == null)
+        MeshRenderer renderer = CreateFireballRenderer("FireballVisual");
+        if (renderer == null)
             return null;
 
+        Transform visual = renderer.transform;
         visual.SetPositionAndRotation(position, GetFireballRotation(direction));
         visual.localScale = _chargeBall.transform.lossyScale * GetFireballScale(chargeRatio);
+        ApplyFireballCharge(renderer, chargeRatio);
         return visual;
     }
 
-    private Transform CreateFireballRenderer(string name)
+    private MeshRenderer CreateFireballRenderer(string name)
     {
         if (_chargeBall == null ||
             !_chargeBall.TryGetComponent<MeshFilter>(out var sourceMesh) ||
@@ -119,8 +125,16 @@ public class BattleCharacter : MonoBehaviour
         var visual = new GameObject(name);
         visual.layer = _chargeBall.layer;
         visual.AddComponent<MeshFilter>().sharedMesh = sourceMesh.sharedMesh;
-        visual.AddComponent<MeshRenderer>().sharedMaterials = sourceRenderer.sharedMaterials;
-        return visual.transform;
+        var renderer = visual.AddComponent<MeshRenderer>();
+        renderer.sharedMaterials = sourceRenderer.sharedMaterials;
+        return renderer;
+    }
+
+    private void ApplyFireballCharge(MeshRenderer renderer, float chargeRatio)
+    {
+        _fireballProperties ??= new MaterialPropertyBlock();
+        _fireballProperties.SetFloat(FireballChargeRatioId, Mathf.Clamp01(chargeRatio));
+        renderer.SetPropertyBlock(_fireballProperties);
     }
 
     private Quaternion GetFireballRotation(Vector3 direction)
