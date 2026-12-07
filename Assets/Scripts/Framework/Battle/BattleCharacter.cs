@@ -66,6 +66,10 @@ public class BattleCharacter : MonoBehaviour
 
     #region 技能
     private static readonly int FireballChargeRatioId = Shader.PropertyToID("_ChargeRatio");
+    [SerializeField] private ParticleSystem chargeSparksPrefab;
+    [SerializeField] private TrailRenderer flightTrailPrefab;
+    [SerializeField] private ParticleSystem fireballImpactPrefab;
+    private ParticleSystem _chargeSparks;
     private GameObject _chargeBall;
     private Vector3 _chargeBallBaseScale;
     private MeshRenderer _chargeBallVisual;
@@ -75,8 +79,12 @@ public class BattleCharacter : MonoBehaviour
     {
         if (!visible)
         {
-            if (_chargeBallVisual != null)
+            if (_chargeBallVisual != null && _chargeBallVisual.gameObject.activeSelf)
+            {
+                if (_chargeSparks != null)
+                    _chargeSparks.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
                 _chargeBallVisual.gameObject.SetActive(false);
+            }
 
             return;
         }
@@ -90,12 +98,25 @@ public class BattleCharacter : MonoBehaviour
             Transform source = _chargeBall.transform;
             _chargeBallVisual.transform.SetParent(source.parent, false);
             _chargeBallVisual.transform.localPosition = source.localPosition;
+            _chargeBallVisual.transform.localScale = _chargeBallBaseScale;
+            if (chargeSparksPrefab != null)
+            {
+                // 先按世界尺寸创建，抵消手部骨骼的缩放，再随球体一同蓄力放大。
+                _chargeSparks = Instantiate(chargeSparksPrefab, source.position, source.rotation);
+                _chargeSparks.transform.SetParent(_chargeBallVisual.transform, true);
+                _chargeSparks.transform.localScale *= 0.55f;
+            }
         }
 
         Transform visual = _chargeBallVisual.transform;
         visual.rotation = GetFireballRotation(-transform.forward);
         visual.localScale = _chargeBallBaseScale * GetFireballScale(chargeRatio);
         ApplyFireballCharge(_chargeBallVisual, chargeRatio);
+        if (_chargeSparks != null)
+        {
+            var emission = _chargeSparks.emission;
+            emission.rateOverTime = Mathf.Lerp(16f, 33f, chargeRatio);
+        }
         _chargeBallVisual.gameObject.SetActive(true);
     }
 
@@ -109,7 +130,24 @@ public class BattleCharacter : MonoBehaviour
         visual.SetPositionAndRotation(position, GetFireballRotation(direction));
         visual.localScale = _chargeBall.transform.lossyScale * GetFireballScale(chargeRatio);
         ApplyFireballCharge(renderer, chargeRatio);
+        if (flightTrailPrefab != null)
+        {
+            var trail = Instantiate(flightTrailPrefab, position, visual.rotation);
+            trail.transform.SetParent(visual, true);
+            trail.time *= Mathf.Lerp(0.56f, 1f, chargeRatio);
+            trail.widthMultiplier *= Mathf.Lerp(0.5f, 1f, chargeRatio);
+            trail.Clear();
+        }
         return visual;
+    }
+
+    public void PlayFireballImpact(Vector3 position, float chargeRatio)
+    {
+        if (fireballImpactPrefab == null)
+            return;
+
+        var impact = Instantiate(fireballImpactPrefab, position, Quaternion.identity);
+        impact.transform.localScale *= Mathf.Lerp(0.8f, 1.24f, chargeRatio);
     }
 
     private MeshRenderer CreateFireballRenderer(string name)

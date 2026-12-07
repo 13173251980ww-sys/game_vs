@@ -151,6 +151,7 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         //3.执行本帧移动和碰撞
         ExecuteLogic(frameData, hostAttackPower, guestAttackPower);
         SyncBattlePositions(host, guest);
+        PresentFireballHits(hostCharacter, guestCharacter);
         
         DoHitCheck(hostState, guestState, hostAttackPower);
         DoHitCheck(guestState, hostState, guestAttackPower);
@@ -401,6 +402,7 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
             if (_collision.IsFireballHit(fireball, new Vector2Int(stepX, stepZ), target, radiusUnits))
             {
                 target.Hp = Math.Max(0, target.Hp - fireball.Damage);
+                _fireballHits.Add((fireball, new Vector2Int(target.PositionXUnits, target.PositionZUnits)));
                 fireballs.RemoveAt(i);
                 continue;
             }
@@ -592,6 +594,24 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     private readonly Dictionary<(int OwnerPlayerId, uint LaunchFrame), Transform> _fireballVisuals = new();
     private readonly HashSet<(int OwnerPlayerId, uint LaunchFrame)> _activeFireballIds = new();
     private readonly List<(int OwnerPlayerId, uint LaunchFrame)> _expiredFireballIds = new();
+    private readonly List<(FireballState Projectile, Vector2Int Target)> _fireballHits = new();
+
+    private void PresentFireballHits(BattleCharacter host, BattleCharacter guest)
+    {
+        foreach (var (projectile, target) in _fireballHits)
+        {
+            Vector2 towardProjectile = new Vector2(
+                projectile.PositionXUnits - target.x, projectile.PositionZUnits - target.y).normalized;
+            float radius = FixedPoint.ToMeters(BattleCollision.HurtRadius);
+            var position = new Vector3(
+                FixedPoint.ToMeters(target.x) + towardProjectile.x * radius,
+                FixedPoint.ToMeters(projectile.PositionYUnits),
+                FixedPoint.ToMeters(target.y) + towardProjectile.y * radius);
+            var caster = projectile.OwnerPlayerId == 1 ? host : guest;
+            caster.PlayFireballImpact(position, projectile.ChargeFrames / (float)MaxFireballChargeFrames);
+        }
+        _fireballHits.Clear();
+    }
 
     private void UpdateFireballPresentation(GameObject host, GameObject guest)
     {
@@ -633,7 +653,23 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
                 continue;
 
             if (entry.Value != null)
+            {
+                var trail = entry.Value.GetComponentInChildren<TrailRenderer>();
+                if (trail != null)
+                {
+                    trail.emitting = false;
+                    trail.transform.SetParent(null, true);
+                    var embers = trail.GetComponentInChildren<ParticleSystem>();
+                    float fadeTime = trail.time;
+                    if (embers != null)
+                    {
+                        embers.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+                        fadeTime = Mathf.Max(fadeTime, embers.main.startLifetime.constantMax);
+                    }
+                    UnityEngine.Object.Destroy(trail.gameObject, fadeTime);
+                }
                 UnityEngine.Object.Destroy(entry.Value.gameObject);
+            }
             _expiredFireballIds.Add(entry.Key);
         }
 
@@ -673,6 +709,7 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         _fireballVisuals.Clear();
         _activeFireballIds.Clear();
         _expiredFireballIds.Clear();
+        _fireballHits.Clear();
     }
     #endregion
     

@@ -1446,6 +1446,7 @@ GameObject:
   - component: {fileID: 1941225946846480648}
   - component: {fileID: 7045991528865034355}
   - component: {fileID: 6263932143109174963}
+  - component: {fileID: 5418327016652339160}
   m_Layer: 6
   m_Name: RubinCharacter
   m_TagString: Untagged
@@ -1453,6 +1454,21 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &5418327016652339160
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1983001135412901209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3c00e8e964b4eceb31802c756db5621, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  chargeSparksPrefab: {fileID: 2926269428061038059, guid: 876362670c6d20c4eb58c408fc029409, type: 3}
+  flightTrailPrefab: {fileID: 4218230107316262734, guid: c46a30c8acc112b40b277d84bfe9fe92, type: 3}
+  fireballImpactPrefab: {fileID: 380084388843474044, guid: c5feb4b0205a750408452fffe9765ab0, type: 3}
 --- !u!4 &1941225946846480648
 Transform:
   m_ObjectHideFlags: 0

@@ -144,7 +144,7 @@ public class BattleCollision
     
     //受击胶囊，高 1.70 米，半径 0.25 米
     private const int HurtCenterHeight = 8_500;
-    private const int HurtRadius = 2_500;
+    internal const int HurtRadius = 2_500;
     private const int HurtHalfSegment = HurtCenterHeight - HurtRadius;
     
     public bool IsInAttackRange(PlayerState attacker, PlayerState target)
