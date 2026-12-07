@@ -4,6 +4,18 @@ using UnityEngine.UI;
 
 public class SettingsPopup : PopupPanel
 {
+    private const string DamageNumbersKey = "ShowDamageNumbers";
+    public static bool ShowDamageNumbers => PlayerPrefs.GetInt(DamageNumbersKey, 1) != 0;
+
+    protected override void ToggleValueChanged(string controlName, bool value)
+    {
+        if (controlName != "DamageNumbersToggle") return;
+        PlayerPrefs.SetInt(DamageNumbersKey, value ? 1 : 0);
+        PlayerPrefs.Save();
+        if (!value)
+            UIMgr.Instance.GetPanel<BattlePanel>()?.ClearDamageNumbers();
+    }
+
     private bool CanManageAccount =>
         SceneManager.GetActiveScene().name != "LoginScene" &&
         !string.IsNullOrEmpty(AuthSession.AccessToken);
@@ -40,6 +52,7 @@ public class SettingsPopup : PopupPanel
     public override void ShowMe()
     {
         base.ShowMe();
+        GetControl<Toggle>("DamageNumbersToggle").SetIsOnWithoutNotify(ShowDamageNumbers);
         
         bool showAccount = CanManageAccount;
 

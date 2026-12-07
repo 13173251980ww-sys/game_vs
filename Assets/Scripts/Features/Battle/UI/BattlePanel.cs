@@ -1,17 +1,28 @@
 ﻿using UnityEngine.UI;
 
+using System.Collections.Generic;
+using DG.Tweening;
+using UnityEngine;
+using UnityEngine.Events;
+
 public class BattlePanel : BasePanel
 {
     private BattleCharacter _player;
     private BattleCharacter _opponent;
+    private int _playerHp;
+    private int _opponentHp;
+    private readonly List<Sequence> _damageAnimations = new List<Sequence>();
     
     public void SetBattleInfo(
         BattleCharacter player, CharacterConfig playerConfig,
         BattleCharacter opponent, CharacterConfig opponentConfig)
     {
         UnbindHealth();
+        ClearDamageNumbers();
         _player = player;
         _opponent = opponent;
+        _playerHp = player.CurrentHp;
+        _opponentHp = opponent.CurrentHp;
         
         _player.HealthChanged += OnHealthChanged;
         _opponent.HealthChanged += OnHealthChanged;
@@ -45,9 +56,64 @@ public class BattlePanel : BasePanel
     private void OnHealthChanged(BattleCharacter character)
     {
         if (character == _player)
-            ShowHealth("PlayerStatus", character);
+            UpdateHealth("PlayerStatus", character, ref _playerHp);
         else if (character == _opponent)
-            ShowHealth("OpponentStatus", character);
+            UpdateHealth("OpponentStatus", character, ref _opponentHp);
+    }
+
+    private void UpdateHealth(string statusName, BattleCharacter character, ref int previousHp)
+    {
+        int damage = previousHp - character.CurrentHp;
+        previousHp = character.CurrentHp;
+        ShowHealth(statusName, character);
+        if (damage > 0 && isActiveAndEnabled && SettingsPopup.ShowDamageNumbers)
+            ShowDamageNumber(character, damage);
+    }
+
+    private void ShowDamageNumber(BattleCharacter character, int damage)
+    {
+        var battleCamera = Camera.main;
+        if (battleCamera == null) return;
+
+        Vector3 headPosition = character.transform.position + Vector3.up * 1.8f;
+        Vector3 screenPoint = battleCamera.WorldToScreenPoint(headPosition);
+        var root = (RectTransform)transform;
+        if (screenPoint.z <= 0 || !RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                root, screenPoint, UIMgr.Instance.UICamera, out var start))
+            return;
+
+        var item = PoolMgr.Instance.GetObj("UI/DamageNumber");
+        var label = item.GetComponent<Text>();
+        var rect = label.rectTransform;
+        rect.SetParent(root, false);
+        rect.anchoredPosition3D = start;
+        rect.localScale = Vector3.one * 0.8f;
+        label.text = damage.ToString();
+        label.color = new Color(1f, 0.84f, 0.35f);
+
+        var animation = DOTween.Sequence().SetAutoKill(true);
+        _damageAnimations.Add(animation);
+        animation.Append(rect.DOAnchorPosY(start.y + 72f, 0.6f).SetEase(Ease.OutQuad));
+        animation.Join(rect.DOScale(1f, 0.14f).SetEase(Ease.OutBack));
+        animation.Insert(0.32f, label.DOFade(0f, 0.28f));
+        animation.OnKill(() =>
+        {
+            _damageAnimations.Remove(animation);
+            if (item != null)
+                PoolMgr.Instance.PushObj(item);
+        });
+    }
+
+    public void ClearDamageNumbers()
+    {
+        for (int i = _damageAnimations.Count - 1; i >= 0; i--)
+            _damageAnimations[i].Kill(false);
+    }
+
+    public override void HideMe(UnityAction callback = null)
+    {
+        ClearDamageNumbers();
+        base.HideMe(callback);
     }
     
     private void UnbindHealth()
@@ -61,6 +127,7 @@ public class BattlePanel : BasePanel
     
     private void OnDestroy()
     {
+        ClearDamageNumbers();
         UnbindHealth();
     }
 }
