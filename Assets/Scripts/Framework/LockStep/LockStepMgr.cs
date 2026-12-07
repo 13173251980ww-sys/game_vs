@@ -620,7 +620,8 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
                 continue;
 
             float chargeRatio = fireball.ChargeFrames / (float)MaxFireballChargeFrames;
-            visual = character.CreateFireballVisual(targetPosition, chargeRatio);
+            Vector3 direction = new Vector3(fireball.ForwardXUnits, 0f, fireball.ForwardZUnits);
+            visual = character.CreateFireballVisual(targetPosition, direction, chargeRatio);
             if (visual != null)
                 _fireballVisuals[id] = visual;
         }

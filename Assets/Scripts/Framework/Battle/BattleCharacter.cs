@@ -13,7 +13,7 @@ public class BattleCharacter : MonoBehaviour
             if (node.name != "FirePoint")
                 continue;
 
-            _chargeBall = node.Find("Sphere")?.gameObject;
+            _chargeBall = (node.Find("Fireball") ?? node.Find("Sphere"))?.gameObject;
 
             if (_chargeBall != null)
                 _chargeBallBaseScale = _chargeBall.transform.localScale;
@@ -87,22 +87,21 @@ public class BattleCharacter : MonoBehaviour
 
             Transform source = _chargeBall.transform;
             _chargeBallVisual.SetParent(source.parent, false);
-            _chargeBallVisual.SetLocalPositionAndRotation(
-                source.localPosition,
-                source.localRotation);
+            _chargeBallVisual.localPosition = source.localPosition;
         }
 
+        _chargeBallVisual.rotation = GetFireballRotation(-transform.forward);
         _chargeBallVisual.localScale = _chargeBallBaseScale * GetFireballScale(chargeRatio);
         _chargeBallVisual.gameObject.SetActive(true);
     }
 
-    public Transform CreateFireballVisual(Vector3 position, float chargeRatio)
+    public Transform CreateFireballVisual(Vector3 position, Vector3 direction, float chargeRatio)
     {
         Transform visual = CreateFireballRenderer("FireballVisual");
         if (visual == null)
             return null;
 
-        visual.position = position;
+        visual.SetPositionAndRotation(position, GetFireballRotation(direction));
         visual.localScale = _chargeBall.transform.lossyScale * GetFireballScale(chargeRatio);
         return visual;
     }
@@ -111,6 +110,7 @@ public class BattleCharacter : MonoBehaviour
     {
         if (_chargeBall == null ||
             !_chargeBall.TryGetComponent<MeshFilter>(out var sourceMesh) ||
+            sourceMesh.sharedMesh == null ||
             !_chargeBall.TryGetComponent<MeshRenderer>(out var sourceRenderer))
         {
             return null;
@@ -121,6 +121,11 @@ public class BattleCharacter : MonoBehaviour
         visual.AddComponent<MeshFilter>().sharedMesh = sourceMesh.sharedMesh;
         visual.AddComponent<MeshRenderer>().sharedMaterials = sourceRenderer.sharedMaterials;
         return visual.transform;
+    }
+
+    private Quaternion GetFireballRotation(Vector3 direction)
+    {
+        return Quaternion.LookRotation(direction) * _chargeBall.transform.localRotation;
     }
 
     private static float GetFireballScale(float chargeRatio)
