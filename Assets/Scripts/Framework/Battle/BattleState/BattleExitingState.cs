@@ -1,6 +1,9 @@
 ﻿using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
+/// <summary>
+/// 离开战斗状态，释放模型，重置战斗状态
+/// </summary>
 public class BattleExitingState : BattleState
 {
     public BattleExitingState(BattleMgr battle) : base(battle) { }

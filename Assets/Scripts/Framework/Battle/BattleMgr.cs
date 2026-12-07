@@ -70,6 +70,11 @@ public class BattleMgr : BaseMgr<BattleMgr>
         _currentState?.Enter();
     }
     
+    /// <summary>
+    /// 返回房间
+    /// </summary>
+    /// <param name="roomId">房间ID</param>
+    /// <param name="battleId">战斗ID</param>
     public void ReturnToRoom(int roomId, Guid battleId)
     {
         if (battleId == Guid.Empty || RoomId != roomId || BattleId != battleId ||
@@ -83,23 +88,6 @@ public class BattleMgr : BaseMgr<BattleMgr>
         }
         
         ChangeState(new BattleExitingState(this));
-    }
-    
-    public void CheckBattleAfterReconnect()
-    {
-        if (BattleId == Guid.Empty || _currentState is BattleExitingState)
-            return;
-
-        int roomId = RoomId;
-        Guid battleId = BattleId;
-        NetWorkMgr._httpAPI.Get<RoomDetailResponse>($"/api/rooms/{roomId}", response =>
-        {
-            if (response?.roomId == roomId &&
-                (!Guid.TryParse(response.battleId, out var activeBattleId) || activeBattleId != battleId))
-            {
-                ReturnToRoom(roomId, battleId);
-            }
-        });
     }
     
     /// <summary>

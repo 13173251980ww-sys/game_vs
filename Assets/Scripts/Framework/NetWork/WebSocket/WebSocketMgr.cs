@@ -89,7 +89,6 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
                         panel.SetContent("连接成功", "已连接服务器");
                     });
                 success?.Invoke();
-                BattleMgr.Instance.CheckBattleAfterReconnect();
             };
             
             _socket.OnError += error =>

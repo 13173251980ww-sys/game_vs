@@ -1,5 +1,10 @@
 ﻿using System;
 
+/// <summary>
+///战斗结算状态，调用战斗结算接口
+///
+///点击返回按钮进入离开战斗状态
+/// </summary>
 public class BattleResultState : BattleState
 {
     //战斗结果

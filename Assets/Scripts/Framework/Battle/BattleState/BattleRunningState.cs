@@ -1,6 +1,11 @@
 ﻿using UnityEngine;
 using GameVs.Battle.Protocol;
 
+/// <summary>
+///战斗中状态，用于开关输入采集和帧处理，进行血量胜负判断
+///
+///当某一方血量清零时进入战斗结算状态
+/// </summary>
 public class BattleRunningState : BattleState
 {
     public BattleRunningState(BattleMgr battle) : base(battle) { }
@@ -93,5 +98,4 @@ public class BattleRunningState : BattleState
         character.BindState(state);
         return state;
     }
-    
 }

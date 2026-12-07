@@ -131,10 +131,14 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         //2.获取当前帧输入
         FrameData frameData = _frameBuffer[targetFrame];
         
-        int previousHostAttack = _currentGameState.Players[1].AttackIndex;
-        int previousGuestAttack = _currentGameState.Players[2].AttackIndex;
-        FireballPhase previousHostFireballPhase = _currentGameState.Players[1].FireballPhase;
-        FireballPhase previousGuestFireballPhase = _currentGameState.Players[2].FireballPhase;
+        var hostState = _currentGameState.Players[1];
+        var guestState = _currentGameState.Players[2];
+        int previousHostAttack = hostState.AttackIndex;
+        int previousGuestAttack = guestState.AttackIndex;
+        FireballPhase previousHostFireballPhase = hostState.FireballPhase;
+        FireballPhase previousGuestFireballPhase = guestState.FireballPhase;
+        int previousHostHp = hostState.Hp;
+        int previousGuestHp = guestState.Hp;
         
         var battle = BattleMgr.Instance;
         var host = battle.IsRoomHost ? battle.LocalCharacter : battle.OpponentCharacter;
@@ -148,8 +152,6 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         ExecuteLogic(frameData, hostAttackPower, guestAttackPower);
         SyncBattlePositions(host, guest);
         
-        var hostState = _currentGameState.Players[1];
-        var guestState = _currentGameState.Players[2];
         DoHitCheck(hostState, guestState, hostAttackPower);
         DoHitCheck(guestState, hostState, guestAttackPower);
         hostCharacter.SyncHpFromState();
@@ -162,6 +164,11 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         PresentActionAnimations(
             previousHostAttack, previousGuestAttack,
             previousHostFireballPhase, previousGuestFireballPhase);
+
+        if (hostState.Hp < previousHostHp)
+            PlayHitReaction(hostCharacter.Animator);
+        if (guestState.Hp < previousGuestHp)
+            PlayHitReaction(guestCharacter.Animator);
         
         //5.释放缓存(优化内存)
         _frameBuffer.Remove(targetFrame);
@@ -669,6 +676,13 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     #endregion
     
     #region 更新动画
+    private static void PlayHitReaction(Animator animator)
+    {
+        int layer = animator.GetLayerIndex("HitReaction");
+        if (layer >= 0)
+            animator.CrossFadeInFixedTime("HitReaction.HitReact", 0.03f, layer, 0f);
+    }
+
     //移动动画
     private void ApplyMoveAnimation(GameObject role, PlayerState state)
     {

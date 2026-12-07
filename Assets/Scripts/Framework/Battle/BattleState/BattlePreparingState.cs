@@ -3,6 +3,11 @@ using UnityEngine.Rendering.Universal;
 using GameVs.Battle.Protocol;
 using Google.Protobuf;
 
+/// <summary>
+/// 战斗准备状态，用于初始化角色位置，播放背景音乐，初始化KCP服务器并注册回调
+///
+/// 当收到就绪收到Start信号或收到返回房间信号时切换状态
+/// </summary>
 public class BattlePreparingState : BattleState
 { 
     public BattlePreparingState(BattleMgr battle) : base(battle) { }

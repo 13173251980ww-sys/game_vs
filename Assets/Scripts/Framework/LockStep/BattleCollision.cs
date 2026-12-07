@@ -6,20 +6,22 @@ using static FixedPoint;
 public class BattleCollision
 {
     #region 移动碰撞检测
-    private const int ArenaAxisLimit = 79_839;
-    private const int ArenaDiagonalLimit = 112_910;
+    // LowPolyArena 的墙脚内沿。Z 轴按两端门的内面取值。
+    private const int ArenaXLimit = 100_624;
+    private const int ArenaZLimit = 100_176;
+    private const int ArenaDiagonalLimit = 142_304;
     private const int WallClearance = 100;
     private const int SqrtTwoRoundedUp = 14_143;
-
+    
     private readonly int _hostRadius;
     private readonly int _guestRadius;
-
+    
     public BattleCollision(CharacterController hostController, CharacterController guestController)
     {
         _hostRadius = GetBodyRadius(hostController);
         _guestRadius = GetBodyRadius(guestController);
     }
-
+    
     public (Vector2Int Host, Vector2Int Guest) ResolveMovement(
         Vector2Int hostStart, Vector2Int hostDestination,
         Vector2Int guestStart, Vector2Int guestDestination)
@@ -28,29 +30,28 @@ public class BattleCollision
         Vector2Int guestOrigin = ConstrainArenaPosition(guestStart.x, guestStart.y, _guestRadius);
         Vector2Int hostEnd = ConstrainArenaPosition(hostDestination.x, hostDestination.y, _hostRadius);
         Vector2Int guestEnd = ConstrainArenaPosition(guestDestination.x, guestDestination.y, _guestRadius);
-
+        
         var (hostPosition, guestPosition) = ResolvePlayerContact(
             hostOrigin, guestOrigin, hostEnd, guestEnd, _hostRadius + _guestRadius);
-
+        
         // 双方原地停住，避免互挡修正把角色推过墙。
         if (ConstrainArenaPosition(hostPosition.x, hostPosition.y, _hostRadius) != hostPosition ||
             ConstrainArenaPosition(guestPosition.x, guestPosition.y, _guestRadius) != guestPosition)
         {
             return (hostOrigin, guestOrigin);
         }
-
+        
         return (hostPosition, guestPosition);
     }
 
     private static Vector2Int ConstrainArenaPosition(long x, long z, int radius)
     {
         int margin = radius + WallClearance;
-        int axisLimit = ArenaAxisLimit - margin;
         int diagonalMargin = (int)(((long)margin * SqrtTwoRoundedUp + UnitsPerMeter - 1) / UnitsPerMeter);
         int diagonalLimit = ArenaDiagonalLimit - diagonalMargin;
 
-        int centerX = (int)Math.Min(Math.Abs(x), axisLimit);
-        int centerZ = (int)Math.Min(Math.Abs(z), axisLimit);
+        int centerX = (int)Math.Min(Math.Abs(x), ArenaXLimit - margin);
+        int centerZ = (int)Math.Min(Math.Abs(z), ArenaZLimit - margin);
         int excess = centerX + centerZ - diagonalLimit;
         if (excess > 0)
         {
@@ -169,7 +170,7 @@ public class BattleCollision
         return gapX * gapX + gapY * gapY + gapZ * gapZ <= radius * radius;
     }
     #endregion
-
+    
     #region 火球碰撞检测
     public bool IsFireballHit(FireballState fireball, Vector2Int step, PlayerState target, int fireballRadiusUnits)
     {

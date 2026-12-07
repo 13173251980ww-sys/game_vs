@@ -1,6 +1,6 @@
 ﻿using System;
 
-internal static class FixedPoint
+public static class FixedPoint
 {
     public const int UnitsPerMeter = 10_000;
 

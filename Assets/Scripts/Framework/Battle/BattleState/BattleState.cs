@@ -1,4 +1,7 @@
 ﻿
+/// <summary>
+/// 战斗状态机基类，为子状态机提供Enter,Tick,Exit三个虚方法
+/// </summary>
 public abstract class BattleState
 {
     protected readonly BattleMgr battle;
