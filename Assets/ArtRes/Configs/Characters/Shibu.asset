@@ -15,5 +15,6 @@ MonoBehaviour:
   characterId: 1002
   displayName: Shibu
   modelAddress: ShibuCharacter
+  defaultAppearanceAddress: Characters/Shibu/DefaultAppearance
   canBattle: 1
   portrait: {fileID: 21300000, guid: db6c2e24a7c38dc595896359d3be1261, type: 3}

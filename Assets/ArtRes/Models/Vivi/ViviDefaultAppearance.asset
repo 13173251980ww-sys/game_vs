@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8a3459567a5187be7b810f903dd33a, type: 3}
+  m_Name: ViviDefaultAppearance
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterDefaultAppearance
+  renderers:
+  - mesh: {fileID: 2959467708922500008, guid: c33f060f7c4dfc3da0c959323a9b593b, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 41ef671d8e10228d68ea7e97b6fda4d2, type: 2}
+    - {fileID: 2100000, guid: 4fcb585f52e2965553fff2c8b07334e5, type: 2}
+    - {fileID: 2100000, guid: 6cad25801683b218ed21700df732ca4b, type: 2}
+    - {fileID: 2100000, guid: 0217f50529c470c6d3d4fa851c2f7d82, type: 2}
+  - mesh: {fileID: 3621554888825754127, guid: c33f060f7c4dfc3da0c959323a9b593b, type: 3}
+    materials:
+    - {fileID: 2100000, guid: c6ac45a1f5a56f20f3025ea0b06f9fb3, type: 2}
+    - {fileID: 2100000, guid: 7b2da187580c63b7dc894eb430d128bf, type: 2}
+    - {fileID: 2100000, guid: e10683d124ccce58d294d4d9a340f46d, type: 2}
+    - {fileID: 2100000, guid: 53c5ab273317e874f823133a3382ca3a, type: 2}
+    - {fileID: 2100000, guid: 32d870c12570475393c1c68d5edd06bc, type: 2}
+    - {fileID: 2100000, guid: a30d97d1fd3cc3163ff2c248fdb3b3a8, type: 2}
+    - {fileID: 2100000, guid: 0949333aade5776444194a98ba2e802d, type: 2}
+    - {fileID: 2100000, guid: 69ebe48d3cf8e20980ac748a5995f3b3, type: 2}
+    - {fileID: 2100000, guid: 5157be0355e9e09db0e5fbc036ba8619, type: 2}
+  - mesh: {fileID: -4855403971026362441, guid: c33f060f7c4dfc3da0c959323a9b593b, type: 3}
+    materials:
+    - {fileID: 2100000, guid: bb199c27501d35604855fea6eea9e1ce, type: 2}
+    - {fileID: 2100000, guid: ddb72d2072037d3ca0926083d26ec4f3, type: 2}
+    - {fileID: 2100000, guid: efecb5ea55ddd488880d93a87444056a, type: 2}

@@ -4,7 +4,7 @@ using GameVs.Battle.Protocol;
 using Google.Protobuf;
 
 /// <summary>
-/// 战斗准备状态，用于初始化角色位置，播放背景音乐，初始化KCP服务器并注册回调
+/// 战斗准备状态，用于初始化角色位置，播放背景音乐，初始化KCP服务器并注册回调,预加载AB包
 ///
 /// 当收到就绪收到Start信号或收到返回房间信号时切换状态
 /// </summary>
@@ -91,41 +91,79 @@ public class BattlePreparingState : BattleState
             {
                 if (battle.CurrentState != this)
                 {
-                    ABMgr.Instance.Release(prefab);
+                    if (prefab != null)
+                        ABMgr.Instance.Release(prefab);
                     return;
                 }
 
-                var character = Object.Instantiate(
-                    prefab,
-                    position,
-                    rotation);
-                
-                if (!character.TryGetComponent<BattleCharacter>(out var battleCharacter))
-                    battleCharacter = character.AddComponent<BattleCharacter>();
-
-                battleCharacter.InitializeHealth(config.maxHp);
-                battleCharacter.InitializeAttackPower(config.attackPower);
-                Debug.Log($"{character.name} 初始血量 {battleCharacter.CurrentHp}/{battleCharacter.MaxHp}");
-                
-                //注册角色
-                battle.RegisterCharacter(
-                    character,
-                    prefab,
-                    isLocalPlayer);
-                
-                if (isLocalPlayer)
+                if (prefab == null)
                 {
-                    var mainCamera = Camera.main;
-
-                    if (mainCamera != null &&
-                        mainCamera.TryGetComponent<BattleCamera>(out var cameraFollow))
-                    {
-                        cameraFollow.Follow(battleCharacter);
-                    }
+                    FailCharacterLoad(config.modelAddress);
+                    return;
                 }
 
-                OnCharacterPrepared();
+                if (string.IsNullOrEmpty(config.defaultAppearanceAddress))
+                {
+                    CreateCharacter(config, prefab, null, position, rotation, isLocalPlayer);
+                    return;
+                }
+
+                ABMgr.Instance.LoadAsync<CharacterDefaultAppearance>(config.defaultAppearanceAddress, appearance =>
+                {
+                    if (battle.CurrentState != this || appearance == null)
+                    {
+                        ABMgr.Instance.Release(prefab);
+                        if (appearance != null)
+                            ABMgr.Instance.Release(appearance);
+                        if (battle.CurrentState == this)
+                            FailCharacterLoad(config.defaultAppearanceAddress);
+                        return;
+                    }
+
+                    CreateCharacter(config, prefab, appearance, position, rotation, isLocalPlayer);
+                });
             });
+    }
+
+    private void CreateCharacter(
+        CharacterConfig config, GameObject prefab, CharacterDefaultAppearance appearance,
+        Vector3 position, Quaternion rotation, bool isLocalPlayer)
+    {
+        var character = Object.Instantiate(prefab, position, rotation);
+        if (!character.TryGetComponent<BattleCharacter>(out var battleCharacter))
+            battleCharacter = character.AddComponent<BattleCharacter>();
+
+        if (appearance != null && !battleCharacter.ApplyDefaultAppearance(appearance))
+        {
+            Object.Destroy(character);
+            ABMgr.Instance.Release(appearance);
+            ABMgr.Instance.Release(prefab);
+            FailCharacterLoad(config.defaultAppearanceAddress);
+            return;
+        }
+
+        battleCharacter.InitializeHealth(config.maxHp);
+        battleCharacter.InitializeAttackPower(config.attackPower);
+        battle.RegisterCharacter(character, prefab, appearance, isLocalPlayer);
+
+        var mainCamera = Camera.main;
+        if (isLocalPlayer && mainCamera != null && mainCamera.TryGetComponent<BattleCamera>(out var cameraFollow))
+            cameraFollow.Follow(battleCharacter);
+
+        OnCharacterPrepared();
+    }
+
+    private void FailCharacterLoad(string address)
+    {
+        Debug.LogError($"战斗角色资源加载失败，地址 {address}");
+        NetWorkMgr._httpAPI.Post<BattleEndedNotification>(
+            $"/api/rooms/{battle.RoomId}/battle/end",
+            new EndBattleRequest { battleId = battle.BattleId.ToString("D") },
+            _ => { }, _ => { });
+
+        battle.ChangeState(new BattleExitingState(battle));
+        UIMgr.Instance.ShowPanel<ToastPopup>(E_UILayer.System, panel =>
+            panel.SetContent("角色加载失败", "已返回房间，请重试。"));
     }
     
     /// <summary>
@@ -169,7 +207,7 @@ public class BattlePreparingState : BattleState
     /// <param name="deltaTime"></param>
     public override void Tick(float deltaTime)
     {
-        if (_battlePanelReady && battle.IsReturnPending)
+        if (battle.IsReturnPending)
             CompletePreparation();
     }
     

@@ -15,5 +15,6 @@ MonoBehaviour:
   characterId: 1003
   displayName: Vita
   modelAddress: VitaCharacter
+  defaultAppearanceAddress: Characters/Vita/DefaultAppearance
   canBattle: 1
   portrait: {fileID: 21300000, guid: b649c3d67db966503075d0b7c397357c, type: 3}

@@ -15,7 +15,7 @@ MonoBehaviour:
   m_DefaultGroup: ca858868dcab7564caf6ce09ea50b6d0
   m_currentHash:
     serializedVersion: 2
-    Hash: 00000000000000000000000000000000
+    Hash: 7db5d1afb7f2764c8afababf863415d4
   m_ExtractTypeTreeData: 0
   m_DisableWriteTypeTree: 0
   m_OptimizeCatalogSize: 0
@@ -69,7 +69,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3488c56accc380b46be8cdfe2ed237b5, type: 2}
   - {fileID: 11400000, guid: 2e4bd036a9c259a4e9b2f7618ddd01b0, type: 2}
   - {fileID: 11400000, guid: 0194558186a7fbf4aafc8195043a3423, type: 2}
+  - {fileID: 11400000, guid: 888fba708eb4f914dbb3867678cc355a, type: 2}
   - {fileID: 11400000, guid: c5dbdff06970d4247ba2ad59fe1aa23c, type: 2}
+  - {fileID: 11400000, guid: 1148cbcff5eb583eaafaf110a5dd10a9, type: 2}
   - {fileID: 11400000, guid: a16e0a2d59139a246ba5cec99da478eb, type: 2}
   m_BuildSettings:
     m_LogResourceManagerExceptions: 1

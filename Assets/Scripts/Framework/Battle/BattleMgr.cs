@@ -8,7 +8,7 @@ public class BattleMgr : BaseMgr<BattleMgr>
     #region 配置
     private BattleState _currentState;
     private bool _returnAfterPreparing;
-    private readonly List<GameObject> _modelPrefabs = new();
+    private readonly List<UnityEngine.Object> _characterAssets = new();
     public bool IsRoomHost { get; private set; }
     public int HostCharacterId { get; private set; }
     public int GuestCharacterId { get; private set; }
@@ -95,13 +95,17 @@ public class BattleMgr : BaseMgr<BattleMgr>
     /// </summary>
     /// <param name="character">角色</param>
     /// <param name="modelPrefab">角色模型预制体</param>
+    /// <param name="appearance">角色默认外观资源</param>
     /// <param name="isLocalPlayer">是否是本地玩家</param>
     public void RegisterCharacter(
         GameObject character,
         GameObject modelPrefab,
+        CharacterDefaultAppearance appearance,
         bool isLocalPlayer)
     {
-        _modelPrefabs.Add(modelPrefab);
+        _characterAssets.Add(modelPrefab);
+        if (appearance != null)
+            _characterAssets.Add(appearance);
 
         if (isLocalPlayer)
             LocalCharacter = character;
@@ -129,9 +133,9 @@ public class BattleMgr : BaseMgr<BattleMgr>
         
         NetWorkMgr._kcpAPI.Disconnect();
 
-        foreach (var prefab in _modelPrefabs)
-            ABMgr.Instance.Release(prefab);
+        foreach (var asset in _characterAssets)
+            ABMgr.Instance.Release(asset);
         
-        _modelPrefabs.Clear();
+        _characterAssets.Clear();
     }
 }

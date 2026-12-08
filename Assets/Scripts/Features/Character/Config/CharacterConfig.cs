@@ -9,6 +9,7 @@ public class CharacterConfig : ScriptableObject
     public int characterId;
     public string displayName;
     public string modelAddress;
+    public string defaultAppearanceAddress;
     public bool canBattle;
     public Sprite portrait;
     

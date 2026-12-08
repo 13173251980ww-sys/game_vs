@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8a3459567a5187be7b810f903dd33a, type: 3}
+  m_Name: RubinDefaultAppearance
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterDefaultAppearance
+  renderers:
+  - mesh: {fileID: 2959467708922500008, guid: 2679855bb0f39717e72bbe3fe1716aac, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 2b1ffe003cebcef34d48b3c7e2e72b4f, type: 2}
+    - {fileID: 2100000, guid: c75ba168a7d7af8157643b52267b30ba, type: 2}
+    - {fileID: 2100000, guid: 07e4993cea584922ef664a1077c840a2, type: 2}
+    - {fileID: 2100000, guid: 9e53acd37be7d5b13d2be25649579d69, type: 2}
+  - mesh: {fileID: 3621554888825754127, guid: 2679855bb0f39717e72bbe3fe1716aac, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 343dddc948bda62ce10aa1e4d1bc15b7, type: 2}
+    - {fileID: 2100000, guid: cc291c7cbbbf07ca510cb475d2947381, type: 2}
+    - {fileID: 2100000, guid: 57b3748d48d3dfd94466898acc68209d, type: 2}
+    - {fileID: 2100000, guid: 80de017d1354bf466f6ee2262f93242e, type: 2}
+    - {fileID: 2100000, guid: 8785d1a2d8f7e2cb1bb9aa4a42da026e, type: 2}
+    - {fileID: 2100000, guid: dbab6336a9006b8a2491481e9c475162, type: 2}
+    - {fileID: 2100000, guid: 478c8df7ce7f18c6cf3abce26dcf2e04, type: 2}
+    - {fileID: 2100000, guid: 3aba7931a34d121044bc868531dacdaa, type: 2}
+    - {fileID: 2100000, guid: 99f7e3695789dae67b9136dc903c7b21, type: 2}
+  - mesh: {fileID: -4855403971026362441, guid: 2679855bb0f39717e72bbe3fe1716aac, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 59c1e621327a8637c3561ca8c29245ab, type: 2}
+    - {fileID: 2100000, guid: 60927092713016b2b80091f9e200ad5a, type: 2}
+    - {fileID: 2100000, guid: 275b0baffc4768b2d11722878cecb77f, type: 2}

@@ -4,6 +4,8 @@ using GameVs.Battle.Protocol;
 
 public class BattleCharacter : MonoBehaviour
 {
+    [SerializeField] private SkinnedMeshRenderer[] appearanceRenderers;
+
     private void Awake()
     {
         Animator = GetComponentInChildren<Animator>();
@@ -22,6 +24,15 @@ public class BattleCharacter : MonoBehaviour
         }
     }
     
+    internal bool ApplyDefaultAppearance(CharacterDefaultAppearance appearance)
+    {
+        if (!appearance.TryApplyTo(appearanceRenderers))
+            return false;
+
+        Animator.Rebind();
+        return true;
+    }
+
     //动画
     public Animator Animator { get; private set; }
     

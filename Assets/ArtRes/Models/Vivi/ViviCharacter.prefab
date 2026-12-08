@@ -303,11 +303,7 @@ SkinnedMeshRenderer:
   m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 41ef671d8e10228d68ea7e97b6fda4d2, type: 2}
-  - {fileID: 2100000, guid: 4fcb585f52e2965553fff2c8b07334e5, type: 2}
-  - {fileID: 2100000, guid: 6cad25801683b218ed21700df732ca4b, type: 2}
-  - {fileID: 2100000, guid: 0217f50529c470c6d3d4fa851c2f7d82, type: 2}
+  m_Materials: []
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -334,7 +330,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 2959467708922500008, guid: c33f060f7c4dfc3da0c959323a9b593b, type: 3}
+  m_Mesh: {fileID: 0}
   m_Bones:
   - {fileID: 4887023378187327911}
   - {fileID: 7699329609962128473}
@@ -1534,6 +1530,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d3c00e8e964b4eceb31802c756db5621, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+  appearanceRenderers:
+  - {fileID: 1931033300863548118}
+  - {fileID: 5998586748935732917}
+  - {fileID: 6987784575147872163}
   chargeSparksPrefab: {fileID: 2926269428061038059, guid: 876362670c6d20c4eb58c408fc029409, type: 3}
   flightTrailPrefab: {fileID: 4218230107316262734, guid: c46a30c8acc112b40b277d84bfe9fe92, type: 3}
   fireballImpactPrefab: {fileID: 380084388843474044, guid: c5feb4b0205a750408452fffe9765ab0, type: 3}
@@ -2336,16 +2336,7 @@ SkinnedMeshRenderer:
   m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: c6ac45a1f5a56f20f3025ea0b06f9fb3, type: 2}
-  - {fileID: 2100000, guid: 7b2da187580c63b7dc894eb430d128bf, type: 2}
-  - {fileID: 2100000, guid: e10683d124ccce58d294d4d9a340f46d, type: 2}
-  - {fileID: 2100000, guid: 53c5ab273317e874f823133a3382ca3a, type: 2}
-  - {fileID: 2100000, guid: 32d870c12570475393c1c68d5edd06bc, type: 2}
-  - {fileID: 2100000, guid: a30d97d1fd3cc3163ff2c248fdb3b3a8, type: 2}
-  - {fileID: 2100000, guid: 0949333aade5776444194a98ba2e802d, type: 2}
-  - {fileID: 2100000, guid: 69ebe48d3cf8e20980ac748a5995f3b3, type: 2}
-  - {fileID: 2100000, guid: 5157be0355e9e09db0e5fbc036ba8619, type: 2}
+  m_Materials: []
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2372,7 +2363,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 3621554888825754127, guid: c33f060f7c4dfc3da0c959323a9b593b, type: 3}
+  m_Mesh: {fileID: 0}
   m_Bones:
   - {fileID: 4887023378187327911}
   - {fileID: 7699329609962128473}
@@ -5413,10 +5404,7 @@ SkinnedMeshRenderer:
   m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: bb199c27501d35604855fea6eea9e1ce, type: 2}
-  - {fileID: 2100000, guid: ddb72d2072037d3ca0926083d26ec4f3, type: 2}
-  - {fileID: 2100000, guid: efecb5ea55ddd488880d93a87444056a, type: 2}
+  m_Materials: []
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -5443,7 +5431,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: -4855403971026362441, guid: c33f060f7c4dfc3da0c959323a9b593b, type: 3}
+  m_Mesh: {fileID: 0}
   m_Bones:
   - {fileID: 4887023378187327911}
   - {fileID: 7699329609962128473}

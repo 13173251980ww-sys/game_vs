@@ -15,6 +15,7 @@ MonoBehaviour:
   characterId: 1001
   displayName: Rubin
   modelAddress: RubinCharacter
+  defaultAppearanceAddress: Characters/Rubin/DefaultAppearance
   canBattle: 1
   portrait: {fileID: 21300000, guid: 0f89fcd8f9786f696aee30b164262b98, type: 3}
   maxHp: 100

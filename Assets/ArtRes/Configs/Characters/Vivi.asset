@@ -15,5 +15,6 @@ MonoBehaviour:
   characterId: 1004
   displayName: Vivi
   modelAddress: ViviCharacter
+  defaultAppearanceAddress: Characters/Vivi/DefaultAppearance
   canBattle: 1
   portrait: {fileID: 21300000, guid: 94f406ec2e68ea455a86e2560f145c5c, type: 3}
