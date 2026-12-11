@@ -2,6 +2,9 @@
 using UnityEngine;
 using System;
 
+/// <summary>
+/// 保存当前对局上下文，并管理战斗各阶段之间的切换。
+/// </summary>
 public class BattleMgr : BaseMgr<BattleMgr>
 {
     private BattleMgr() { }

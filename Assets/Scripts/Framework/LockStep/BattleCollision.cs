@@ -3,6 +3,9 @@ using System;
 using GameVs.Battle.Protocol;
 using static FixedPoint;
 
+/// <summary>
+/// 根据战斗状态计算场地约束、角色接触和攻击范围。
+/// </summary>
 public class BattleCollision
 {
     #region 移动碰撞检测
@@ -22,6 +25,9 @@ public class BattleCollision
         _guestRadius = GetBodyRadius(guestController);
     }
     
+    /// <summary>
+    /// 根据场地边界和角色接触修正双方目标位置。
+    /// </summary>
     public (Vector2Int Host, Vector2Int Guest) ResolveMovement(
         Vector2Int hostStart, Vector2Int hostDestination,
         Vector2Int guestStart, Vector2Int guestDestination)
@@ -44,6 +50,9 @@ public class BattleCollision
         return (hostPosition, guestPosition);
     }
 
+    /// <summary>
+    /// 将角色位置约束到场地边界内。
+    /// </summary>
     private static Vector2Int ConstrainArenaPosition(long x, long z, int radius)
     {
         int margin = radius + WallClearance;
@@ -63,6 +72,9 @@ public class BattleCollision
         return new Vector2Int(Math.Sign(x) * centerX, Math.Sign(z) * centerZ);
     }
 
+    /// <summary>
+    /// 根据控制器尺寸计算角色碰撞半径。
+    /// </summary>
     private static int GetBodyRadius(CharacterController controller)
     {
         Vector3 scale = controller.transform.lossyScale;
@@ -70,6 +82,9 @@ public class BattleCollision
         return (int)((ToUnits(controller.radius) * horizontalScale + UnitsPerMeter - 1) / UnitsPerMeter);
     }
 
+    /// <summary>
+    /// 修正双方移动结果，处理角色之间的接触。
+    /// </summary>
     private static (Vector2Int Host, Vector2Int Guest) ResolvePlayerContact(
         Vector2Int hostStart, Vector2Int guestStart, Vector2Int hostEnd, Vector2Int guestEnd, int minDistance)
     {
@@ -147,6 +162,9 @@ public class BattleCollision
     internal const int HurtRadius = 2_500;
     private const int HurtHalfSegment = HurtCenterHeight - HurtRadius;
     
+    /// <summary>
+    /// 根据攻击者和目标的逻辑状态判断攻击范围。
+    /// </summary>
     public bool IsInAttackRange(PlayerState attacker, PlayerState target)
     {
         long dx = (long)target.PositionXUnits - attacker.PositionXUnits;
@@ -172,6 +190,9 @@ public class BattleCollision
     #endregion
     
     #region 火球碰撞检测
+    /// <summary>
+    /// 根据火球路径和目标状态判断是否命中。
+    /// </summary>
     public bool IsFireballHit(FireballState fireball, Vector2Int step, PlayerState target, int fireballRadiusUnits)
     {
         long radius = HurtRadius + (long)fireballRadiusUnits;

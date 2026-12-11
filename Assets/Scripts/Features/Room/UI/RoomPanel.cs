@@ -1,6 +1,9 @@
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>
+/// 展示房间列表并提供创建、加入房间的入口。
+/// </summary>
 public class RoomPanel : BasePanel
 {
     [SerializeField] private RoomListItem _roomListItemPrefab;
@@ -19,6 +22,9 @@ public class RoomPanel : BasePanel
         }
     }
     
+    /// <summary>
+    /// 根据房间列表数据重建房间条目。
+    /// </summary>
     private void SetRoomInfo(RoomListResponse response)
     {
         if (this == null || response?.rooms == null)
@@ -52,6 +58,9 @@ public class RoomPanel : BasePanel
         Refresh();
     }
 
+    /// <summary>
+    /// 请求并刷新房间列表。
+    /// </summary>
     public void Refresh()
     {
         NetWorkMgr._httpAPI.Get<RoomListResponse>(
@@ -59,6 +68,9 @@ public class RoomPanel : BasePanel
             SetRoomInfo);
     }
     
+    /// <summary>
+    /// 提交创建房间请求。
+    /// </summary>
     private void CreateRoom()
     {
         var request = new CreateRoomRequest();
@@ -69,6 +81,9 @@ public class RoomPanel : BasePanel
             OnCreateRoomSucceeded);
     }
     
+    /// <summary>
+    /// 创建房间成功后继续获取房间信息。
+    /// </summary>
     private void OnCreateRoomSucceeded(CreateRoomResponse response)
     {
         if (this == null)
@@ -80,6 +95,9 @@ public class RoomPanel : BasePanel
             OnCreatedRoomDetailsLoaded);
     }
     
+    /// <summary>
+    /// 根据返回的房间信息进入房间界面。
+    /// </summary>
     private void OnCreatedRoomDetailsLoaded(JoinRoomResponse response)
     {
         if (this == null)

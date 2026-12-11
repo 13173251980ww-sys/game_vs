@@ -1,7 +1,20 @@
 ﻿using UnityEngine.UI;
 
+/// <summary>
+/// 展示大厅信息并提供各业务面板入口。
+/// </summary>
 public class MainPanel : BasePanel
 {
+    private void OnEnable()
+    {
+        EventCenter.Instance.AddListener<int>(E_EventType.E_CoinsChanged, SetGold);
+    }
+
+    private void OnDisable()
+    {
+        EventCenter.Instance.RemoveListener<int>(E_EventType.E_CoinsChanged, SetGold);
+    }
+
     protected override void ClickButton(string controlName)
     {
         switch (controlName)
@@ -27,6 +40,9 @@ public class MainPanel : BasePanel
         }
     }
     
+    /// <summary>
+    /// 设置大厅中展示的账号名称。
+    /// </summary>
     public void SetAccountName(string content)
     {
         var name = GetControl<Text>("AccountName");
@@ -34,20 +50,28 @@ public class MainPanel : BasePanel
             name.text =content;
     }
     
-    private void SetCoin(WalletResponse response)
+    /// <summary>
+    /// 更新大厅金币余额显示。
+    /// </summary>
+    private void SetGold(int coins)
     {
-        if (this == null || response == null)
-            return;
-        
-        GetControl<Text>("GoldAmount").text = response.coins.ToString();
-    }
-    
-    private void AddCoins()
-    {
-        NetWorkMgr._httpAPI.Post<WalletResponse>(
-            "/api/wallet", null, SetCoin);
+        var goldAmount = GetControl<Text>("GoldAmount");
+        if (goldAmount != null)
+            goldAmount.text = coins.ToString();
     }
 
+    private void AddCoins()
+    {
+        string accessToken = AuthSession.AccessToken;
+        NetWorkMgr._httpAPI.Post<WalletResponse>("/api/wallet", null, response =>
+        {
+            if (response != null && AuthSession.AccessToken == accessToken)
+                EventCenter.Instance.EventTrigger<int>(E_EventType.E_CoinsChanged, response.coins);
+        });
+    }
+    /// <summary>
+    /// 更新大厅战绩显示。
+    /// </summary>
     private void SetBattleRecord(BattleRecordResponse response)
     {
         if (this == null || response == null)
@@ -69,7 +93,11 @@ public class MainPanel : BasePanel
         if (accountName != null)
             accountName.text = AuthSession.Username;
 
-        NetWorkMgr._httpAPI.Get<WalletResponse>("/api/wallet", SetCoin);
+        NetWorkMgr._httpAPI.Get<WalletResponse>("/api/wallet", response =>
+        {
+            if (this != null && response != null)
+                SetGold(response.coins);
+        });
         NetWorkMgr._httpAPI.Get<BattleRecordResponse>("/api/auth/me/battle-record", SetBattleRecord);
     }
 }

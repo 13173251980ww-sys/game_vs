@@ -83,7 +83,7 @@ public class ChangePasswordPopup : PopupPanel
 
         ShowTip("密码修改成功，下次登录请使用新密码");
     }
-
+    
     private void ShowTip(string message)
     {
         UIMgr.Instance.ShowPanel<TipPopup>(

@@ -1,6 +1,9 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>
+/// 提供玩家搜索和好友申请入口。
+/// </summary>
 public class AddFriendPopup  : PopupPanel
 {
     [SerializeField] private FriendSearchEntry _searchEntryPrefab;
@@ -23,6 +26,9 @@ public class AddFriendPopup  : PopupPanel
         }
     }
     
+    /// <summary>
+    /// 根据搜索结果重建玩家条目。
+    /// </summary>
     private void SetSearchInfo(FriendSearchResponse response)
     {
         if (this == null || response?.players == null)
@@ -57,6 +63,9 @@ public class AddFriendPopup  : PopupPanel
         list.verticalNormalizedPosition = 1f;
     }
 
+    /// <summary>
+    /// 提交用户名关键字搜索玩家。
+    /// </summary>
     private void SearchPlayers()
     {
         var input = GetControl<InputField>("SearchInput");

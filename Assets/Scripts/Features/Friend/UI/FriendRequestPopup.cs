@@ -1,9 +1,26 @@
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>
+/// 展示待处理的好友申请。
+/// </summary>
 public class FriendRequestPopup : PopupPanel
 {
     [SerializeField] private FriendRequestEntry requestEntryPrefab;
+    private int _refreshVersion;
+
+    private void OnEnable()
+    {
+        EventCenter.Instance.AddListener<int>(E_EventType.E_FriendRequestAccepted, OnRequestAccepted);
+    }
+
+    protected override void OnDisable()
+    {
+        EventCenter.Instance.RemoveListener<int>(E_EventType.E_FriendRequestAccepted, OnRequestAccepted);
+        base.OnDisable();
+    }
+
+    private void OnRequestAccepted(int _) => Refresh();
     
     protected override void ClickButton(string controlName)
     {
@@ -19,6 +36,9 @@ public class FriendRequestPopup : PopupPanel
         }
     }
     
+    /// <summary>
+    /// 根据申请数据重建申请列表。
+    /// </summary>
     private void SetRequestInfo(GetFriendResponse response)
     {
         if (this == null || response?.requests == null)
@@ -50,10 +70,18 @@ public class FriendRequestPopup : PopupPanel
         Refresh();
     }
     
+    /// <summary>
+    /// 请求当前待处理的好友申请。
+    /// </summary>
     public void Refresh()
     {
+        int version = ++_refreshVersion;
         NetWorkMgr._httpAPI.Get<GetFriendResponse>(
             "/api/friends/requests",
-            SetRequestInfo);
+            response =>
+            {
+                if (version == _refreshVersion)
+                    SetRequestInfo(response);
+            });
     }
 }

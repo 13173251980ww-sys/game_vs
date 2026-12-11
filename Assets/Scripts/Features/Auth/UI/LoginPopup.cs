@@ -1,5 +1,8 @@
 ﻿using UnityEngine.UI;
 
+/// <summary>
+/// 收集登录信息，发起登录请求并进入大厅。
+/// </summary>
 public class LoginPopup : PopupPanel
 {
     private bool _isLoggingIn;
@@ -28,6 +31,9 @@ public class LoginPopup : PopupPanel
         }
     }
 
+    /// <summary>
+    /// 读取账号密码并发起登录请求。
+    /// </summary>
     private void SendLogin()
     {
         var request = new LoginRequest
@@ -45,6 +51,9 @@ public class LoginPopup : PopupPanel
             _ => _isLoggingIn = false);
     }
 
+    /// <summary>
+    /// 保存登录会话，加载大厅并连接 WebSocket。
+    /// </summary>
     private void OnLoginSucceeded(LoginResponse response)
     {
         UIMgr.Instance.HidePanel<LoginPopup>();

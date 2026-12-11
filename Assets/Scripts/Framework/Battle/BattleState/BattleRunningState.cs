@@ -80,6 +80,9 @@ public class BattleRunningState : BattleState
     /// </summary>
     /// <param name="character">玩家</param>
     /// <returns></returns>
+    /// <summary>
+    /// 从角色初始属性、位置和朝向创建逻辑状态。
+    /// </summary>
     private static PlayerState CreateInitialPlayerState(BattleCharacter character)
     {
         Vector3 position = character.transform.position;

@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>
+/// 管理房间成员、选角、聊天和开始战斗的界面流程。
+/// </summary>
 public class RoomDetailPanel : BasePanel
 {
     #region 房间信息与操作
@@ -14,6 +17,25 @@ public class RoomDetailPanel : BasePanel
 
     public int RoomId => _roomId;
 
+    private void OnEnable()
+    {
+        EventCenter.Instance.AddListener<int>(E_EventType.E_OwnedCharactersChanged, OnOwnedCharactersChanged);
+    }
+
+    private void OnDisable()
+    {
+        EventCenter.Instance.RemoveListener<int>(E_EventType.E_OwnedCharactersChanged, OnOwnedCharactersChanged);
+    }
+
+    private void OnOwnedCharactersChanged(int _)
+    {
+        if (_roomId > 0 && _myCharacterDropdown != null && !_isEnteringBattle)
+            LoadOwnedCharacters(keepExistingOptions: true);
+    }
+
+    /// <summary>
+    /// 根据服务端返回的信息更新房间界面。
+    /// </summary>
     public void SetRoomInfo(RoomDetailResponse response)
     {
         if (response == null || _isEnteringBattle)
@@ -37,6 +59,9 @@ public class RoomDetailPanel : BasePanel
         UpdateBattleControls();
     }
 
+    /// <summary>
+    /// 根据服务端返回的信息更新房间界面。
+    /// </summary>
     public void SetRoomInfo(JoinRoomResponse response)
     {
         SetRoomInfo(new RoomDetailResponse
@@ -52,6 +77,9 @@ public class RoomDetailPanel : BasePanel
         Refresh();
     }
 
+    /// <summary>
+    /// 更新房间成员数据及对应显示。
+    /// </summary>
     private RoomMemberResponse UpdateRoomMembers(RoomDetailResponse response)
     {
         RoomMemberResponse host = null;
@@ -95,6 +123,9 @@ public class RoomDetailPanel : BasePanel
         return _isRoomHost ? host : isGuest ? guest : null;
     }
 
+    /// <summary>
+    /// 切换当前房间时重置房间界面状态。
+    /// </summary>
     private bool ChangeRoom(int roomId)
     {
         if (_roomId == roomId)
@@ -112,6 +143,9 @@ public class RoomDetailPanel : BasePanel
         return true;
     }
 
+    /// <summary>
+    /// 请求当前房间的最新详情。
+    /// </summary>
     public void Refresh()
     {
         if (_roomId <= 0 || _isEnteringBattle)
@@ -152,6 +186,9 @@ public class RoomDetailPanel : BasePanel
         }
     }
 
+    /// <summary>
+    /// 发送离开房间请求。
+    /// </summary>
     private void LeaveRoom()
     {
         NetWorkMgr._httpAPI.Post<LeaveRoomResponse>(
@@ -160,6 +197,9 @@ public class RoomDetailPanel : BasePanel
             OnLeaveRoomSucceeded);
     }
 
+    /// <summary>
+    /// 离开房间成功后处理界面切换。
+    /// </summary>
     private void OnLeaveRoomSucceeded(LeaveRoomResponse response)
     {
         if (this == null)
@@ -230,15 +270,17 @@ public class RoomDetailPanel : BasePanel
         _myCharacterDropdown.interactable = !_isSavingCharacter && !IsBattleFlowActive && _characterOptionIds.Count > 1;
     }
 
-    private void LoadOwnedCharacters()
+    private void LoadOwnedCharacters(bool keepExistingOptions = false)
     {
         int version = ++_characterLoadVersion;
-        _characterOptionIds.Clear();
+        if (!keepExistingOptions)
+            _characterOptionIds.Clear();
         if (_myCharacterDropdown == null)
             return;
 
         int roomId = _roomId;
-        _myCharacterDropdown.interactable = false;
+        if (!keepExistingOptions)
+            _myCharacterDropdown.interactable = false;
 
         NetWorkMgr._httpAPI.Get<OwnedCharactersResponse>(
             "/api/characters/owned",
@@ -255,6 +297,7 @@ public class RoomDetailPanel : BasePanel
                 var options = new List<string> { "请选择角色" };
                 var addedIds = new HashSet<int>();
 
+                _characterOptionIds.Clear();
                 _characterOptionIds.Add(0);
 
                 foreach (var item in response.characters)
@@ -297,6 +340,9 @@ public class RoomDetailPanel : BasePanel
     private int _chatHistoryVersion;
     private readonly SortedDictionary<long, RoomChatNotification> _chatMessages = new();
 
+    /// <summary>
+    /// 请求房间聊天历史并合并到消息列表。
+    /// </summary>
     private void RefreshChatHistory()
     {
         if (_roomId <= 0)
@@ -320,12 +366,18 @@ public class RoomDetailPanel : BasePanel
             });
     }
 
+    /// <summary>
+    /// 接收并展示一条房间聊天消息。
+    /// </summary>
     public void AddChatMessage(RoomChatNotification notification)
     {
         if (TryStoreChatMessage(notification))
             RenderChatMessages();
     }
 
+    /// <summary>
+    /// 按消息 ID 保存属于当前房间的聊天记录。
+    /// </summary>
     private bool TryStoreChatMessage(RoomChatNotification message)
     {
         if (message == null || message.roomId != _roomId || message.messageId <= 0)
@@ -335,6 +387,9 @@ public class RoomDetailPanel : BasePanel
         return true;
     }
 
+    /// <summary>
+    /// 将已保存的聊天记录更新到界面。
+    /// </summary>
     private void RenderChatMessages()
     {
         var text = GetControl<Text>("ChatMessages");
@@ -358,6 +413,9 @@ public class RoomDetailPanel : BasePanel
         scroll.verticalNormalizedPosition = 0f;
     }
 
+    /// <summary>
+    /// 校验聊天内容并通过 WebSocket 发送。
+    /// </summary>
     private async void SendChat()
     {
         if (_isSendingChat || _roomId <= 0)
@@ -441,12 +499,16 @@ public class RoomDetailPanel : BasePanel
         _enteredBattleIds.Add(battleId);
     }
 
+    /// <summary>
+    /// 房主发起开始战斗请求。
+    /// </summary>
     private void StartBattle()
     {
         if (!_isRoomHost || _roomId <= 0)
             return;
 
         int roomId = _roomId;
+        // 发起开局期间锁定按钮，避免重复请求。
         _isStartingBattle = true;
         UpdateBattleControls();
 
@@ -457,6 +519,9 @@ public class RoomDetailPanel : BasePanel
             _ => CompleteStartBattle(roomId, null));
     }
 
+    /// <summary>
+    /// 处理开局请求结果并进入战斗流程。
+    /// </summary>
     private void CompleteStartBattle(int roomId, StartBattleResponse response)
     {
         if (this == null || !isActiveAndEnabled || _roomId != roomId || !_isStartingBattle)
@@ -480,6 +545,9 @@ public class RoomDetailPanel : BasePanel
         UpdateMyCharacterDropdown();
     }
 
+    /// <summary>
+    /// 校验对局 ID 并启动战斗准备。
+    /// </summary>
     private void EnterBattle(string battleId)
     {
         if (_isEnteringBattle || !isActiveAndEnabled ||

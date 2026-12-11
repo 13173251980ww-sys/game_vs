@@ -18,6 +18,9 @@ public class BattlePreparingState : BattleState
     private bool _battlePanelReady;//是否就绪
     #endregion
     
+    /// <summary>
+    /// 连接战斗服务，初始化场景表现并开始创建双方角色。
+    /// </summary>
     public override void Enter()
     {
         _createdCharacterCount = 0;
@@ -37,7 +40,7 @@ public class BattlePreparingState : BattleState
             _joinSent = true;
             TrySendBattleReady();
         },OnBattleServerMessage);
-
+        
         //播放背景音乐
         MusicMgr.Instance.PlayBKMusic("Fight");
         
@@ -74,6 +77,9 @@ public class BattlePreparingState : BattleState
     /// <param name="characterId">人物ID</param>
     /// <param name="spawnName">位置名字</param>
     /// <param name="isLocalPlayer">是否是本地玩家</param>
+    /// <summary>
+    /// 按角色配置异步加载模型和默认外观。
+    /// </summary>
     private void SpawnCharacter(
         int characterId,
         string spawnName,
@@ -125,6 +131,9 @@ public class BattlePreparingState : BattleState
             });
     }
 
+    /// <summary>
+    /// 实例化角色，应用外观和战斗属性并注册角色。
+    /// </summary>
     private void CreateCharacter(
         CharacterConfig config, GameObject prefab, CharacterDefaultAppearance appearance,
         Vector3 position, Quaternion rotation, bool isLocalPlayer)
@@ -153,6 +162,9 @@ public class BattlePreparingState : BattleState
         OnCharacterPrepared();
     }
 
+    /// <summary>
+    /// 处理角色资源加载失败并退出战斗。
+    /// </summary>
     private void FailCharacterLoad(string address)
     {
         Debug.LogError($"战斗角色资源加载失败，地址 {address}");
@@ -205,6 +217,9 @@ public class BattlePreparingState : BattleState
     /// 检测是否在开局时收到返回房间
     /// </summary>
     /// <param name="deltaTime"></param>
+    /// <summary>
+    /// 检查准备阶段是否收到返回房间请求。
+    /// </summary>
     public override void Tick(float deltaTime)
     {
         if (battle.IsReturnPending)
@@ -215,6 +230,9 @@ public class BattlePreparingState : BattleState
     /// 处理收到的KCP信息
     /// </summary>
     /// <param name="data">收到的byte信息</param>
+    /// <summary>
+    /// 解析服务端开局消息或战斗帧并交给相应流程。
+    /// </summary>
     private void OnBattleServerMessage(System.ArraySegment<byte> data)
     {
         var message = BattleServerMessage.Parser.ParseFrom(data.Array, data.Offset, data.Count);
@@ -232,9 +250,9 @@ public class BattlePreparingState : BattleState
         //收到开始信号后切换到Running状态
         if (message.PayloadCase != BattleServerMessage.PayloadOneofCase.Start)
             return;
-
+        
         var start = message.Start;
-
+        
         if (battle.CurrentState != this || start.BattleId != battleId)
             return;
         

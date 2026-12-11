@@ -1,9 +1,25 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>
+/// 请求并展示好友列表，处理好友相关面板入口。
+/// </summary>
 public class FriendPanel : BasePanel
 {
    [SerializeField] private FriendItem _friendItemPrefab;
+   private int _refreshVersion;
+
+   private void OnEnable()
+   {
+      EventCenter.Instance.AddListener<int>(E_EventType.E_FriendRequestAccepted, OnRequestAccepted);
+   }
+
+   private void OnDisable()
+   {
+      EventCenter.Instance.RemoveListener<int>(E_EventType.E_FriendRequestAccepted, OnRequestAccepted);
+   }
+
+   private void OnRequestAccepted(int _) => Refresh();
    
    protected override void ClickButton(string controlName)
    {
@@ -21,6 +37,9 @@ public class FriendPanel : BasePanel
       }
    }
    
+   /// <summary>
+   /// 根据返回的好友数据重建好友条目并更新数量。
+   /// </summary>
    private void SetFriendInfo(FriendListResponse response)
    {
       if (this == null || response?.friends == null)
@@ -56,10 +75,18 @@ public class FriendPanel : BasePanel
       Refresh();
    }
    
+   /// <summary>
+   /// 请求当前好友列表，并忽略过期的异步响应。
+   /// </summary>
    public void Refresh()
    {
+      int version = ++_refreshVersion;
       NetWorkMgr._httpAPI.Get<FriendListResponse>(
          "/api/friends",
-         SetFriendInfo);
+         response =>
+         {
+            if (version == _refreshVersion)
+               SetFriendInfo(response);
+         });
    }
 }

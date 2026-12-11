@@ -1,6 +1,9 @@
 ﻿using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
+/// <summary>
+/// 展示房间列表中的单条房间信息。
+/// </summary>
 public class RoomListItem : BasePanel
 {
     private int _roomId;
@@ -20,6 +23,9 @@ public class RoomListItem : BasePanel
         }
     }
 
+    /// <summary>
+    /// 记录当前条目对应的房间 ID。
+    /// </summary>
     public void SetRoomId(int roomId)
     {
         _roomId = roomId;
@@ -28,6 +34,9 @@ public class RoomListItem : BasePanel
             roomInfo.text = "房间号: " + roomId;
     }
     
+    /// <summary>
+    /// 更新房间名称显示。
+    /// </summary>
     public void SetRoomName(string name)
     {
         var roomName=GetControl<Text>("RoomName");
@@ -35,6 +44,9 @@ public class RoomListItem : BasePanel
             roomName.text = name;
     }
     
+    /// <summary>
+    /// 更新房间当前人数和最大人数显示。
+    /// </summary>
     public void SetPlayerCount(int playerCount,int maxPlayers)
     {
         GetControl<Text>("PlayerCount").text =
@@ -47,6 +59,9 @@ public class RoomListItem : BasePanel
         roomStatus.transform.Find("Label").GetComponent<Text>().text = isFull ? "已满人" : "可加入";
     }
     
+    /// <summary>
+    /// 处理加入房间成功后的界面流程。
+    /// </summary>
     private void OnJoinRoomSucceeded(JoinRoomResponse response)
     {
         if (this == null)

@@ -1,5 +1,8 @@
 ﻿using UnityEngine.UI;
 
+/// <summary>
+/// 提交注册请求，并在注册成功后尝试登录。
+/// </summary>
 public class RegisterPopup : PopupPanel
 {
     private bool _isRegistering;
@@ -22,6 +25,9 @@ public class RegisterPopup : PopupPanel
         }
     }
 
+    /// <summary>
+    /// 读取注册信息并提交请求。
+    /// </summary>
     private void SendRegister()
     {
         var request = new RegisterRequest
@@ -39,6 +45,9 @@ public class RegisterPopup : PopupPanel
             _ => _isRegistering = false);
     }
 
+    /// <summary>
+    /// 注册成功后使用相同账号密码发起登录。
+    /// </summary>
     private void LoginAfterRegistration(RegisterRequest registration)
     {
         var request = new LoginRequest
@@ -54,6 +63,9 @@ public class RegisterPopup : PopupPanel
             _ => ReturnToLogin());
     }
 
+    /// <summary>
+    /// 保存会话并进入大厅。
+    /// </summary>
     private void OnLoginSucceeded(LoginResponse response)
     {
         if (response == null || string.IsNullOrWhiteSpace(response.accessToken))
@@ -82,6 +94,9 @@ public class RegisterPopup : PopupPanel
         });
     }
 
+    /// <summary>
+    /// 关闭注册面板并返回登录界面。
+    /// </summary>
     private void ReturnToLogin()
     {
         UIMgr.Instance.HidePanel<RegisterPopup>();

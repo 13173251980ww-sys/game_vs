@@ -4,6 +4,9 @@ using GameVs.Battle.Protocol;
 using Google.Protobuf;
 using UnityEngine;
 
+/// <summary>
+/// 管理战斗帧的输入发送、模拟、预测回滚和表现更新。
+/// </summary>
 public class LockStepMgr : BaseMgr<LockStepMgr>
 {
     private LockStepMgr() { }
@@ -94,6 +97,9 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         LogicFixedUpdate();
     }
     
+    /// <summary>
+    /// 按发送间隔采集输入，并限制发送进度领先执行进度。
+    /// </summary>
     public void TickInput(float deltaTime, Func<PlayerInput> collectInput)
     {
         if (_battleId == Guid.Empty)
@@ -115,10 +121,13 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         }
     }
     
+    /// <summary>
+    /// 处理预测帧确认，并按固定间隔推进逻辑帧。
+    /// </summary>
     private void LogicFixedUpdate()
     {
         ConfirmPredictedFrame();
-
+        
         if (_currentFrame == 0)
         {
             if (_frameBuffer.ContainsKey(1))
@@ -146,43 +155,51 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         {
             return;
         }
-
+        
+        // 选择下一逻辑帧，优先使用服务端确认输入。
         uint targetFrame = _currentFrame + 1;
         bool confirmed = _frameBuffer.TryGetValue(targetFrame, out var frameData);
         if (!confirmed && !TryBuildPredictedFrame(targetFrame, out frameData))
             return;
-
+        
+        // 保留执行前的动作状态，用于驱动表现层变化。
         GameState previousState = _stateHistory[_currentFrame];
         SimulateFrame(frameData);
         SyncBattlePositions(_hostCharacter.gameObject, _guestCharacter.gameObject);
         PresentActionAnimations(
             previousState.Players[1].AttackIndex, previousState.Players[2].AttackIndex,
             previousState.Players[1].FireballPhase, previousState.Players[2].FireballPhase);
-
+        
         _frameBuffer.Remove(targetFrame);
         if (confirmed)
             CommitConfirmedFrame();
     }
-
+    
+    /// <summary>
+    /// 根据输入执行一帧战斗逻辑并保存输入和状态快照。
+    /// </summary>
     private void SimulateFrame(FrameData frameData)
     {
         _fireballHits.Clear();
-
+        
         int hostAttackPower = _hostCharacter.AttackPower;
         int guestAttackPower = _guestCharacter.AttackPower;
         ExecuteLogic(frameData, hostAttackPower, guestAttackPower);
-
+        
         var host = _currentGameState.Players[1];
         var guest = _currentGameState.Players[2];
         DoHitCheck(host, guest, hostAttackPower);
         DoHitCheck(guest, host, guestAttackPower);
-
+        
         _currentFrame = frameData.FrameIndex;
         _currentGameState.FrameIndex = _currentFrame;
         _executedInputHistory[_currentFrame] = frameData.Clone();
         _stateHistory[_currentFrame] = _currentGameState.Clone();
     }
-
+    
+    /// <summary>
+    /// 确认预测帧，输入不一致时恢复快照并重新模拟。
+    /// </summary>
     private void ConfirmPredictedFrame()
     {
         if (_currentFrame == _lastConfirmedFrame ||
@@ -195,6 +212,7 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         {
             // 最多只有一帧待确认，从上一帧的快照重新执行这一帧
             GameState predictedState = _currentGameState;
+            // 恢复预测帧之前的快照，再用确认输入重新模拟。
             _currentGameState = _stateHistory[rollbackFrame - 1].Clone();
             SimulateFrame(confirmedFrame);
             _rollbackFromFrame = null;
@@ -207,14 +225,16 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         CommitConfirmedFrame();
     }
 
+    /// <summary>
+    /// 提交确认帧，并处理确认后的战斗反馈。
+    /// </summary>
     private void CommitConfirmedFrame()
     {
         GameState previousState = _stateHistory[_lastConfirmedFrame];
         var host = _currentGameState.Players[1];
         var guest = _currentGameState.Players[2];
         _lastConfirmedFrame = _currentFrame;
-
-        // 血条、飘字及结算读取已确认血量。回滚替换了状态对象，因此在这里重新绑定。
+        
         _hostCharacter.BindState(host);
         _guestCharacter.BindState(guest);
         PresentFireballHits(_hostCharacter, _guestCharacter);
@@ -222,7 +242,7 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
             PlayHitReaction(_hostCharacter.Animator);
         if (guest.Hp < previousState.Players[2].Hp)
             PlayHitReaction(_guestCharacter.Animator);
-
+        
         _localInputCache.Remove(_lastConfirmedFrame);
         if (_lastConfirmedFrame >= FrameHistoryLimit)
         {
@@ -233,6 +253,9 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         }
     }
     
+    /// <summary>
+    /// 停止帧同步更新并清理当前对局数据。
+    /// </summary>
     public void StopBattle()
     {
         _battleId = Guid.Empty;
@@ -253,6 +276,9 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         ClearFireballVisuals();
     }
     #region 闪避
+    /// <summary>
+    /// 根据输入和角色朝向计算闪避方向。
+    /// </summary>
     private static DodgeDirection GetDodgeDirection(
         PlayerState state, int moveX, int moveZ)
     {
@@ -270,6 +296,9 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         return localForward > 0 ? DodgeDirection.Forward : DodgeDirection.Backward;
     }
     
+    /// <summary>
+    /// 按逻辑帧推进闪避位移和剩余帧数。
+    /// </summary>
     private static void AdvanceDodge(PlayerState state)
     {
         int forwardX = state.ForwardXUnits;
@@ -301,6 +330,9 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         (4, 10),
         (8, 18)
     };
+    /// <summary>
+    /// 推进攻击段数、计时和输入队列。
+    /// </summary>
     private static void UpdateAttack(PlayerState state, PlayerInput input)
     {
         if (state.AttackIndex > 0)
@@ -339,6 +371,9 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
             state.AttackQueue.Add(nextIndex);
     }
     
+    /// <summary>
+    /// 在攻击命中帧检测范围并更新目标血量。
+    /// </summary>
     private void DoHitCheck(PlayerState attackerState, PlayerState targetState, int attackPower)
     {
         if (attackerState.AttackIndex == 0)
@@ -356,6 +391,9 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     #endregion
 
     #region 技能
+    /// <summary>
+    /// 推进火球蓄力、释放阶段及对应计时。
+    /// </summary>
     private static void UpdateFireball(PlayerState state, PlayerInput input, int attackPower)
     {
         switch (state.FireballPhase)
@@ -403,12 +441,18 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
             SetFireballPhase(state, FireballPhase.Release);
     }
 
+    /// <summary>
+    /// 切换火球阶段并重置阶段计时。
+    /// </summary>
     private static void SetFireballPhase(PlayerState state, FireballPhase phase)
     {
         state.FireballPhase = phase;
         state.FireballPhaseFrames = 0;
     }
 
+    /// <summary>
+    /// 根据攻击力和蓄力帧数计算火球伤害。
+    /// </summary>
     private static int CalculateFireballDamage(int attackPower, uint chargeFrames)
     {
         long numerator = attackPower * (MaxFireballChargeFrames + (long)chargeFrames);
@@ -424,6 +468,9 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         return (int)Math.Min(damage, int.MaxValue);
     }
     
+    /// <summary>
+    /// 在发射帧创建火球逻辑状态。
+    /// </summary>
     private void TrySpawnFireball(int playerId, PlayerState state, uint frameIndex)
     {
         if (state.FireballPhase != FireballPhase.Release || state.FireballPhaseFrames != FireballLaunchFrame)
@@ -446,6 +493,9 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         });
     }
 
+    /// <summary>
+    /// 推进火球并处理命中和生命周期。
+    /// </summary>
     private void AdvanceFireballs(uint frameIndex, PlayerState host, PlayerState guest)
     {
         const int distancePerFrameUnits = 3_000;
@@ -494,21 +544,21 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         var guest = _currentGameState.Players[2];
         Vector2Int hostStart = new Vector2Int(host.PositionXUnits, host.PositionZUnits);
         Vector2Int guestStart = new Vector2Int(guest.PositionXUnits, guest.PositionZUnits);
-
+        
         foreach (var entry in frame.Inputs)
         {
             PlayerInput input = entry.Value;
             PlayerState state = _currentGameState.Players[entry.Key];
             int moveX = Math.Clamp(input.MoveX, -MoveInputLimit, MoveInputLimit);
             int moveZ = Math.Clamp(input.MoveZ, -MoveInputLimit, MoveInputLimit);
-
+            
             bool wasCasting = state.FireballPhase != FireballPhase.Idle;
             if (input.DodgePressed && state.DodgeFramesLeft == 0 && state.AttackIndex == 0 && !wasCasting)
             {
                 state.DodgeDirection = GetDodgeDirection(state, moveX, moveZ);
                 state.DodgeFramesLeft = DodgeFrameCount;
             }
-
+            
             if (state.DodgeFramesLeft > 0)
             {
                 state.MoveX = 0;
@@ -519,13 +569,13 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
             
             if (!wasCasting)
                 UpdateAttack(state, input);
-
+            
             int attackPower = entry.Key == 1 ? hostAttackPower : guestAttackPower;
             UpdateFireball(state, input, attackPower);
-
+            
             if (wasCasting && state.FireballPhase == FireballPhase.Idle && input.AttackPressed)
                 UpdateAttack(state, input);
-
+            
             state.MoveX = moveX;
             state.MoveZ = moveZ;
 
@@ -550,11 +600,15 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     /// 本地玩家输入收集
     /// </summary>
     /// <param name="input"></param>
+    /// <summary>
+    /// 为本地输入分配帧号、保存副本并发送。
+    /// </summary>
     public void SendLocalInput(PlayerInput input)
     {
         input.PlayerId = localPlayerId;
         input.FrameIndex = _nextInputFrame++;
         
+        // 缓存本地真实输入，供预测时组装对应帧使用。
         _localInputCache[input.FrameIndex] = input.Clone();
         NetworkSendInput(input);
     }
@@ -564,6 +618,9 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     /// </summary>
     /// <param name="playerId"></param>
     /// <param name="state"></param>
+    /// <summary>
+    /// 注册玩家初始状态，并在双方就绪后保存初始快照。
+    /// </summary>
     public void RegisterPlayer(int playerId, PlayerState state)
     {
         _currentGameState.Players.Add(playerId, state);
@@ -578,27 +635,30 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     /// <param name="frameIndex"></param>
     /// <param name="frame"></param>
     /// <returns></returns>
+    /// <summary>
+    /// 结合本地输入和对手最近确认的移动输入组装预测帧。
+    /// </summary>
     private bool TryBuildPredictedFrame(uint frameIndex, out FrameData frame)
     {
         frame = null;
-
+        
         if (!_localInputCache.TryGetValue(frameIndex, out var localInput))
             return false;
-
+        
         int opponentId = localPlayerId == 1 ? 2 : 1;
         var opponentInput = new PlayerInput
         {
             PlayerId = opponentId,
             FrameIndex = frameIndex
         };
-
+        
         if (_confirmedInputHistory.TryGetValue(_lastConfirmedFrame, out var confirmedFrame))
         {
             var lastOpponentInput = confirmedFrame.Inputs[opponentId];
             opponentInput.MoveX = lastOpponentInput.MoveX;
             opponentInput.MoveZ = lastOpponentInput.MoveZ;
         }
-
+        
         frame = new FrameData
         {
             BattleId = _battleId.ToString("D"),
@@ -612,6 +672,9 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     
     #region 表现层(表现与逻辑分离)
     #region 总更新
+    /// <summary>
+    /// 根据当前逻辑状态更新角色和火球表现。
+    /// </summary>
     private void UpdatePresentation()
     {
         var battle = BattleMgr.Instance;
@@ -629,6 +692,9 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         UpdateFireballPresentation(host, guest);
     }
     
+    /// <summary>
+    /// 根据状态变化触发双方的动作动画。
+    /// </summary>
     private void PresentActionAnimations(
         int previousHostAttack, int previousGuestAttack,
         FireballPhase previousHostFireballPhase, FireballPhase previousGuestFireballPhase)
@@ -648,12 +714,18 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     #endregion
     
     #region 同步模型根节点坐标
+    /// <summary>
+    /// 将双方角色根节点同步到逻辑位置。
+    /// </summary>
     private void SyncBattlePositions(GameObject host, GameObject guest)
     {
         SyncPlayerRoot(1, host);
         SyncPlayerRoot(2, guest);
     }
     
+    /// <summary>
+    /// 更新角色根节点，同时保留模型当前世界位置。
+    /// </summary>
     private void SyncPlayerRoot(int playerId, GameObject role)
     {
         var state = _currentGameState.Players[playerId];
@@ -669,6 +741,9 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     #endregion
     
     #region 插值计算模型相对于根节点的坐标
+    /// <summary>
+    /// 让模型平滑追赶根节点并更新移动动画。
+    /// </summary>
     private void ApplyPlayerPosition(int playerId, GameObject role)
     {
         if (role == null ||
@@ -706,11 +781,14 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         _fireballHits.Clear();
     }
 
+    /// <summary>
+    /// 根据逻辑火球状态创建、移动和清理画面对象。
+    /// </summary>
     private void UpdateFireballPresentation(GameObject host, GameObject guest)
     {
         ApplyChargeBallPresentation(1, host);
         ApplyChargeBallPresentation(2, guest);
-
+        
         _activeFireballIds.Clear();
         foreach (var fireball in _currentGameState.Fireballs)
         {
@@ -919,12 +997,18 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     #endregion
     
     #region 网络层
+    /// <summary>
+    /// 将本地输入封装为客户端消息并发送。
+    /// </summary>
     private void NetworkSendInput(PlayerInput input)
     {
         var message = new BattleClientMessage { Input = input };
         NetWorkMgr._kcpAPI.Send(message.ToByteArray());
     }
     
+    /// <summary>
+    /// 校验并缓存服务端确认帧，对已预测输入进行核对。
+    /// </summary>
     public void NetworkReceiveInput(FrameData frameData)
     {
         if (frameData == null || _battleId == Guid.Empty)
@@ -949,9 +1033,10 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
             return;
         }
         
+        // 去重并保存确认输入，供预测核对与回滚使用。
         if (!_confirmedInputHistory.TryAdd(frameIndex, frameData))
             return;
-
+        
         #region 状态核对(决定是否要回滚)
         //本地还没执行这一帧，放进待执行缓冲区
         if (frameIndex > _currentFrame)
@@ -959,17 +1044,17 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
             _frameBuffer.TryAdd(frameIndex, frameData);
             return;
         }
-
+        
         //本地已经执行这一帧，取出当时实际使用的输入
         if (!_executedInputHistory.TryGetValue(frameIndex, out var executedFrame))
             return;
 
         bool hostMatches = executedFrame.Inputs[1].Equals(frameData.Inputs[1]);
         bool guestMatches = executedFrame.Inputs[2].Equals(frameData.Inputs[2]);
-
+        
         if (hostMatches && guestMatches)
             return;
-
+        
         //保留最早需要重算的帧
         if (!_rollbackFromFrame.HasValue || frameIndex < _rollbackFromFrame.Value)
             _rollbackFromFrame = frameIndex;

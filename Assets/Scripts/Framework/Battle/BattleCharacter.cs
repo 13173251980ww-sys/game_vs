@@ -2,6 +2,9 @@
 using System;
 using GameVs.Battle.Protocol;
 
+/// <summary>
+/// 管理场景中角色的战斗属性与表现。
+/// </summary>
 public class BattleCharacter : MonoBehaviour
 {
     [SerializeField] private SkinnedMeshRenderer[] appearanceRenderers;
@@ -24,6 +27,9 @@ public class BattleCharacter : MonoBehaviour
         }
     }
     
+    /// <summary>
+    /// 将角色默认外观配置应用到模型。
+    /// </summary>
     internal bool ApplyDefaultAppearance(CharacterDefaultAppearance appearance)
     {
         if (!appearance.TryApplyTo(appearanceRenderers))
@@ -39,6 +45,9 @@ public class BattleCharacter : MonoBehaviour
     #region 攻击力
     public int AttackPower { get; private set; }
     
+    /// <summary>
+    /// 根据角色配置初始化攻击力。
+    /// </summary>
     public void InitializeAttackPower(int attackPower)
     {
         AttackPower = Mathf.Max(1, attackPower);
@@ -52,6 +61,9 @@ public class BattleCharacter : MonoBehaviour
 
     private PlayerState _healthState;
 
+    /// <summary>
+    /// 根据角色配置初始化生命值。
+    /// </summary>
     public void InitializeHealth(int maxHp)
     {
         _healthState = null;
@@ -59,12 +71,18 @@ public class BattleCharacter : MonoBehaviour
         CurrentHp = MaxHp;
     }
 
+    /// <summary>
+    /// 绑定用于战斗的逻辑状态。
+    /// </summary>
     public void BindState(PlayerState state)
     {
         _healthState = state;
         SyncHpFromState();
     }
 
+    /// <summary>
+    /// 将逻辑状态中的血量同步到角色显示数据。
+    /// </summary>
     public void SyncHpFromState()
     {
         if (_healthState == null || CurrentHp == _healthState.Hp)
@@ -86,6 +104,9 @@ public class BattleCharacter : MonoBehaviour
     private MeshRenderer _chargeBallVisual;
     private MaterialPropertyBlock _fireballProperties;
     
+    /// <summary>
+    /// 更新角色手中蓄力火球的显示。
+    /// </summary>
     public void PresentChargeBall(bool visible, float chargeRatio)
     {
         if (!visible)
@@ -131,6 +152,9 @@ public class BattleCharacter : MonoBehaviour
         _chargeBallVisual.gameObject.SetActive(true);
     }
 
+    /// <summary>
+    /// 创建并初始化飞行火球表现对象。
+    /// </summary>
     public Transform CreateFireballVisual(Vector3 position, Vector3 direction, float chargeRatio)
     {
         MeshRenderer renderer = CreateFireballRenderer("FireballVisual");
@@ -152,6 +176,9 @@ public class BattleCharacter : MonoBehaviour
         return visual;
     }
 
+    /// <summary>
+    /// 在命中位置播放火球反馈效果。
+    /// </summary>
     public void PlayFireballImpact(Vector3 position, float chargeRatio)
     {
         if (fireballImpactPrefab == null)

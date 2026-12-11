@@ -6,6 +6,10 @@ using System.Threading.Tasks;
 using UnityEngine;
 using System.Collections;
 
+/// <summary>
+/// WebSocket 管理器。
+/// 创建后端连接对象，负责实时消息收发、心跳检测和断线重连。
+/// </summary>
 public class WebSocketMgr : BaseMgr<WebSocketMgr>
 {
     private WebSocketMgr() { }
@@ -15,23 +19,30 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
         return new BackendAPI(url);
     }
     
+    /// <summary>
+    /// 管理一个后端 WebSocket 连接。
+    /// </summary>
     public class BackendAPI
     {
+        // WebSocket 服务端地址和当前连接
         private readonly string _url;
         private WebSocket _socket;
+        
+        // 最近发送心跳和收到心跳回复的时间
         private float _lastPingTime;
         private float _lastPongTime;
         private bool _heartbeatTimedOut;
 
+        // 每 10 秒发送一次心跳，30 秒没有回复则判定超时
         private const float HeartbeatInterval = 10f;
         private const float HeartbeatTimeout = 30f;
         
+        // 是否允许自动重连，以及当前重连任务和次数
         private bool _shouldReconnect;
-        
         private Coroutine _reconnectCoroutine;
-        
         private int _reconnectAttempts;
 
+        // 重连间隔为 3 秒，最多尝试 5 次
         private const float ReconnectInterval = 3f;
         private const int MaxReconnectAttempts = 5;
         
@@ -40,6 +51,9 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
             _url = url;
         }
         
+        /// <summary>
+        /// 连接 WebSocket 服务端，并注册连接、消息、错误和关闭回调。
+        /// </summary>
         public void Connect(
             UnityAction success = null,
             UnityAction<string> fail = null)
@@ -56,11 +70,13 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
             if (_socket != null && _socket.State != WebSocketState.Closed)
                 return;
             
+            // 连接时携带登录令牌，供服务端识别用户身份
             var headers = new Dictionary<string, string>
             {
                 { "Authorization", $"Bearer {AuthSession.AccessToken}" }
             };
             
+            // 将 Tick 注册到 MonoMgr，用于分发消息和检测心跳
             MonoMgr.Instance.RemoveUpdateEvent(Tick);
             MonoMgr.Instance.AddUpdateEvent(Tick);
             
@@ -68,6 +84,7 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
             
             _socket.OnMessage += OnMessageReceived;
             
+            // 连接成功后重置重连次数和心跳计时
             _socket.OnOpen += () =>
             {
                 _reconnectAttempts = 0;
@@ -105,6 +122,7 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
                 fail?.Invoke(error);
             };
             
+            // 连接关闭后，根据是否允许重连决定后续处理
             _socket.OnClose += code =>
             {
                 Debug.LogWarning($"WebSocket 已断开，关闭代码：{code}");
@@ -133,6 +151,10 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
             _ = _socket.Connect();
         }
         
+        /// <summary>
+        /// 将消息类型和业务数据封装为 JSON，通过 WebSocket 发送。
+        /// 连接不可用时抛出异常，由调用方处理。
+        /// </summary>
         public async Task SendAsync<T>(string type, T payload)
         {
             var socket = _socket;
@@ -147,13 +169,15 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
             var message = new WebSocketMessage<T>
             {
                 type = type,
-                requestId = System.Guid.NewGuid().ToString("N"),
                 payload = payload
             };
 
             await socket.SendText(JsonUtility.ToJson(message));
         }
 
+        /// <summary>
+        /// 接收服务端消息，根据消息类型解析业务数据并分发处理。
+        /// </summary>
         private void OnMessageReceived(byte[] bytes)
         {
             string json = Encoding.UTF8.GetString(bytes);
@@ -164,12 +188,15 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
             if (message == null)
                 return;
 
+            // 先读取消息类型，再按类型反序列化对应的 payload
             switch (message.type)
             {
+                // 收到心跳回复，更新最近一次收到回复的时间
                 case "system.pong":
                     _lastPongTime = Time.realtimeSinceStartup;
                     Debug.Log("收到服务端心跳回复");
                     break;
+                // 收到好友申请，显示提示；申请面板存在时刷新列表
                 case "friend.request.received":
                 {
                     var notificationMessage =
@@ -199,6 +226,7 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
 
                     break;
                 }
+                // 对方同意好友申请，刷新好友列表并显示提示
                 case "friend.request.accepted":
                 {
                     var notificationMessage =
@@ -223,6 +251,7 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
 
                     break;
                 }
+                // 收到战斗结束通知，处理返回房间和房间界面刷新
                 case "battle.ended":
                 {
                     var notification = JsonUtility.FromJson<WebSocketMessage<BattleEndedNotification>>(json)?.payload;
@@ -239,6 +268,7 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
                         panel.Refresh();
                     break;
                 }
+                // 房间成员发生变化时，刷新当前房间界面
                 case "room.members.changed":
                 {
                     var notificationMessage =
@@ -261,6 +291,7 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
 
                     break;
                 }
+                // 收到房间聊天消息，交给房间面板展示
                 case "room.chat.received":
                 {
                     var chatMessage =
@@ -281,6 +312,7 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
 
                     break;
                 }
+                // 收到服务端返回的聊天发送错误
                 case "room.chat.error":
                 {
                     var errorMessage =
@@ -301,6 +333,9 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
             }
         }
         
+        /// <summary>
+        /// 向服务端发送应用层心跳消息 system.ping。
+        /// </summary>
         private async Task SendHeartbeatAsync()
         {
             try
@@ -322,11 +357,15 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
             }
         }
         
+        /// <summary>
+        /// 每帧分发 WebSocket 消息，并检查心跳发送和超时状态。
+        /// </summary>
         private void Tick()
         {
             if (_socket == null)
                 return;
             
+            // 分发 NativeWebSocket 接收到的消息和连接事件
             _socket.DispatchMessageQueue();
 
             if (_socket.State != WebSocketState.Open || _heartbeatTimedOut)
@@ -334,6 +373,7 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
 
             float now = Time.realtimeSinceStartup;
             
+            // 长时间未收到 pong 时标记超时并终止连接
             if (now - _lastPongTime >= HeartbeatTimeout)
             {
                 _heartbeatTimedOut = true;
@@ -344,6 +384,7 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
                 return;
             }
 
+            // 到达心跳间隔时发送一次 ping
             if (now - _lastPingTime >= HeartbeatInterval)
             {
                 _lastPingTime = now;
@@ -351,6 +392,9 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
             }
         }
         
+        /// <summary>
+        /// 检查重连条件，并启动延迟重连协程。
+        /// </summary>
         private void StartReconnect()
         {
             // 主动退出时不重连，也不重复启动协程。
@@ -372,6 +416,9 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
                 MonoMgr.Instance.StartCoroutine(ReconnectAfterDelay());
         }
         
+        /// <summary>
+        /// 等待重连间隔后，再次检查登录和连接状态并尝试连接。
+        /// </summary>
         private IEnumerator ReconnectAfterDelay()
         {
             // 使用真实时间，游戏暂停时也可以等待重连。
@@ -406,6 +453,9 @@ public class WebSocketMgr : BaseMgr<WebSocketMgr>
             Connect();
         }
         
+        /// <summary>
+        /// 主动关闭 WebSocket，停止重连任务并移除 Tick 回调。
+        /// </summary>
         public async Task DisconnectAsync()
         {
             _shouldReconnect = false;

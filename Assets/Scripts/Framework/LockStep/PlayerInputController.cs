@@ -21,6 +21,9 @@ public class PlayerInputController : MonoBehaviour
     private bool _fireballPressedPending;
     private bool _fireballReleasedPending;
 
+    /// <summary>
+    /// 绑定本地角色和输入动作，开始采集输入。
+    /// </summary>
     public void StartCollecting(BattleCharacter character, Transform movementCamera)
     {
         _character = character;
@@ -35,6 +38,9 @@ public class PlayerInputController : MonoBehaviour
         enabled = true;
     }
 
+    /// <summary>
+    /// 读取移动方向及按键变化，并按帧同步节奏提交输入。
+    /// </summary>
     private void Update()
     {
         if (_character == null)
@@ -53,6 +59,9 @@ public class PlayerInputController : MonoBehaviour
         LockStepMgr.Instance.TickInput(Time.deltaTime, BuildLocalInput);
     }
 
+    /// <summary>
+    /// 将当前移动和待处理按键封装为玩家输入。
+    /// </summary>
     private PlayerInput BuildLocalInput()
     {
         var input = new PlayerInput
@@ -69,12 +78,18 @@ public class PlayerInputController : MonoBehaviour
         return input;
     }
 
+    /// <summary>
+    /// 停止采集输入并清除待处理按键。
+    /// </summary>
     public void StopCollecting()
     {
         enabled = false;
         ClearPendingInput();
     }
 
+    /// <summary>
+    /// 清除待发送的按键触发标记。
+    /// </summary>
     private void ClearPendingInput()
     {
         _dodgePending = false;

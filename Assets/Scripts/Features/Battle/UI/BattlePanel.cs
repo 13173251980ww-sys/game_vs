@@ -5,6 +5,9 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Events;
 
+/// <summary>
+/// 展示战斗双方的信息与战斗操作界面。
+/// </summary>
 public class BattlePanel : BasePanel
 {
     private BattleCharacter _player;
@@ -13,6 +16,9 @@ public class BattlePanel : BasePanel
     private int _opponentHp;
     private readonly List<Sequence> _damageAnimations = new List<Sequence>();
     
+    /// <summary>
+    /// 设置战斗双方角色信息并初始化界面。
+    /// </summary>
     public void SetBattleInfo(
         BattleCharacter player, CharacterConfig playerConfig,
         BattleCharacter opponent, CharacterConfig opponentConfig)

@@ -23,17 +23,17 @@ public class DOTweenMgr : BaseMgr<DOTweenMgr>
         sequence.SetUpdate(true);
         
         sequence.SetLink(target.gameObject);
-
+        
         sequence.Append(
             target.DOAnchorPos(visiblePosition, moveDuration)
                 .SetEase(Ease.OutCubic));
-
+        
         sequence.AppendInterval(stayDuration);
-
+        
         sequence.Append(
             target.DOAnchorPos(hiddenPosition, moveDuration)
                 .SetEase(Ease.InCubic));
-
+        
         return sequence;
     }
     

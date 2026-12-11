@@ -15,6 +15,9 @@ public class BattleResultState : BattleState
         _reportedOutcome = outcome;
     }
 
+    /// <summary>
+    /// 进入结算状态并显示结算面板。
+    /// </summary>
     public override void Enter()
     {
         UIMgr.Instance.ShowPanel<BattleResultPopup>(
@@ -33,6 +36,9 @@ public class BattleResultState : BattleState
     }
 
     #region 战斗结算
+    /// <summary>
+    /// 提交对局结算并处理结果。
+    /// </summary>
     private void SubmitSettlement(BattleResultPopup popup)
     {
         popup.SetResult("结算中…", null);
@@ -72,6 +78,9 @@ public class BattleResultState : BattleState
         }
     }
 
+    /// <summary>
+    /// 请求结束对局并处理返回房间。
+    /// </summary>
     private void RequestBattleEnd(BattleResultPopup popup)
     {
         int roomId = battle.RoomId;
@@ -103,6 +112,9 @@ public class BattleResultState : BattleState
     }
     #endregion
     
+    /// <summary>
+    /// 退出结算状态并执行清理。
+    /// </summary>
     public override void Exit()
     {
         UIMgr.Instance.HidePanel<BattleResultPopup>();

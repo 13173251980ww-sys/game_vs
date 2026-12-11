@@ -1,6 +1,9 @@
 ﻿using System;
 using UnityEngine.UI;
 
+/// <summary>
+/// 展示当前对局的结算界面。
+/// </summary>
 public class BattleResultPopup : PopupPanel
 {
     private Action _onButtonClick;

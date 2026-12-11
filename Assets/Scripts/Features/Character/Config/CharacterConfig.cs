@@ -1,5 +1,8 @@
 using UnityEngine;
 
+/// <summary>
+/// 配置角色展示、战斗属性与资源地址。
+/// </summary>
 [CreateAssetMenu(
     fileName="NewCharacterConfig",
     menuName="Game/角色配置")]

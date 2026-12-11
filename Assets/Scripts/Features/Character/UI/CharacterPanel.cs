@@ -2,11 +2,27 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>
+/// 请求角色持有数据，按筛选和排序结果展示角色卡片。
+/// </summary>
 public class CharacterPanel : BasePanel
 {
     [SerializeField] private CharacterCatalog _characterCatalog;
     [SerializeField] private CharacterCard _cardPrefab;
     private OwnedCharacterItem[] _ownedCharacters;
+    private int _refreshVersion;
+
+    private void OnEnable()
+    {
+        EventCenter.Instance.AddListener<int>(E_EventType.E_OwnedCharactersChanged, OnOwnedCharactersChanged);
+    }
+
+    private void OnDisable()
+    {
+        EventCenter.Instance.RemoveListener<int>(E_EventType.E_OwnedCharactersChanged, OnOwnedCharactersChanged);
+    }
+
+    private void OnOwnedCharactersChanged(int _) => Refresh();
     
     protected override void ClickButton(string controlName)
     {
@@ -33,6 +49,9 @@ public class CharacterPanel : BasePanel
         }
     }
     
+    /// <summary>
+    /// 根据筛选和排序结果重新生成角色卡片。
+    /// </summary>
     private void SetCharacterInfo()
     {
         if (this == null || _ownedCharacters == null)
@@ -41,6 +60,7 @@ public class CharacterPanel : BasePanel
         int filterIndex = GetControl<Dropdown>("FilterDropdown")?.value ?? 0;
         int sortIndex = GetControl<Dropdown>("SortDropdown")?.value ?? 0;
 
+        // 先筛选再排序，使用结果重建卡片列表。
         var characters = FilterCharacters(filterIndex);
         SortCharacters(characters, sortIndex);
         
@@ -84,13 +104,24 @@ public class CharacterPanel : BasePanel
         Refresh();
     }
     
+    /// <summary>
+    /// 请求已拥有角色，并忽略过期的异步响应。
+    /// </summary>
     public void Refresh()
     {
+        int version = ++_refreshVersion;
         NetWorkMgr._httpAPI.Get<OwnedCharactersResponse>(
             "/api/characters/owned",
-            OnOwnedCharactersLoaded);
+            response =>
+            {
+                if (version == _refreshVersion)
+                    OnOwnedCharactersLoaded(response);
+            });
     }
     
+    /// <summary>
+    /// 保存服务端返回的持有数据并更新界面。
+    /// </summary>
     private void OnOwnedCharactersLoaded(OwnedCharactersResponse response)
     {
         if (this == null || response?.characters == null)
@@ -101,6 +132,9 @@ public class CharacterPanel : BasePanel
         SetCharacterInfo();
     }
     
+    /// <summary>
+    /// 根据筛选选项生成角色列表。
+    /// </summary>
     private List<OwnedCharacterItem> FilterCharacters(int filterIndex)
     {
         var result = new List<OwnedCharacterItem>();
@@ -123,6 +157,9 @@ public class CharacterPanel : BasePanel
         return result;
     }
     
+    /// <summary>
+    /// 根据选项按角色 ID 或名称排序。
+    /// </summary>
     private void SortCharacters(List<OwnedCharacterItem> characters, int sortIndex)
     {
         var comparer = System.StringComparer.CurrentCultureIgnoreCase;
