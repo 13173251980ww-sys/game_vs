@@ -48,10 +48,4 @@ flowchart LR
 
 HTTP 承载业务请求，WebSocket 承载实时通知，KCP 承载对局帧数据。后端源码单独维护。 [game_vs_backend](https://github.com/13173251980ww-sys/game_vs_backend)
 
-### 角色外观如何热更新
-
-客户端启动时用 Addressables 比较本地与 OSS 的 **Catalog Hash**。目录有变化时应用新版 Catalog，再检查目标外观包的下载大小。缺少的包下载到本地缓存，更新面板按实际下载字节显示进度。
-
-发布外观增量时，使用对应 APK 的 `addressables_content_state.bin` 构建内容更新，依次上传**新 AB 包、同名 Catalog、Hash**。已安装的客户端可以继续用同一个 APK 获取新的外观内容。 [启动更新逻辑](Assets/Scripts/Main.cs) · [外观分组](Assets/Settings/AddressableAssetsData/AssetGroups/CharacterDefaultAppearance.asset)
-
 欢迎在 [Issues](https://github.com/13173251980ww-sys/game_vs/issues) 反馈安装、联机和对战体验。
