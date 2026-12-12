@@ -28,6 +28,14 @@ public class UIMgr:BaseMgr<UIMgr>
     
     public Camera UICamera => _uiCamera;
 
+    internal void SetScreenSpaceOverlay(bool enabled)
+    {
+        _uiCanvas.renderMode = enabled ? RenderMode.ScreenSpaceOverlay : RenderMode.ScreenSpaceCamera;
+        _uiCanvas.worldCamera = enabled ? null : _uiCamera;
+        if (_uiCamera != null)
+            _uiCamera.enabled = !enabled;
+    }
+
     // Canvas 下的各个 UI 层级父节点
     private Transform _bottomLayer;
     private Transform _middleLayer;

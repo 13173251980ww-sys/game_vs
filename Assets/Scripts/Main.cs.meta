@@ -1,3 +1,12 @@
 fileFormatVersion: 2
 guid: f0819aaee20c43afbf010ceb81b37d30
-timeCreated: 1794482823
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - updatePanelPrefab: {fileID: 6161052606047413764, guid: d9dbd72079d6dbf40bf2d20a0554df3a, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

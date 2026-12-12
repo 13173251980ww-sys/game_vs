@@ -20,9 +20,10 @@ public class BattleExitingState : BattleState
         {
             battle.ReleaseBattleCharacters();
 
-            var uiCameraData = UIMgr.Instance.UICamera
-                .GetUniversalAdditionalCameraData();
-            uiCameraData.renderType = CameraRenderType.Base;
+            var uiManager = UIMgr.Instance;
+            if (uiManager.UICamera != null)
+                uiManager.UICamera.GetUniversalAdditionalCameraData().renderType = CameraRenderType.Base;
+            uiManager.SetScreenSpaceOverlay(false);
 
             MusicMgr.Instance.PlayBKMusic("Main");
             UIMgr.Instance.ShowPanel<MainPanel>(E_UILayer.Bottom);

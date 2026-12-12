@@ -44,20 +44,7 @@ public class BattlePreparingState : BattleState
         //播放背景音乐
         MusicMgr.Instance.PlayBKMusic("Fight");
         
-        //设置摄像机
-        var mainCamera = Camera.main;
-        var uiCamera = UIMgr.Instance.UICamera;
-        
-        var mainCameraData = mainCamera.GetUniversalAdditionalCameraData();
-        mainCameraData.renderType = CameraRenderType.Base;
-        
-        var uiCameraData = uiCamera.GetUniversalAdditionalCameraData();
-        uiCameraData.renderType = CameraRenderType.Overlay;
-        
-        var cameraStack = mainCameraData.cameraStack;
-        
-        if (!cameraStack.Contains(uiCamera))
-            cameraStack.Add(uiCamera);
+        ConfigureBattleCameras();
         
         //生成角色并进行摄像机跟随
         SpawnCharacter(
@@ -69,6 +56,37 @@ public class BattlePreparingState : BattleState
             battle.GuestCharacterId,
             "GuestSpawnPoint",
             !battle.IsRoomHost);
+    }
+
+    private static void ConfigureBattleCameras()
+    {
+        var uiManager = UIMgr.Instance;
+        var mainCamera = Camera.main;
+        var uiCamera = uiManager.UICamera;
+        if (mainCamera != null && uiCamera != null)
+        {
+            var mainCameraData = mainCamera.GetUniversalAdditionalCameraData();
+            var uiCameraData = uiCamera.GetUniversalAdditionalCameraData();
+            var mainRenderer = mainCameraData.scriptableRenderer;
+            var uiRenderer = uiCameraData.scriptableRenderer;
+            if (mainRenderer != null && uiRenderer != null &&
+                mainRenderer.GetType() == uiRenderer.GetType() &&
+                uiRenderer.SupportsCameraStackingType(CameraRenderType.Overlay))
+            {
+                mainCameraData.renderType = CameraRenderType.Base;
+                var cameraStack = mainCameraData.cameraStack;
+                if (cameraStack != null)
+                {
+                    uiCameraData.renderType = CameraRenderType.Overlay;
+                    if (!cameraStack.Contains(uiCamera))
+                        cameraStack.Add(uiCamera);
+                    return;
+                }
+            }
+        }
+
+        Debug.LogWarning("战斗相机栈不可用，使用屏幕叠加模式显示战斗界面。");
+        uiManager.SetScreenSpaceOverlay(true);
     }
     
     /// <summary>

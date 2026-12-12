@@ -1,7 +1,7 @@
 ﻿using UnityEngine.UI;
 
 /// <summary>
-/// 提交注册请求，并在注册成功后尝试登录。
+/// 提交注册请求，并使用注册返回的会话进入游戏。
 /// </summary>
 public class RegisterPopup : PopupPanel
 {
@@ -41,15 +41,26 @@ public class RegisterPopup : PopupPanel
         NetWorkMgr._httpAPI.Post<RegisterResponse>(
             "/api/auth/register",
             request,
-            _ => LoginAfterRegistration(request),
+            response => OnRegisterSucceeded(response, request),
             _ => _isRegistering = false);
     }
 
     /// <summary>
-    /// 注册成功后使用相同账号密码发起登录。
+    /// 使用注册返回的令牌；旧后端未返回令牌时继续发起登录。
     /// </summary>
-    private void LoginAfterRegistration(RegisterRequest registration)
+    private void OnRegisterSucceeded(RegisterResponse response, RegisterRequest registration)
     {
+        if (response != null && !string.IsNullOrWhiteSpace(response.accessToken))
+        {
+            OnLoginSucceeded(new LoginResponse
+            {
+                id = response.id,
+                username = response.username,
+                accessToken = response.accessToken
+            });
+            return;
+        }
+
         var request = new LoginRequest
         {
             username = registration.username,

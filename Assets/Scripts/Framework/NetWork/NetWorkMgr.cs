@@ -19,8 +19,12 @@ public static class NetWorkMgr
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Init()
     {
-        _httpAPI = HTTPMgr.Instance.ForBackend("http://localhost:5094");
-        _wsAPI = WebSocketMgr.Instance.ForBackend("ws://localhost:5094/ws");
-        _kcpAPI = BattleKcpMgr.Instance.ForBackend("127.0.0.1", 7777);
+        // _httpAPI = HTTPMgr.Instance.ForBackend("http://localhost:5094");
+        // _wsAPI = WebSocketMgr.Instance.ForBackend("ws://localhost:5094/ws");
+        // _kcpAPI = BattleKcpMgr.Instance.ForBackend("127.0.0.1", 7777);
+        
+        _httpAPI = HTTPMgr.Instance.ForBackend("https://api.amadeuscristina.site");
+        _wsAPI = WebSocketMgr.Instance.ForBackend("wss://api.amadeuscristina.site/ws");
+        _kcpAPI = BattleKcpMgr.Instance.ForBackend("api.amadeuscristina.site", 7777);
     }
 }

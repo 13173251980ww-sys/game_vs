@@ -18,22 +18,26 @@ MonoBehaviour:
   - m_GUID: bc4a357e0ff45debbafad060c677fde0
     m_Address: Characters/Vita/DefaultAppearance
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - character-appearance
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c879aa10be0156ef8bbb6cd3db0343b9
     m_Address: Characters/Vivi/DefaultAppearance
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - character-appearance
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d4d4e8baa96558dc82d03b7b641efb1f
     m_Address: Characters/Rubin/DefaultAppearance
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - character-appearance
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e6b975c71c675c9b9ff69f7e3a08d8fc
     m_Address: Characters/Shibu/DefaultAppearance
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - character-appearance
     FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: a038ee329f1fd2a45a4d672f434de0fb, type: 2}
