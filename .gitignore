@@ -42,6 +42,11 @@
 # Jetbrains Rider personal-layer settings
 *.DotSettings.user
 
+# Local tooling and Blender working files
+/Blender/
+/.idea/
+/.codex/
+
 # Visual Studio cache directory
 .vs/
 
