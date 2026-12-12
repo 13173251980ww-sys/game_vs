@@ -64,6 +64,7 @@ MonoBehaviour:
   m_overridePlayerVersion: '[UnityEditor.PlayerSettings.bundleVersion]'
   m_GroupAssets:
   - {fileID: 11400000, guid: 505f81b6cc0a1a64c9827823ffde1463, type: 2}
+  - {fileID: 11400000, guid: ed835c6ec6f5e9d4d8434f3fd93e7b59, type: 2}
   - {fileID: 11400000, guid: 983c8966828a9d84da148b3ab5611dcc, type: 2}
   - {fileID: 11400000, guid: 34a009764ec70ff4e9b2b8caecb79fde, type: 2}
   - {fileID: 11400000, guid: 3488c56accc380b46be8cdfe2ed237b5, type: 2}

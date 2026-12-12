@@ -15,7 +15,7 @@ MonoBehaviour:
   renderers:
   - mesh: {fileID: 2959467708922500008, guid: 2679855bb0f39717e72bbe3fe1716aac, type: 3}
     materials:
-    - {fileID: 2100000, guid: 2b1ffe003cebcef34d48b3c7e2e72b4f, type: 2}
+    - {fileID: 2100000, guid: 564660760840ca840be147ea9f53e79f, type: 2}
     - {fileID: 2100000, guid: c75ba168a7d7af8157643b52267b30ba, type: 2}
     - {fileID: 2100000, guid: 07e4993cea584922ef664a1077c840a2, type: 2}
     - {fileID: 2100000, guid: 9e53acd37be7d5b13d2be25649579d69, type: 2}

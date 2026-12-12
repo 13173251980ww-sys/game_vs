@@ -27,12 +27,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - character-appearance
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: d4d4e8baa96558dc82d03b7b641efb1f
-    m_Address: Characters/Rubin/DefaultAppearance
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - character-appearance
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e6b975c71c675c9b9ff69f7e3a08d8fc
     m_Address: Characters/Shibu/DefaultAppearance
     m_ReadOnly: 0
