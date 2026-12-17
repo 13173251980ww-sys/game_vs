@@ -7,6 +7,17 @@ public class LoginPopup : PopupPanel
 {
     private bool _isLoggingIn;
 
+    public override void ShowMe()
+    {
+        base.ShowMe();
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        // 等手指抬起后再由 OnPointerClick 弹出键盘，避免按下时的原生界面切换打断触摸。
+        GetControl<InputField>("AccountInput").shouldActivateOnSelect = false;
+        GetControl<InputField>("PasswordInput").shouldActivateOnSelect = false;
+#endif
+    }
+
     protected override void ClickButton(string controlName)
     {
         if (_isLoggingIn)
