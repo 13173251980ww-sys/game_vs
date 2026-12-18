@@ -7,11 +7,18 @@ using GameVs.Battle.Protocol;
 /// </summary>
 public class BattleCharacter : MonoBehaviour
 {
+    private static readonly int HitReactState = Animator.StringToHash("HitReaction.HitReact");
+    private static readonly int EmptyHitReactionState = Animator.StringToHash("HitReaction.Empty");
+
     [SerializeField] private SkinnedMeshRenderer[] appearanceRenderers;
+    private int _hitReactionLayer;
 
     private void Awake()
     {
         Animator = GetComponentInChildren<Animator>();
+        _hitReactionLayer = Animator.GetLayerIndex("HitReaction");
+        if (_hitReactionLayer >= 0)
+            Animator.SetLayerWeight(_hitReactionLayer, 0f);
 
         foreach (var node in GetComponentsInChildren<Transform>(true))
         {
@@ -41,6 +48,27 @@ public class BattleCharacter : MonoBehaviour
 
     //动画
     public Animator Animator { get; private set; }
+
+    internal void PlayHitReaction()
+    {
+        if (_hitReactionLayer < 0)
+            return;
+
+        Animator.SetLayerWeight(_hitReactionLayer, 1f);
+        Animator.CrossFadeInFixedTime(HitReactState, 0.03f, _hitReactionLayer, 0f);
+    }
+
+    private void LateUpdate()
+    {
+        // 受击退出过渡结束后，关闭覆盖层，把上半身交回基础动画层。
+        if (_hitReactionLayer >= 0 &&
+            Animator.GetLayerWeight(_hitReactionLayer) > 0f &&
+            !Animator.IsInTransition(_hitReactionLayer) &&
+            Animator.GetCurrentAnimatorStateInfo(_hitReactionLayer).fullPathHash == EmptyHitReactionState)
+        {
+            Animator.SetLayerWeight(_hitReactionLayer, 0f);
+        }
+    }
     
     #region 攻击力
     public int AttackPower { get; private set; }

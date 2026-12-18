@@ -239,9 +239,9 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
         _guestCharacter.BindState(guest);
         PresentFireballHits(_hostCharacter, _guestCharacter);
         if (host.Hp < previousState.Players[1].Hp)
-            PlayHitReaction(_hostCharacter.Animator);
+            _hostCharacter.PlayHitReaction();
         if (guest.Hp < previousState.Players[2].Hp)
-            PlayHitReaction(_guestCharacter.Animator);
+            _guestCharacter.PlayHitReaction();
         
         _localInputCache.Remove(_lastConfirmedFrame);
         if (_lastConfirmedFrame >= FrameHistoryLimit)
@@ -885,13 +885,6 @@ public class LockStepMgr : BaseMgr<LockStepMgr>
     #endregion
     
     #region 更新动画
-    private static void PlayHitReaction(Animator animator)
-    {
-        int layer = animator.GetLayerIndex("HitReaction");
-        if (layer >= 0)
-            animator.CrossFadeInFixedTime("HitReaction.HitReact", 0.03f, layer, 0f);
-    }
-
     //移动动画
     private void ApplyMoveAnimation(GameObject role, PlayerState state)
     {
