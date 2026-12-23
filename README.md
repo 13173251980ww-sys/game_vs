@@ -2,6 +2,14 @@
 
 # game_vs · 帧同步格斗手游
 
+[![Windows 双客户端联机实录，点击观看完整演示](docs/demo/preview.webp)](https://media.githubusercontent.com/media/13173251980ww-sys/game_vs/main/docs/demo/lockstep.mp4)
+
+**[▶ 观看完整实机演示](https://media.githubusercontent.com/media/13173251980ww-sys/game_vs/main/docs/demo/lockstep.mp4)** · 1 分 52 秒 · 1080p · [下载 MP4](docs/demo/lockstep.mp4?raw=true)
+
+00:00 资源更新与账号管理 · 00:26 抽卡与背包 · 00:46 好友申请 · 01:03 房间、聊天与选角 · **01:22 帧同步对战** · 01:39 结算与战绩
+
+同一台电脑上的两个 Windows 客户端连接本机部署的 ASP.NET Core 后端和 MySQL。界面操作由脚本驱动，部分菜单已加速，对战按原速播放。
+
 **一款基于 Unity 的 1v1 联机格斗游戏。**
 
 和好友加入同一房间，选好角色后开战，用走位、闪避、三拳连段和火球交锋。
