@@ -12,15 +12,16 @@ public abstract class BaseMgr<T> where T : BaseMgr<T>
     private static T _instance;
     
     //锁对象,用来保证线程安全
-    private static object _lockObj = new object();
+    private static readonly object _lockObj = new object();
     
     public static T Instance
     {
         get
         {
-            if (_instance == null)
+            lock (_lockObj)
             {
-                lock (_lockObj){
+                if (_instance == null)
+                {
                     //获取管理器类型，查找其非公开的无参构造函数
                     Type type = typeof(T);
                     ConstructorInfo info = type.GetConstructor(
@@ -35,9 +36,8 @@ public abstract class BaseMgr<T> where T : BaseMgr<T>
                     else
                         Debug.LogError("Error:未找到构造函数");
                 }
+                return _instance;
             }
-            
-            return _instance;
         }
     }
 }
